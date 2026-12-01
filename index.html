@@ -13,9 +13,9 @@
 :root { --foam: #f3f5f4; --ink: #10191d; --c: var(--foam); --gutter: clamp(22px, 4.2vw, 76px); --sans: "Mona Sans", "Helvetica Neue", Arial, sans-serif; }
 * { box-sizing: border-box; margin: 0; }
 html { background: linear-gradient(#b3bbbe, #86929a 42%, #35434a) fixed #8d989c; -webkit-text-size-adjust: 100%; }
-html { overflow-x: hidden; overscroll-behavior: none; scrollbar-width: none; } html::-webkit-scrollbar { display: none; } html.locked { overflow: hidden; } body { min-height: 100%; overscroll-behavior: none; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: pinch-zoom; }
 body { font: 400 clamp(17px, 1.3vw, 22px)/1.45 var(--sans); color: var(--foam); -webkit-font-smoothing: antialiased; }
-#sea { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; opacity: 0; transition: opacity .3s; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .ready #sea { opacity: 1; }
+#sea { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: pinch-zoom; opacity: 0; transition: opacity .3s; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .ready #sea { opacity: 1; }
 a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
 a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 6px; border-radius: 3px; } [tabindex="-1"]:focus { outline: none; }
@@ -28,7 +28,7 @@ h1 { font-size: clamp(46px, 7.4vw, 150px); max-width: 6.3em; } h2 { font-size: c
 .top nav { display: flex; gap: clamp(20px, 2.4vw, 42px); }
 body[data-ink="dark"] { --c: var(--ink); } body[data-ink="light"] { --c: var(--foam); }
 
-main { position: relative; z-index: 2; padding-top: 100svh; pointer-events: none; }
+main { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 section { position: fixed; inset: 0; padding: 0 max(var(--gutter), env(safe-area-inset-right)) max(clamp(30px, 6.4vh, 84px), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left)); display: grid; align-content: end; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
 section.here { opacity: 1; visibility: visible; transition: opacity .45s; } section.here a { pointer-events: auto; }
 .say { isolation: isolate; position: relative; width: fit-content; } .say p { max-width: 31ch; text-wrap: pretty; } .say h1 + p { margin-top: .95em; font-size: clamp(18px, 1.62vw, 28px); line-height: 1.32; }
@@ -38,27 +38,27 @@ section.here { opacity: 1; visibility: visible; transition: opacity .45s; } sect
 #home::before, #home .say { opacity: clamp(0, calc(1 - var(--p, 0) * 2.4), 1); } #home .go { font-size: clamp(16px, 1.2vw, 20px); }
 
 /* ---- One screen down: who it's for ---- */
-#who { position: relative; inset: auto; min-height: 100svh; display: grid; align-content: start; opacity: clamp(0, calc((var(--p, 0) - .58) * 2.8), 1); visibility: visible; transition: none; color: var(--who, var(--ink)); padding-top: clamp(84px, 15vh, 170px); } #who a { pointer-events: auto; } #who:focus { outline: none; }
-body.flying #who, html.locked #who { visibility: hidden; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 80px) clamp(32px, 7vw, 140px); align-content: start; }
+#who { display: block; align-content: start; opacity: clamp(0, calc((var(--p, 0) - .5) * 2.4), 1); visibility: visible; transition: none; color: var(--ink); padding: 0; } #who a { pointer-events: auto; } #who:focus { outline: none; }
+#who.tall { overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; touch-action: pan-y pinch-zoom; scrollbar-width: none; } #who.tall .two { margin-bottom: 40px; } #who[inert] { pointer-events: none; }
+body.flying #who, html.locked #who { visibility: hidden; } 
+.two { position: relative; margin: clamp(84px, 15vh, 170px) max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 80px) clamp(32px, 7vw, 140px); align-content: start; }
 .group h2 { font-size: clamp(34px, 4.1vw, 84px); } .group .lead { margin-top: .9em; font-size: clamp(18px, 1.5vw, 26px); line-height: 1.32; font-weight: 500; text-wrap: pretty; } .group ul { list-style: none; padding: 0; margin-top: 1.1em; display: grid; gap: .62em; max-width: 31em; } .group li { text-wrap: pretty; } .write { grid-column: 1 / -1; font-size: clamp(19px, 1.5vw, 25.5px); margin-top: .55em; } .write a { color: #12506a; font-weight: 540; text-decoration-color: currentColor; }
-/* pinned while there's room, so the words fade in place instead of sliding */
-@media (min-aspect-ratio: 5/4) and (min-height: 521px) { .two { position: fixed; left: var(--gutter); right: var(--gutter); top: clamp(84px, 15vh, 170px); } }
 
 #arena { align-content: center; justify-items: center; text-align: center; padding-bottom: 27vh; color: #e2e8e9; } #arena h2 { font-size: clamp(76px, 17.5vw, 370px); font-stretch: 125%; font-weight: 620; letter-spacing: -.05em; line-height: .86; } #arena p { font-size: clamp(17px, 1.5vw, 26px); margin-top: 1.35em; } #arena .word { text-wrap: balance; max-width: 34em; } #arena .word + .word { margin-top: .3em; color: #b9c3c6; } #arena .word a { color: #e2e8e9; } #arena .go { margin-top: .9em; }
 
-@media (max-aspect-ratio: 5/4) { #home::before { background: linear-gradient(transparent 46%, rgb(14 22 27 / .55)); } .two { grid-template-columns: 1fr; gap: clamp(22px, 3.6vh, 44px); } #who { padding-top: 92px; } .group h2 { font-size: 32px; } .group .lead { margin-top: .45em; font-size: 17px; } .group ul { margin-top: .6em; gap: .34em; font-size: 15.5px; line-height: 1.36; } .write { grid-column: 1; font-size: 19px; margin-top: .25em; } h1 { font-size: clamp(44px, 11.4vw, 110px); } .go { gap: 1.2em; flex-wrap: wrap; } }
+@media (max-aspect-ratio: 5/4) { #home::before { background: linear-gradient(transparent 46%, rgb(14 22 27 / .55)); } .two { grid-template-columns: 1fr; gap: clamp(22px, 3.6vh, 44px); } .two { margin-top: max(84px, calc(env(safe-area-inset-top) + 64px)); gap: calc(clamp(20px, 3.4vh, 44px) * var(--k, 1)); } .group h2 { font-size: calc(32px * var(--k, 1)); } .group .lead { margin-top: .45em; font-size: calc(17px * var(--k, 1)); } .group ul { margin-top: .6em; gap: .34em; font-size: calc(15.5px * var(--k, 1)); line-height: 1.36; } .write { grid-column: 1; font-size: calc(19px * var(--k, 1)); margin-top: .25em; } h1 { font-size: clamp(44px, 11.4vw, 110px); } .go { gap: 1.2em; flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { section, section.here, .top, #sea { transition: none; } }
 
 @media (max-aspect-ratio: 5/4) { #arena h2 { font-size: clamp(60px, 20.5vw, 300px); } }
 @media (max-height: 520px) { h1 { font-size: clamp(30px, 11.5vh, 60px); } #arena { align-content: start; padding-top: 62px; } #arena h2 { font-size: clamp(44px, 23vh, 120px); } .say h1 + p, #arena p { font-size: 16px; margin-top: .6em; } .go { margin-top: .7em; } section { padding-bottom: 20px; } }
 
-.still #sea { display: none; } .still, .still body { overflow: auto; height: auto; } .still main { position: static; } .still section { position: static; visibility: visible; opacity: 1; min-height: 100vh; background: #c3cacc !important; color: var(--ink); } .still #arena { background: #11181c !important; color: var(--foam); } .still .top { position: absolute; color: var(--ink); } .still section a { pointer-events: auto; }
-.still main { padding-top: 0; } .still #home::before, .still body #who::before { display: none; } .still #home .say { opacity: 1; } .still body #who { --who: var(--ink); position: static; opacity: 1; visibility: visible; } .still .two { pointer-events: auto; }
-@media (max-height: 520px) { .write { display: none; } .group ul { max-width: none; line-height: 1.3; } #who { padding-top: 66px; } .group h2 { font-size: 30px; } .group .lead { font-size: 15px; margin-top: .35em; } .group ul { font-size: 14px; gap: .22em; margin-top: .4em; } .two { gap: 16px clamp(24px, 4vw, 60px); } .write { font-size: 15px; } }
+.still #sea { display: none; } .still, .still body { overflow: auto; height: auto; } .still main { position: static; } .still, .still body { touch-action: auto; } .still section { position: static; visibility: visible; opacity: 1; min-height: 100vh; background: #c3cacc !important; color: var(--ink); } .still #arena { background: #11181c !important; color: var(--foam); } .still .top { position: absolute; color: var(--ink); } .still section a { pointer-events: auto; }
+.still main { padding-top: 0; } .still #home::before, .still body #who::before { display: none; } .still #home .say { opacity: 1; } .still body #who { color: var(--ink); position: static; opacity: 1; visibility: visible; min-height: 70vh; } .still .two { pointer-events: auto; }
+@media (max-height: 520px) { .write { display: none; } .group ul { max-width: none; line-height: 1.3; } .two { margin-top: 66px; } .group h2 { font-size: 30px; } .group .lead { font-size: 15px; margin-top: .35em; } .group ul { font-size: 14px; gap: .22em; margin-top: .4em; } .two { gap: 16px clamp(24px, 4vw, 60px); } .write { font-size: 15px; } }
+@media (max-width: 350px) { .top { font-size: 14.5px; } .top nav { gap: 14px; } }
 
 </style>
-<noscript><style>section{position:static!important;opacity:1!important;visibility:visible!important;min-height:80vh;background:#27343a}html,body{overflow:auto!important;height:auto!important}main{position:static!important;padding-top:0!important}#sea,#home:before,#who:before{display:none!important}#home .say{opacity:1!important}#who{color:#f3f5f4!important}</style></noscript>
+<noscript><style>section{position:static!important;opacity:1!important;visibility:visible!important;min-height:80vh;background:#27343a}html,body{overflow:auto!important;height:auto!important}main{position:static!important}#sea,#home:before,#who:before{display:none!important}#home .say{opacity:1!important}#who{color:#f3f5f4!important}</style></noscript>
 </head>
 <body data-place="home">
 <canvas id="sea" aria-hidden="true"></canvas>
@@ -576,9 +576,11 @@ function places() {
     arena: { ...base, look: LOOKS.night, eye: [GATE[0], 1.25, GATE[1] + 8.6], at: [GATE[0], m ? 2.3 : 2.15, GATE[1] - 5], fov: m ? 54 : 40, amp: .95, chop: .95, flow: .12, gate: 1, patch: [...GATE] }
   };
 }
-/* ---- One screen down: a fin for each side, the words above them in the mist ---- */
+/* ---- The second screen: a fin for each side, the words above them in the mist. The horizon sits just under the words, wherever they end. ---- */
+let floor = 0;
 function who(base, m, w) {
-  return { ...base, eye: m ? [0, 1.5, 11.5] : [0, 1.25, 10.8], at: m ? [0, 4.1, 0] : [0, 2.05, 0], fov: m ? 50 : lerp(38, 34, w), shift: 0, fin: 1, off: m ? [-1.15, 0] : [lerp(-2.1, -2.85, w), 0], twin: m ? [1.25, -.9] : [lerp(2.1, 2.75, w), -.7] };
+  const eye = m ? [0, 1.5, 11.5] : [0, 1.25, 10.8], fov = m ? 50 : lerp(38, 34, w), T = Math.tan(fov * Math.PI / 360), h = clamp(Math.max(m ? .70 : .621, floor), 0, .90);
+  return { ...base, eye, at: [0, eye[1] + eye[2] * T * (2 * h - 1), 0], fov, shift: 0, fin: 1, off: m ? [-1.15, 0] : [lerp(-2.1, -2.85, w), 0], twin: m ? [1.25, -.9] : [lerp(2.1, 2.75, w), -.7] };
 }
 let P = places(), here = 'home', from = null, t = 1, dur = 1, lift = 0, cur = { ...P.home }, vel = null, prev = null;
 /* what appears arrives late, what leaves goes early */
@@ -630,23 +632,53 @@ function swim(now, live) {
   const d = Math.hypot(fin.x, fin.z); if (apart ? d < .85 : d > 1.08) { apart = !apart; body.classList.toggle('apart', apart); }
 }
 
-/* ---- One screen down ---- */
-let sp = 0, inkWas = null; const goal = () => clamp(scrollY / Math.max(1, innerHeight));
+/* ---- Two screens and a gesture between them ----
+ * Nothing scrolls, so nothing depends on the document's height and a phone's address bar can't change where you end up. */
+let sp = 0, sv = 0, page = 0, held = null, inkWas = null;
 function scrolled(ms) {
-  if (here !== 'home' || t < 1) return; const g = goal(); sp += (g - sp) * (still ? 1 : 1 - Math.exp(-ms / 110)); if (Math.abs(g - sp) < .0004) sp = g; paint();
+  if (here !== 'home' || t < 1) return; const g = held ?? page; if (still) { sp = page; sv = 0; return paint(); }
+  const n = Math.max(1, Math.ceil(ms / 8)), dt = ms / 1000 / n, w = 2 / (held !== null ? .05 : .21);
+  for (let i = 0; i < n; i++) { const x = w * dt, k = 1 / (1 + x + .48 * x * x + .235 * x * x * x), c = sp - g, v = (sv + w * c) * dt; sv = (sv - w * v) * k; sp = g + (c + v) * k; }
+  if (Math.abs(sp - g) < .0005 && Math.abs(sv) < .002) { sp = g; sv = 0; } paint();
+}
+function turn(to, focus) {
+  if (here !== 'home') return; held = null; if (to !== page) { page = to; whoEl.scrollTop = 0; }
+  secs.home.inert = page === 1; whoEl.inert = page === 0; if (focus) (page ? whoEl : secs.home.querySelector('[tabindex="-1"]')).focus({ preventScroll: true });
+}
+/* on a screen too small for the words they shrink a little; past that they scroll inside their own screen */
+const two = $('.two'), room = d => whoEl.classList.contains('tall') && (d > 0 ? whoEl.scrollTop + whoEl.clientHeight < whoEl.scrollHeight - 1 : whoEl.scrollTop > 0);
+function fit() {
+  if (!sea) return; const m = stacked(), H = innerHeight, end = () => two.offsetTop + two.offsetHeight; let k = 1; whoEl.style.setProperty('--k', 1);
+  while (m && end() > H * .77 && k > .82) { k -= .03; whoEl.style.setProperty('--k', k.toFixed(2)); }
+  whoEl.classList.toggle('tall', end() > H - 10); floor = (end() + (m ? 22 : 34)) / H; P = places();
 }
 function paint() { root.style.setProperty('--p', sp.toFixed(4)); const ink = here !== 'home' ? null : 'dark'; if (ink && ink !== inkWas) { inkWas = ink; body.dataset.ink = ink; } }
-function downTo() { const e = ease(sp), a = P.home, b = P.who, o = { ...a }; if (!sp) return o; for (const k of ['eye', 'at', 'fov', 'shift', 'amp', 'chop', 'flow', 'foam', 'fin']) o[k] = lerp(a[k], b[k], e); o.look = mixLook(a.look, b.look, e); return o; }
+function downTo() { const e = sp, a = P.home, b = P.who, o = { ...a }; if (!sp) return o; for (const k of ['eye', 'at', 'fov', 'shift', 'amp', 'chop', 'flow', 'foam', 'fin']) o[k] = lerp(a[k], b[k], e); o.look = mixLook(a.look, b.look, e); return o; }
 
-/* one flick turns the page, whichever way it was going */
-let settled = 0, idle = 0, turning = false; const twoScreens = () => root.scrollHeight <= 2 * innerHeight + 4;
-if (matchMedia('(pointer: fine)').matches && !still) {
-  addEventListener('wheel', () => { turning = false; }, { passive: true }); addEventListener('keydown', () => { turning = false; });
-  addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => {
-    if (here !== 'home' || t < 1 || !twoScreens()) return; const y = scrollY / innerHeight, d = y - settled; if (Math.abs(y - Math.round(y)) < .01) { settled = Math.round(y); turning = false; return; } if (turning) return;
-    settled = Math.abs(d) < .03 ? settled : d > 0 ? 1 : 0; turning = true; scrollTo({ top: settled * innerHeight, behavior: 'smooth' });
-  }, 90); }, { passive: true });
-}
+/* wheel and trackpad: the first real movement turns the page; with two screens, leftover momentum has nowhere to go */
+let sum = 0, when = 0;
+addEventListener('wheel', e => {
+  if (e.ctrlKey || here !== 'home' || !sea) return; const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1), now = performance.now(); if (!d || Math.abs(e.deltaX) > Math.abs(d)) return;
+  if (page === 1 && room(d)) { sum = 0; when = now; return; } if (now - when > 180 || Math.sign(d) !== Math.sign(sum)) sum = 0; when = now; sum += d;
+  const to = d > 0 ? 1 : 0; if (to === page) sum = 0; else if (Math.abs(sum) >= 10) { sum = 0; turn(to); }
+}, { passive: true });
+/* touch: the sea follows the finger, then goes where the finger was going */
+let g0 = null;
+addEventListener('touchstart', e => { const p = e.touches[0]; held = null; g0 = e.touches.length === 1 && here === 'home' && sea ? { x: p.clientX, y: p.clientY, sp, way: null, log: [[e.timeStamp, p.clientY]] } : null; }, { passive: true });
+addEventListener('touchmove', e => {
+  if (!g0 || e.touches.length !== 1) { g0 = null; held = null; return; } const p = e.touches[0], dy = g0.y - p.clientY, dx = p.clientX - g0.x;
+  if (!g0.way) { if (Math.hypot(dx, dy) < 7) return; g0.way = Math.abs(dy) < Math.abs(dx) ? 'across' : page === 0 && dy < 0 && sp < .02 ? 'out' : page === 1 && room(dy) ? 'inside' : 'turn'; if (g0.way === 'turn') { g0.y = p.clientY; g0.log = []; } }
+  if (g0.way !== 'turn') return; if (e.cancelable) e.preventDefault(); held = clamp(g0.sp + (g0.y - p.clientY) / (innerHeight * .5)); g0.log.push([e.timeStamp, p.clientY]); if (g0.log.length > 6) g0.log.shift();
+}, { passive: false });
+const lift_ = e => {
+  if (!g0 || g0.way !== 'turn' || held === null) { g0 = null; held = null; return; } const a = g0.log[0], b = g0.log[g0.log.length - 1], v = a && b[0] > a[0] ? (a[1] - b[1]) / (b[0] - a[0]) : 0, gone = held - page;
+  const to = Math.abs(v) > .18 ? (v > 0 ? 1 : 0) : Math.abs(gone) > .22 ? 1 - page : page; g0 = null; turn(to);
+};
+addEventListener('touchend', lift_, { passive: true }); addEventListener('touchcancel', lift_, { passive: true });
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || here !== 'home' || !sea) return; const down = ['ArrowDown', 'PageDown', 'End'].includes(e.key) || (e.key === ' ' && !e.shiftKey), up = ['ArrowUp', 'PageUp', 'Home'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+  if ((!down && !up) || (page === 1 && room(down ? 1 : -1))) return; e.preventDefault(); turn(down ? 1 : 0);
+});
 
 let patchNow = null;
 function apply() {
@@ -655,20 +687,20 @@ function apply() {
   const pk = cur.patch.join(); if (patchNow !== pk) { if (patchNow !== null) sea.clear(); patchNow = pk; } S.patch = cur.patch; S.split = -2; S.fins = [];
   if (cur.fin > .01) {
     if (still) { [fin.x, fin.z] = lane(); fin.pale = 1; body.classList.add('apart'); } else swim(sea.time(), here === 'home' && t >= 1 && sp < .12);
-    const W = P.who, e = ease(sp); off = [W.off[0] * e, W.off[1] * e]; if (sp > .12) fin.quiet = Math.min(fin.quiet, 0);
+    const W = P.who, e = sp; off = [W.off[0] * e, W.off[1] * e]; if (sp > .12) fin.quiet = Math.min(fin.quiet, 0);
     S.fins.push({ s: 1, ph: [fin.z * .30, fin.z * .4 + fin.x * .4], x: fin.x + off[0], z: fin.z + off[1], yaw: fin.yaw, roll: fin.roll, vis: cur.fin, wake: cur.fin > .85 ? clamp((fin.speed / FLOW) ** 2 + .8 * Math.abs(fin.turn), .6, 1.5) : 0 });
     const pale = fin.pale * clamp(1 - sp * 2.4); if (pale > .01) S.fins.push({ s: 1, ph: [0, 0], x: off[0], z: off[1], yaw: 0, vis: pale * cur.fin, wake: 0, ghost: true });
     if (W.twin && sp > .3) { const u = ease(clamp((sp - .3) / .6)), T = sea.time(); S.fins.push({ s: .97, ph: [2.3, 1.1], x: W.twin[0] + .10 * Math.sin(T * .37), z: W.twin[1] + .12 * Math.sin(T * .29 + 1), yaw: .05 * Math.sin(T * .33 + 2), vis: cur.fin, wake: u > .55 ? (u - .55) / .45 : 0, sink: -1.35 * (1 - u) }); }
   } else { fin = rest(); felt = []; front = S.swell = null; due = Infinity; clock = sea.time(); if (apart) body.classList.remove('apart'); apart = false; }
   const m = stacked(); if (cur.gate > .01) S.fins.push(...pod(sea.time(), cur.gate, { x: GATE[0] + (m ? 0 : .4), z: GATE[1], narrow: m }));
   arenaCast(S, sea.time(), 1, { x: GATE[0], z: GATE[1] + 2.6, gap: .8, lampX: m ? 1.15 : 2.75, lampY: 1.62, steady: still });
-  { const k = ease(sp) * .55; S.lampI *= 1 - k * (here === 'home' ? 1 : 1 - t); }
+  { const k = sp * .55; S.lampI *= 1 - k * (here === 'home' ? 1 : 1 - t); }
   S.glowZ = clamp(Math.hypot(S.lamp[0] - S.eye[0], S.lamp[2] - S.eye[2]) / 7.5, .85, 7.5);
 }
 
 /* ---- Out to the gate and back ---- */
 const secs = Object.fromEntries(['home', 'arena'].map(id => [id, document.getElementById(id)])), whoEl = $('#who'), hash = () => { const h = location.hash.slice(1); return Object.hasOwn(secs, h) ? h : 'home'; };
-function show(id) { for (const k in secs) { const on = k === id; secs[k].classList.toggle('here', on); secs[k].inert = !on; } whoEl.inert = id !== 'home'; }
+function show(id) { for (const k in secs) { const on = k === id; secs[k].classList.toggle('here', on); secs[k].inert = !on || (k === 'home' && page === 1); } whoEl.inert = id !== 'home' || page === 0; }
 let moved = false, inkAt = .5, textAt = .65, shownText = true, keepFocus = false;
 function go(id) {
   if (!sea || (id === here && (t >= 1 || from))) return; const flying = t < 1; vel = flying && prev && prev.dt > 0 ? { eye: cur.eye.map((v, i) => clamp((v - prev.eye[i]) / prev.dt, -40, 40)), at: cur.at.map((v, i) => clamp((v - prev.at[i]) / prev.dt, -40, 40)) } : null;
@@ -676,10 +708,10 @@ function go(id) {
   keepFocus = !!document.activeElement?.closest('.top'); moved = true; body.classList.add('flying', 'out'); show(null); if (t >= 1) { reveal(); land(); }
 }
 function reveal() { shownText = true; show(here); body.dataset.place = here; body.dataset.ink = secs[here].dataset.ink; if (moved && !keepFocus && (document.activeElement === body || document.activeElement?.closest('main'))) secs[here].querySelector('[tabindex="-1"]')?.focus({ preventScroll: true }); }
-function land() { body.classList.remove('flying', 'out'); vel = from = null; if (here !== 'home') { scrollTo(0, 0); sp = 0; settled = 0; turning = false; root.style.setProperty('--p', 0); } if (!shownText) reveal(); if (here === 'home') due = sea?.time(); document.title = here === 'arena' ? 'Arena | Greyfin' : 'Greyfin'; if (still) { apply(); sea.step(260); } }
+function land() { body.classList.remove('flying', 'out'); vel = from = null; if (here !== 'home') { sp = sv = page = 0; held = null; root.style.setProperty('--p', 0); } if (!shownText) reveal(); if (here === 'home') due = sea?.time(); document.title = here === 'arena' ? 'Arena | Greyfin' : 'Greyfin'; if (still) { apply(); sea.step(260); } }
 const leave = () => { history.replaceState(null, '', '#home'); go('home'); };
 if (sea) { addEventListener('hashchange', () => go(hash())); addEventListener('click', e => {
-  const a = e.target.closest('a[href="#who"], a[href="#home"]'); if (a && here === 'home' && t >= 1 && !a.matches('.back')) { e.preventDefault(); const down = a.hash === '#who'; scrollTo({ top: down ? whoEl.offsetTop : 0, behavior: still ? 'auto' : 'smooth' }); if (down) whoEl.focus({ preventScroll: true }); return; }
+  const a = e.target.closest('a[href="#who"], a[href="#home"]'); if (a && here === 'home' && t >= 1 && !a.matches('.back')) { e.preventDefault(); turn(a.hash === '#who' ? 1 : 0, true); return; }
   if (e.target.closest('a.back')) { e.preventDefault(); leave(); } }); addEventListener('keydown', e => { if (e.key === 'Escape' && here !== 'home') leave(); }); }
 
 /* ---- A hand in the water ---- */
@@ -700,10 +732,11 @@ function touch(e) {
 }
 
 if (sea) {
-  const first = hash(); root.classList.toggle('locked', first !== 'home'); sp = first === 'home' ? goal() : 0; if (first !== 'home') { here = first; apply(); reveal(); land(); } else { from = { ...P.home, eye: lerp(P.home.eye, [-3.4, 2.3, 9.6], .4), at: lerp(P.home.at, [.3, .9, 0], .4) }; t = still || sp > .05 ? 1 : 0; dur = 1.1; lift = 0; inkAt = 0; textAt = 0; shownText = false; body.classList.add('flying'); if (t >= 1) { reveal(); land(); } }
+  const first = hash(); root.classList.toggle('locked', first !== 'home'); page = location.hash === '#who' ? 1 : 0; sp = page; fit(); if (first !== 'home') { here = first; apply(); reveal(); land(); } else { from = { ...P.home, eye: lerp(P.home.eye, [-3.4, 2.3, 9.6], .4), at: lerp(P.home.at, [.3, .9, 0], .4) }; t = still || page ? 1 : 0; dur = 1.1; lift = 0; inkAt = 0; textAt = 0; shownText = false; body.classList.add('flying'); if (t >= 1) { reveal(); land(); } }
   moved = false; apply(); sea.render(); root.classList.add('ready');
-  let wasStacked = stacked(); addEventListener('resize', () => { P = places(); if (stacked() !== wasStacked) { wasStacked = stacked(); if (t < 1) { t = 1; if (!shownText) reveal(); land(); } } apply(); sea.render(); });
-  addEventListener('pointermove', touch, { passive: true }); canvas.addEventListener('pointerdown', touch, { passive: true }); canvas.addEventListener('webglcontextlost', () => { for (const k in secs) secs[k].inert = false; });
+  let wasStacked = stacked(); document.fonts?.ready.then(fit); document.fonts?.addEventListener?.('loadingdone', fit);
+  addEventListener('resize', () => { fit(); if (stacked() !== wasStacked) { wasStacked = stacked(); if (t < 1) { t = 1; if (!shownText) reveal(); land(); } } apply(); sea.render(); });
+  addEventListener('pointermove', touch, { passive: true }); canvas.addEventListener('pointerdown', touch, { passive: true }); canvas.addEventListener('webglcontextlost', () => { for (const k in secs) secs[k].inert = false; whoEl.inert = false; });
   let t0 = performance.now(), warm = 330; const tune = adapt(sea);
   const tick = ms => { if (t >= 1) return; prev = { eye: cur.eye, at: cur.at, dt: ms / 1000 }; t = Math.min(1, t + ms / 1000 / dur); const ink = secs[here].dataset.ink; if (t > inkAt && body.dataset.ink !== ink) body.dataset.ink = ink; if (t > textAt && !shownText) reveal(); if (t >= 1) { apply(); land(); } };
   const loop = now => {
@@ -713,7 +746,7 @@ if (sea) {
   };
   requestAnimationFrame(loop);
   /* deterministic stepping for tests: seconds of simulated time */
-  window.__sea = { sea, fin: () => fin, run(s) { for (let k = 0; k < s * 60; k++) { tick(1000 / 60); scrolled(1000 / 60); apply(); sea.step(1); } apply(); sea.render(); return [here, +t.toFixed(2), body.dataset.ink, body.className]; } };
+  window.__sea = { turn, at: () => [page, +sp.toFixed(4), held], sea, fin: () => fin, run(s) { for (let k = 0; k < s * 60; k++) { tick(1000 / 60); scrolled(1000 / 60); apply(); sea.step(1); } apply(); sea.render(); return [here, +t.toFixed(2), body.dataset.ink, body.className]; } };
 } else root.classList.add('still');
 
 </script>
