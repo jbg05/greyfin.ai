@@ -37,13 +37,13 @@ section.here { opacity: 1; visibility: visible; transition: opacity .45s; } sect
 
 #home { background: radial-gradient(74% 88% at 4% 104%, rgb(12 20 25 / .70), rgb(12 20 25 / .40) 45%, transparent 78%); }
 
-#arena { align-content: center; justify-items: center; text-align: center; padding-bottom: 27vh; color: #e2e8e9; } #arena h2 { font-size: clamp(76px, 17.5vw, 370px); font-stretch: 125%; font-weight: 620; letter-spacing: -.05em; line-height: .86; } #arena p { font-size: clamp(17px, 1.5vw, 26px); margin-top: 1.35em; } #arena .go { margin-top: .9em; }
+#arena { align-content: center; justify-items: center; text-align: center; padding-bottom: 27vh; color: #e2e8e9; } #arena h2 { font-size: clamp(76px, 17.5vw, 370px); font-stretch: 125%; font-weight: 620; letter-spacing: -.05em; line-height: .86; } #arena p { font-size: clamp(17px, 1.5vw, 26px); margin-top: 1.35em; } #arena .word { text-wrap: balance; max-width: 34em; } #arena .word + .word { margin-top: .3em; color: #b9c3c6; } #arena .word a { color: #e2e8e9; } #arena .go { margin-top: .9em; }
 
 @media (max-aspect-ratio: 5/4) { #home { background: linear-gradient(transparent 46%, rgb(14 22 27 / .55)); } h1 { font-size: clamp(44px, 11.4vw, 110px); } .go { gap: 1.2em; flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { section, section.here, .top, #sea { transition: none; } }
 
 @media (max-aspect-ratio: 5/4) { #arena h2 { font-size: clamp(60px, 20.5vw, 300px); } }
-@media (max-height: 520px) { h1 { font-size: clamp(30px, 11.5vh, 60px); } #arena h2 { font-size: clamp(60px, 30vh, 150px); } .say h1 + p, #arena p { font-size: 16px; margin-top: .6em; } .go { margin-top: .7em; } section { padding-bottom: 20px; } }
+@media (max-height: 520px) { h1 { font-size: clamp(30px, 11.5vh, 60px); } #arena { align-content: start; padding-top: 62px; } #arena h2 { font-size: clamp(44px, 23vh, 120px); } .say h1 + p, #arena p { font-size: 16px; margin-top: .6em; } .go { margin-top: .7em; } section { padding-bottom: 20px; } }
 
 .still #sea { display: none; } .still, .still body { overflow: auto; height: auto; } .still main { position: static; } .still section { position: static; visibility: visible; opacity: 1; min-height: 100vh; background: #c3cacc !important; color: var(--ink); } .still #arena { background: #11181c !important; color: var(--foam); } .still .top { position: absolute; color: var(--ink); } .still section a { pointer-events: auto; }
 
@@ -55,7 +55,7 @@ section.here { opacity: 1; visibility: visible; transition: opacity .45s; } sect
 <header class="top"><a class="brand" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a><nav aria-label="Main"><a href="#arena">Arena</a><a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav></header>
 <main>
   <section id="home" class="here" data-ink="dark"><div class="say"><h1 tabindex="-1">Markets that move when you do.</h1><p>RL environments for trading.</p></div></section>
-  <section id="arena" data-ink="light"><h2 tabindex="-1">Closed</h2><p>v0. Private.</p><p class="go"><a class="back" href="#home">Turn back</a></p></section>
+  <section id="arena" data-ink="light"><h2 tabindex="-1">Closed</h2><p class="word">The Arena is currently private.</p><p class="word">For private evaluations, or to talk, write to <a href="mailto:hello@greyfin.ai?subject=Arena">hello@greyfin.ai</a>.</p><p class="go"><a class="back" href="#home">Turn back</a></p></section>
 </main>
 <script type="module">
 const { LOOKS, createSea } = (() => {
