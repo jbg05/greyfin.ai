@@ -735,15 +735,18 @@ function touch(e) {
 
 if (sea) {
   const first = hash(); root.classList.toggle('locked', first !== 'home'); page = location.hash === '#who' ? 1 : 0; sp = page; fit(); if (first !== 'home') { here = first; apply(); reveal(); land(); } else { from = { ...P.home, eye: lerp(P.home.eye, [-3.4, 2.3, 9.6], .4), at: lerp(P.home.at, [.3, .9, 0], .4) }; t = still || page ? 1 : 0; dur = 1.1; lift = 0; inkAt = 0; textAt = 0; shownText = false; body.classList.add('flying'); if (t >= 1) { reveal(); land(); } }
-  moved = false; apply(); sea.render(); root.classList.add('ready');
+  moved = false; apply();
+  /* the water settles before the first frame; stepped on screen it played fast for its first second */
+  if (!still) for (let k = 0; k < 33; k++) { apply(); sea.step(10); }
+  sea.render(); root.classList.add('ready');
   let wasStacked = stacked(); document.fonts?.ready.then(fit); document.fonts?.addEventListener?.('loadingdone', fit);
   addEventListener('resize', () => { fit(); if (stacked() !== wasStacked) { wasStacked = stacked(); if (t < 1) { t = 1; if (!shownText) reveal(); land(); } } apply(); sea.render(); });
   addEventListener('pointermove', touch, { passive: true }); canvas.addEventListener('pointerdown', touch, { passive: true }); canvas.addEventListener('webglcontextlost', () => { for (const k in secs) secs[k].inert = false; whoEl.inert = false; });
-  let t0 = performance.now(), warm = 330; const tune = adapt(sea);
+  let t0 = performance.now(); const tune = adapt(sea);
   const tick = ms => { if (t >= 1) return; prev = { eye: cur.eye, at: cur.at, dt: ms / 1000 }; t = Math.min(1, t + ms / 1000 / dur); const ink = secs[here].dataset.ink; if (t > inkAt && body.dataset.ink !== ink) body.dataset.ink = ink; if (t > textAt && !shownText) reveal(); if (t >= 1) { apply(); land(); } };
   const loop = now => {
     const ms = Math.min(100, now - t0); t0 = now; tick(ms); scrolled(ms);
-    if (still) { if (owed > 0) { owed -= 2; sea.step(2); } apply(); sea.render(); } else { const k = Math.min(warm, 5); warm -= k; if (k) sea.step(k); if (t >= 1) tune(ms); apply(); sea.frame(Math.min(.05, ms / 1000)); }
+    if (still) { if (owed > 0) { owed -= 2; sea.step(2); } apply(); sea.render(); } else { if (t >= 1) tune(ms); apply(); sea.frame(Math.min(.05, ms / 1000)); }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

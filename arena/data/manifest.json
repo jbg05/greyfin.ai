@@ -74,8 +74,8 @@
   },
   "outside/docs/pages.json": {
    "worlds": [],
-   "bytes": 50659,
-   "sha256": "0c6b0d4cbd1e2acd6a2ce498859f14859325d3d832b1f7e9349788793256bfdc"
+   "bytes": 52069,
+   "sha256": "f9aade97b079babfa31f5409088a967724ef801cc8fcd4e76f9bc2ef66b32600"
   },
   "outside/labs/labs.json": {
    "worlds": [
@@ -83,8 +83,8 @@
     "presets/thin",
     "presets/volatile"
    ],
-   "bytes": 27605,
-   "sha256": "b7ce4a5d47f9a6658208d9ff002543b3493d03567753dda17a449f15f63708c0"
+   "bytes": 29975,
+   "sha256": "08786ba45bd1baee08237e942a7055d80ea7001e238e59a3fb564466a158fd5f"
   },
   "outside/names.json": {
    "worlds": [],

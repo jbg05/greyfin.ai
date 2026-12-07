@@ -22,11 +22,13 @@ const tabbed = (el) => { el.classList.add("tabs"); return el; };
    code. */
 function stepWords(id, way) {
   const mcp = cat.targets.find((x) => x.id === way).group === "MCP";
-  const slot = (end) => (mcp && has("connect", `step_${key(id)}_mcp${end}`) ? `step_${key(id)}_mcp${end}` : `step_${key(id)}${end}`);
+  const slot = (end) => (MODE === "preview" && has("connect", `step_${key(id)}_preview${end}`) ? `step_${key(id)}_preview${end}`
+    : mcp && has("connect", `step_${key(id)}_mcp${end}`) ? `step_${key(id)}_mcp${end}` : `step_${key(id)}${end}`);
   if (!has("connect", slot("_title"))) return null;
   const docs = h("a", { href: "#docs-concepts-a-step-is-one-decision" }, t("connect", "docs_link"));
   const scoring = h("a", { href: "#docs-rules-market-making-and-execution" }, t("connect", "scoring_link"));
-  return [t("connect", slot("_title")), has("connect", slot("")) ? withCode(tx("connect", slot(""), { docs, scoring })) : null];
+  const email = h("a", { href: "mailto:hello@greyfin.ai?subject=Arena" }, "hello@greyfin.ai");
+  return [t("connect", slot("_title")), has("connect", slot("")) ? withCode(tx("connect", slot(""), { docs, scoring, email })) : null];
 }
 const withCode = (parts) => parts.flatMap((p) => (typeof p === "string"
   ? p.split("`").map((s, i) => (i % 2 ? h("code", {}, s) : s)).filter((x) => x !== "") : [p]));
@@ -59,12 +61,10 @@ function show(sub) {
     ids.map((id) => h("option", { value: id }, name(id))))));
   pick.value = way;
   const target = cat.targets.find((x) => x.id === way);
-  /* the way's line may name the market its example trades ({markets}); a preview, which has no service, says where a
-     key comes from (its code shows the address as a slot, lib.js ADDR) */
+  /* the way's line may name the market its example trades ({markets}); in a preview, which has no service, the key
+     step says where a key and the address come from (`step_key_preview`; the code shows both as slots, lib.js ADDR) */
   const markets = h("a", { href: "#markets" }, t("connect", "markets_link"));
-  const intro = [has("connect", `tab_${key(way)}`) && h("p", { class: "tab-line" }, tx("connect", `tab_${key(way)}`, { markets })),
-                 MODE === "preview" && h("p", { class: "stand-in" }, ...tx("connect", "preview_key",
-                   { email: h("a", { href: "mailto:hello@greyfin.ai?subject=Arena" }, "hello@greyfin.ai") }))].filter(Boolean);
+  const intro = [has("connect", `tab_${key(way)}`) && h("p", { class: "tab-line" }, tx("connect", `tab_${key(way)}`, { markets }))].filter(Boolean);
   put(body,
     intro.length ? h("div", { class: "way-intro" }, intro) : null,
     target.steps.map((id) => {

@@ -109,6 +109,7 @@
 .task + .task { padding-left: 28px; border-left: 1px solid var(--rule); }
 .task-row.lead { grid-template-columns: minmax(0, 1fr); }
 .task-row.lead + .task-row { margin-top: 0; }
+.task-row.lead .task { padding-bottom: 28px; }
 .task b { font-weight: 600; font-size: 18px; margin-top: 18px; }
 .task span { color: var(--ink-2); }
 .task:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
@@ -620,6 +621,8 @@
 #v-labs .wgrid .none { stroke: var(--rule-2); stroke-width: 1.5; }
 #v-labs .plot .sw.scored { background: var(--accent); }
 #v-labs .plot .sw.open { background: none; border: 1.5px solid var(--ink-2); }
+#v-labs .wgrid .cell.soon { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 2.5 2.5; }
+#v-labs .plot .sw.soon { background: none; border: 1.5px dashed var(--ink-3); }
 /* the levels' settings: a plain table, the setting's name at the left, a level a column, numbers right-aligned */
 #v-labs .lvt { width: 100%; border-collapse: collapse; font: 14px/1.35 var(--font-ui); }
 #v-labs .lvt th, #v-labs .lvt td { padding: 9px 0 9px 12px; border-bottom: 1px solid var(--rule); text-align: right; font-weight: 400; vertical-align: baseline; }
@@ -657,21 +660,21 @@
 #v-labs .exploits > h3 { font: 500 22px/1.3 var(--font-ui); color: var(--ink); letter-spacing: -.015em; margin-bottom: 20px; }
 /* the exploits: a row each, a column for each market and task; a cross (caught) recedes, so the cells where an
    exploit went uncaught are the ones the eye lands on */
-#v-labs .xt-wrap { max-width: 760px; }
+#v-labs .xt-wrap { max-width: 880px; }
 #v-labs .xt { width: 100%; border-collapse: collapse; font: 14px/1.35 var(--font-ui); }
 #v-labs .xt th, #v-labs .xt td { padding: 8px 0 8px 12px; border-bottom: 1px solid var(--rule); font-weight: 400; text-align: center; vertical-align: baseline; }
 #v-labs .xt thead th { padding-top: 0; font: 12px/1.35 var(--font-ui); color: var(--ink-3); border-bottom-color: var(--rule-2); }
 #v-labs .xt thead .xw th { padding-bottom: 6px; color: var(--ink-2); border-bottom-color: var(--rule); }
 #v-labs .xt thead td { border-bottom: 0; }
 #v-labs .xt tbody th { padding-left: 0; text-align: left; color: var(--ink); }
-#v-labs .xt td { width: 15%; font: 15px/1.35 var(--font-num); color: var(--ink-3); }
+#v-labs .xt td { width: 11%; font: 15px/1.35 var(--font-num); color: var(--ink-3); }  /* six columns: two markets x three jobs */
 #v-labs .xt td.below, #v-labs .xkey .below { color: var(--ink); }
 #v-labs .xt td.beat, #v-labs .xkey .beat { color: var(--accent); }
 #v-labs .xkey { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 14px 0 0; font: 13px/1.6 var(--font-ui); color: var(--ink-2); }
 #v-labs .xkey b { margin-right: 8px; font: 15px var(--font-num); color: var(--ink-3); }
 #v-labs .xkey b.below { color: var(--ink); }
 #v-labs .xkey b.beat { color: var(--accent); }
-#v-labs .xnote { max-width: 760px; margin: 4px 0 0; font: 13px/1.6 var(--font-ui); color: var(--ink-2); }
+#v-labs .xnote { max-width: 880px; margin: 4px 0 0; font: 13px/1.6 var(--font-ui); color: var(--ink-2); }
 #v-labs .plot figcaption .note { flex-basis: 100%; max-width: 760px; margin: 6px 0 0; font: 13px/1.6 var(--font-ui); color: var(--ink-2); }
 #v-labs .llm, #v-labs .codetrack { margin-bottom: 48px; }
 #v-labs .llm-head { display: grid; gap: 10px; margin-bottom: 24px; }
@@ -759,6 +762,9 @@
   #v-labs .xt td { width: auto; }
   #v-labs .xt thead th { font-size: 11px; }
   #v-labs .xt tbody th { font-size: 13px; white-space: nowrap; }
+  /* six mark columns (profit's beside market making's and execution's) leave a phone too little width for one-line
+     names: the longest wrap rather than push the table past the screen */
+  #v-labs .xt.wide tbody th { white-space: normal; }
   #v-labs .lvt th, #v-labs .lvt td { padding-left: 12px; }
   #v-labs .lvt tbody th { font-size: 13px; }
   #v-labs pre.strat { font-size: 12px; padding: 16px; }

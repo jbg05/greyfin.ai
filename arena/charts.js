@@ -657,6 +657,11 @@ export function taskGlyph(kind) {
     svg.append(el("path", { d: "M4 17 C20 13 30 20 46 16 S78 11 96 16 S110 19 116 17", class: "quote" }));
     svg.append(el("path", { d: "M4 39 C20 35 30 42 46 38 S78 33 96 38 S110 41 116 39", class: "quote" }));
     for (const [x, y] of [[26, 18], [52, 37.5], [74, 13], [100, 38]]) svg.append(el("circle", { cx: x, cy: y, r: 2.4, class: "dot" }));
+  } else if (kind === "profit") {
+    /* any style: buys low and sells high along the price, the account stepping up with each round trip */
+    svg.append(el("path", { d: "M4 32 C14 28 24 44 36 42 S58 16 72 18 S94 38 104 34 S112 26 116 24", class: "line" }));
+    svg.append(el("path", { d: "M4 50 H36 V47 H72 V44 H104 V41 H116", class: "sum" }));
+    for (const [x, y] of [[36, 42], [72, 18], [104, 34]]) svg.append(el("circle", { cx: x, cy: y, r: 2.4, class: "dot" }));
   } else {
     /* a position and its hedge: two paths that mirror, their sum nearly flat */
     svg.append(el("path", { d: "M4 28 C18 16 30 12 44 18 S72 36 88 22 S108 12 116 16", class: "line" }));

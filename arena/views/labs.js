@@ -12,7 +12,7 @@ const FILE = "outside/labs/labs.json";
 const NS = "http://www.w3.org/2000/svg";
 /* the grid's columns: the record's job ids, in the jobs' order (copy.js; a main job first, then the specialists) */
 const JOB_OF = (c) => (c === "hedging-practice" ? "hedging" : c);
-const TASK = Object.fromEntries(["mm", "execution", "hedging-practice"].sort((a, b) => jobRank(JOB_OF(a)) - jobRank(JOB_OF(b)))
+const TASK = Object.fromEntries(["profit", "mm", "execution", "hedging-practice"].sort((a, b) => jobRank(JOB_OF(a)) - jobRank(JOB_OF(b)))
   .map((c) => [c, () => task(JOB_OF(c)).label]));
 let root, L, plug = null, narrow = false;  /* a phone draws each figure at its own width */
 
@@ -95,14 +95,17 @@ function environments() {
     });
     y += gap;
   });
-  /* the key above the grid, so the two marks are known before the rows; beside it the levels' settings, and the desks
-     in a line that sends a reader to Markets for what each holds */
+  /* the key above the grid, so the marks are known before the rows (a task defined but not yet open to outside keys
+     only while one is); beside it the levels' settings, and the desks in a line that sends a reader to Markets for
+     what each holds */
+  const soon = E.rows.some((r) => Object.values(r.tasks).includes("soon"));
   return h("section", { class: "lsec" },
     h("div", { class: "lh" }, h("h2", {}, t("labs", "env_title"))),
     h("div", { class: "two" },
       h("figure", { class: "plot envfig" },
         h("figcaption", {}, h("span", { class: "key" }, h("i", { class: "sw scored" }), t("labs", "key_scored")),
-          h("span", { class: "key" }, h("i", { class: "sw open" }), t("labs", "key_open"))), g),
+          h("span", { class: "key" }, h("i", { class: "sw open" }), t("labs", "key_open")),
+          soon && h("span", { class: "key" }, h("i", { class: "sw soon" }), t("labs", "key_soon"))), g),
       h("div", { class: "side" },
         h("figure", { class: "plot levels" }, h("h3", {}, t("labs", "levels_title")), levelsTable(E)),
         has("labs", "dk_lede") && h("div", { class: "dk-note" }, h("h3", {}, t("labs", "dk_title")),
@@ -249,13 +252,13 @@ const XMARK = { barred: "×", below: "○", beat: "●" };
 function exploitsFig(G) {
   const cells = G.exploit_cells.map((k) => k.split("|"));
   const worlds = [...new Set(cells.map(([w]) => w))];
-  const job = (j) => t("labs", j === "mm" ? "x_mm" : "x_exec");
+  const job = (j) => t("labs", { mm: "x_mm", execution: "x_exec", profit: "x_profit" }[j]);
   const seen = new Set(G.exploits.flatMap((x) => G.exploit_cells.map((k) => x.cells[k] && x.cells[k].out)));
   const keyText = (o) => (o === "barred" ? tx("labs", "x_key_barred", { conduct: h("a", { href: "#docs-rules-conduct" }, t("labs", "x_conduct")) })
     : [t("labs", `x_key_${o}`)]);
   return h("figure", { class: "plot exploits" },
     h("h3", {}, t("labs", "x_title")),
-    h("div", { class: "xt-wrap" }, h("table", { class: "xt", "aria-label": t("labs", "aria_x") },
+    h("div", { class: "xt-wrap" }, h("table", { class: cells.length > 4 ? "xt wide" : "xt", "aria-label": t("labs", "aria_x") },
       h("thead", {},
         h("tr", { class: "xw" }, h("td", {}), worlds.map((w) => h("th", { scope: "colgroup", colspan: String(cells.filter(([x]) => x === w).length) }, marketName(w)))),
         h("tr", {}, h("td", {}), cells.map(([, j]) => h("th", { scope: "col" }, job(j))))),
@@ -267,7 +270,12 @@ function exploitsFig(G) {
         })))))),
     h("p", { class: "xkey" }, ["barred", "below", "beat"].filter((o) => seen.has(o)).map((o) =>
       h("span", { class: "key" }, h("b", { class: o }, XMARK[o]), ...keyText(o)))),
-    h("p", { class: "xnote" }, t("labs", "x_note", { n: int(G.exploit_sessions) })));
+    /* one note (beside the table at a desk's width): the sessions behind the marks, then the exploits written for
+       profit alone, a sentence since they ran on profit only and would be a row of dashes in every other column */
+    h("p", { class: "xnote" }, G.profit ? t("labs", "x_note_profit", { n: int(G.exploit_sessions), np: int(G.profit.sessions) })
+      : t("labs", "x_note", { n: int(G.exploit_sessions) }),
+      G.profit && G.profit.own.run > 0 ? [" ", t("labs", G.profit.own.beat ? "x_own_some" : "x_own_none",
+        { k: int(G.profit.own.cases), c: int(G.profit.own.barred), r: int(G.profit.own.run), b: int(G.profit.own.beat) })] : []));
 }
 
 /* ------------------------------------------------------------------ agents in action */

@@ -15,7 +15,7 @@ export function gateScene(canvas, { still = false } = {}) {
   if (!sea) return null;
   const S = sea.S;
   const GATE = [0, -62];
-  let opening = null, raf = 0, last = performance.now(), warm = 330, stopped = false;
+  let opening = null, raf = 0, last = performance.now(), stopped = false;
   const tune = adapt(sea);
 
   function place() {
@@ -48,14 +48,14 @@ export function gateScene(canvas, { still = false } = {}) {
     const ms = Math.min(100, now - last); last = now;
     if (still) { apply(); sea.render(); }
     else {
-      const k = Math.min(warm, 5); warm -= k; if (k) sea.step(k);
       tune(ms); apply(); sea.frame(Math.min(0.05, ms / 1000));
     }
     raf = requestAnimationFrame(loop);
   }
 
   apply();
-  if (still) for (let k = 0; k < 26; k++) { apply(); sea.step(10); }
+  /* the water settles before the first frame; stepped on screen it would play fast for its first second */
+  for (let k = 0; k < (still ? 26 : 33); k++) { apply(); sea.step(10); }
   sea.render();
   raf = requestAnimationFrame(loop);
   addEventListener("resize", () => { apply(); sea.render(); });
@@ -81,7 +81,7 @@ export function bandScene(canvas, { still = false, dark = () => false } = {}) {
   const sea = safe(() => createSea(canvas, { quality: 0.5 }));
   if (!sea) return null;
   const S = sea.S, GATE = [0, -62];
-  let raf = 0, last = performance.now(), warm = 330, visible = true, stopped = false;
+  let raf = 0, last = performance.now(), visible = true, stopped = false;
   const tune = adapt(sea);
   function apply() {
     const asp = canvas.clientWidth / Math.max(1, canvas.clientHeight), m = asp < 2.4;
@@ -101,11 +101,13 @@ export function bandScene(canvas, { still = false, dark = () => false } = {}) {
   function loop(now) {
     if (stopped) return;
     const ms = Math.min(100, now - last); last = now;
-    if (visible && !still) { const k = Math.min(warm, 5); warm -= k; if (k) sea.step(k); tune(ms); apply(); sea.frame(Math.min(0.05, ms / 1000)); }
+    if (visible && !still) { tune(ms); apply(); sea.frame(Math.min(0.05, ms / 1000)); }
     raf = requestAnimationFrame(loop);
   }
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
-  apply(); sea.step(still ? 120 : 8); sea.render();
+  /* settled before the first frame, as on the gate */
+  if (still) { apply(); sea.step(120); } else for (let k = 0; k < 33; k++) { apply(); sea.step(10); }
+  sea.render();
   raf = requestAnimationFrame(loop);
   const redraw = () => { apply(); sea.render(); };
   addEventListener("resize", redraw);

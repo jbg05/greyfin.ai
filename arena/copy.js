@@ -4,10 +4,10 @@ import { t } from "./words.js";
 
 const S = (slot) => t("shared", slot);
 
-/* The jobs, in the order every list shows them. j36 adds `profit`, the main job, with the others as its specialist
-   variants: its id goes in MAIN_JOBS once it exists, and every list (Home's tasks, Labs' grid, Try's picker, Watch's
-   runs) then leads with it and sets the specialist jobs under it. Until then MAIN_JOBS stays empty and nothing shows. */
-export const MAIN_JOBS = [];
+/* The jobs, in the order every list shows them: `profit` (j36), the main job, then the specialist jobs. Every list
+   (Home's tasks, Labs' grid, Try's picker, Watch's runs) leads with it and sets the specialist jobs under it; a list
+   shows a job only where it is offered (Try's picker offers the jobs the hosted tryout scores). */
+export const MAIN_JOBS = ["profit"];
 const SPECIALIST_JOBS = ["mm", "execution", "hedging"];
 export const TASKS = [...MAIN_JOBS, ...SPECIALIST_JOBS].map((id) => ({ id, main: MAIN_JOBS.includes(id),
   label: S(`task_${id}`), line: S(`task_${id}_line`) }));
