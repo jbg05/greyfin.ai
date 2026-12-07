@@ -60,6 +60,7 @@ body.flying #who, html.locked #who { visibility: hidden; }
 
 </style>
 <noscript><style>section{position:static!important;opacity:1!important;visibility:visible!important;min-height:80vh;background:#27343a}html,body{overflow:auto!important;height:auto!important}main{position:static!important}#sea,#home:before,#who:before{display:none!important}#home .say{opacity:1!important}#who{color:#f3f5f4!important}</style></noscript>
+<style id="arena-ship">.group { text-align: center; } .group ul { margin-inline: auto; } #arena .go a + a { margin-left: 1.6em; }</style>
 </head>
 <body data-place="home">
 <canvas id="sea" aria-hidden="true"></canvas>
@@ -71,7 +72,7 @@ body.flying #who, html.locked #who { visibility: hidden; }
     <div class="group"><h2>Trading desks</h2><p class="lead">Simulators for crypto, prediction markets or your own venue</p><ul><li>Backtests that price in your own market impact</li><li>Execution that learns queue position and toxic flow</li><li>RL agents that discover strategies in the microstructure</li></ul></div>
     <p class="write">Write to <a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></p>
   </div></section>
-  <section id="arena" data-ink="light"><h2 tabindex="-1">Closed</h2><p class="word">The Arena is currently private.</p><p class="word">For private evaluations, or to talk, write to <a href="mailto:hello@greyfin.ai?subject=Arena">hello@greyfin.ai</a>.</p><p class="go"><a class="back" href="#home">Back</a></p></section>
+  <section id="arena" data-ink="light"><h2 tabindex="-1">Closed</h2><p class="word">The Arena is currently private.</p><p class="word">For private evaluations, or to talk, write to <a href="mailto:hello@greyfin.ai?subject=Arena">hello@greyfin.ai</a>.</p><p class="go"><a class="enter" href="arena/">Enter with a code</a><a class="back" href="#home">Back</a></p></section>
 </main>
 <script type="module">
 const { LOOKS, createSea } = (() => {
