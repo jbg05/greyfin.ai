@@ -735,13 +735,30 @@
 /* the Interfaces code at its box's size (a bare code element would keep the 13px base on a phone), as the strategy's is */
 #v-labs .code-tabs pre code { font-size: inherit; }
 #v-labs .seal .brk-gap { fill: var(--bg); }
+/* at a desk's width the tables keep their reading width and what goes with them sits beside them, not under: the
+   exploits' key and note right of the marks, each agent's baselines right of its heading and result */
+@media (min-width: 1081px) {
+  #v-labs .exploits { display: grid; grid-template-columns: minmax(0, 760px) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 72px; align-items: start; }
+  #v-labs .exploits > h3 { grid-column: 1 / -1; }
+  #v-labs .exploits .xt-wrap { grid-column: 1; grid-row: 2 / span 2; }
+  #v-labs .exploits .xkey { grid-column: 2; grid-row: 2; flex-direction: column; margin: 0; }
+  #v-labs .exploits .xnote { grid-column: 2; grid-row: 3; margin-top: 14px; }
+  /* the table's extra height goes under the result, so the heading and its result stay together */
+  #v-labs .llm-head { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); grid-template-rows: auto 1fr; column-gap: 72px; align-items: start; }
+  #v-labs .llm-head > h3, #v-labs .llm-head > .res { grid-column: 1; }
+  #v-labs .llm-head > .cmp { grid-column: 2; grid-row: 1 / span 2; }
+  #v-labs .llm-head > .note { grid-column: 2; grid-row: 3; }
+}
 @media (max-width: 760px) {
   #v-labs .lh, #v-labs .two, #v-labs .llm-head, #v-labs .llm-body, #v-labs .seal-fig { grid-template-columns: minmax(0, 1fr); }
   #v-labs .llm-head .res { justify-self: start; }
   #v-labs .lh h2 { font-size: 32px; }
   #v-labs .lsec { padding: 40px 0; }
-  #v-labs .xt th, #v-labs .xt td { padding-left: 8px; }
-  #v-labs .xt tbody th { font-size: 13px; }
+  /* each exploit's name on one line: the marks' columns only as wide as their headings, set at 11 px, 4 px apart */
+  #v-labs .xt th, #v-labs .xt td { padding-left: 4px; }
+  #v-labs .xt td { width: auto; }
+  #v-labs .xt thead th { font-size: 11px; }
+  #v-labs .xt tbody th { font-size: 13px; white-space: nowrap; }
   #v-labs .lvt th, #v-labs .lvt td { padding-left: 12px; }
   #v-labs .lvt tbody th { font-size: 13px; }
   #v-labs pre.strat { font-size: 12px; padding: 16px; }
