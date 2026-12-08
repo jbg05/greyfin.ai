@@ -63,11 +63,12 @@ export async function open(secret) {
     remember();
     return;
   }
-  if (/^gfi_[A-Za-z0-9_-]{20,}$/.test(s)) {
-    const r = await call("POST", "/v1/tryout/redeem", { code: s });
-    Object.assign(who, { code: s, key: r.key, person: r.person, team: r.team, greyfin: false });
-  } else if (/^gfk_[A-Za-z0-9_-]{20,}$/.test(s)) {
+  if (/^gfk_[A-Za-z0-9_-]{20,}$/.test(s)) {
     who.key = s;
+  } else if (/^[A-Za-z0-9_-]{12,128}$/.test(s)) {
+    /* an invite (gfi_...) or the founders' code: the service redeems both (service/live.py), and says which */
+    const r = await call("POST", "/v1/tryout/redeem", { code: s });
+    Object.assign(who, { code: s, key: r.key, person: r.person, team: r.team, greyfin: !!r.greyfin });
   } else {
     throw new APIError(400, "malformed", t("gate", "malformed"));
   }
@@ -236,4 +237,6 @@ export function errorLine(err) {
 /* a Connect snippet as shown (no key): the service's address filled in; a preview has none, so it shows stand-ins
    that paste into a shell without breaking it (a reserved .example host, a plain word for the key) */
 export const ADDR = MODE === "preview" ? "YOUR_ARENA_URL" : BASE;
+/* A key on screen: its first characters, then dots. What a Copy takes has the whole key. */
+export const maskKey = (k) => (k ? `${k.slice(0, 8)}${"\u2022".repeat(10)}` : "");
 export const snippetText = (text, key) => text.replaceAll("{{BASE}}", ADDR).replaceAll("{{KEY}}", key || "YOUR_KEY");

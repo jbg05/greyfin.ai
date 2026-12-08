@@ -2,10 +2,11 @@
    (scripts/arena_demo.py; rule in reports/j32/demo_rule.json): the hero is a session's book on the liquid market,
    the order demo is one buy placed in a backtest and in Greyfin on the same market and moment. The desks live on
    Markets, where each gets the room to be read (j35: drawn small here, they raised more questions than they answered). */
-import { h, data, can, put, snippetText, fadeWide, css, int } from "../lib.js";
+import { h, data, can, put, css, int } from "../lib.js";
 import { TASKS } from "../copy.js";
 import { landscape, drawBook, bookBox, orderScale, drawOrder, taskGlyph, reducedMotion } from "../charts.js";
 import { t, tx, has } from "../words.js";
+import { limitsBlock } from "../limits.js";
 
 let root, demo = null, hero = null, size = "large", pace = "urgent", els = {}, book = { rows: 8, pin: null };
 /* split by worlds (scripts/arena_web.py demo_files): a code reads the parts its scope covers */
@@ -32,7 +33,6 @@ export async function mount(el) {
     h("span", { class: "key" }, h("i", { class: "k-twin" }), t("home", "k_twin")),
     h("span", { class: "key" }, h("i", { class: "k-dot" }), h("i", { class: "k-dot bt" }), t("home", "k_fill")),
     h("span", { class: "key" }, h("i", { class: "k-end" }), t("home", "k_end")));
-  const snip = await snippets();
   put(root,
     h("section", { class: "hero" }, els.land, els.book,
       /* where the book window is hidden, one line says what the drawing is */
@@ -40,6 +40,22 @@ export async function mount(el) {
       h("div", { class: "copy" },
         h("h1", {}, t("home", "hero_title")),
         has("home", "hero_lede") && h("p", {}, t("home", "hero_lede")))),
+    /* right under the hero: the four tasks, each drawn, each a click from an example of it being played */
+    h("section", { class: "tasks" },
+      h("div", { class: "sec-head" }, h("div", {}, h("h2", {}, t("home", "labs_title"))),
+        h("div", { class: "go-to" }, h("a", { class: "go", href: "#labs" }, t("home", "labs_link")),
+          /* the examples on Watch: what a reader looking for a running session wants */
+          has("home", "watch_link") && h("a", { class: "go", href: "#watch/examples" }, t("home", "watch_link")))),
+      /* one row, the main job first */
+      h("div", { class: "task-row four" }, [...TASKS.filter((x) => x.main), ...TASKS.filter((x) => !x.main)].map((x) =>
+        h("a", { class: "task", href: "#watch/examples" }, taskGlyph(x.id), h("b", {}, x.label), h("span", {}, t("home", `task_${x.id}`)))))),
+    /* what this code allows, as the service enforces it; the code to connect is on Connect, one link away */
+    h("section", { class: "plug" },
+      h("div", { class: "plug-head" }, h("h2", {}, t("home", "plug_title")),
+        has("home", "plug_lede") && h("p", { class: "lede" }, t("home", "plug_lede")),
+        h("a", { class: "go", href: "#connect" }, t("home", "plug_link"))),
+      limitsBlock()),
+    /* why the market has to react: one order, priced both ways */
     demo && h("section", { class: "order", id: "order" },
       h("div", { class: "order-head" },
         h("h2", {}, t("home", "order_title")),
@@ -59,23 +75,7 @@ export async function mount(el) {
             h("div", { class: "pc" }, h("span", { class: "axis" }, t("home", "order_axis")), els.gf))),
         els.cap,
         /* what the simulated traders are built from, said plainly (every tester asked) */
-        has("home", "basis") && h("p", { class: "basis" }, t("home", "basis")))),
-    /* the way in for a lab reader: the three tasks, and the page with the environments, grading and code */
-    h("section", { class: "tasks" },
-      h("div", { class: "sec-head" }, h("div", {}, h("h2", {}, t("home", "labs_title"))),
-        h("div", { class: "go-to" }, h("a", { class: "go", href: "#labs" }, t("home", "labs_link")),
-          /* the examples on Watch: what a reader looking for a running session wants */
-          has("home", "watch_link") && h("a", { class: "go", href: "#watch/examples" }, t("home", "watch_link")))),
-      /* the main job, when there is one, leads on a row of its own; the specialist jobs sit under it */
-      [TASKS.filter((x) => x.main), TASKS.filter((x) => !x.main)].filter((xs) => xs.length).map((xs) =>
-        h("div", { class: `task-row${xs[0].main ? " lead" : ""}` }, xs.map((x) => h("a", { class: "task", href: "#labs" }, taskGlyph(x.id),
-          h("b", {}, x.label), h("span", {}, t("home", `task_${x.id}`))))))),
-    h("section", { class: "plug" },
-      h("div", { class: "plug-head" }, h("h2", {}, t("home", "plug_title")),
-        has("home", "plug_lede") && h("p", { class: "lede" }, t("home", "plug_lede")),
-        h("a", { class: "go", href: "#connect" }, t("home", "plug_link"))),
-      /* in a preview the address in the code is a stand-in (lib.js ADDR); Connect, one link away, says so */
-      snip && h("div", { class: "plug-code" }, snip)));
+        has("home", "basis") && h("p", { class: "basis" }, t("home", "basis")))));
   if (demo) {
     /* the book is drawn up to the playhead and thins out to nothing over the stretch before it (`fade`), so it ends on
        "now" with no cut and nothing past the price reads as a forecast; the head stops short of the book window where
@@ -127,17 +127,4 @@ function order(animate) {
   const t0 = performance.now();
   const step = (now) => { const p = Math.min(1, (now - t0) / 1500); paint(1 - (1 - p) ** 3); if (p < 1) anim = requestAnimationFrame(step); };
   anim = requestAnimationFrame(step);
-}
-
-/* the plug-in block: Python, Claude Code (MCP) and OpenAI tools, from the Connect snippets */
-async function snippets() {
-  const cat = can("outside/connect/snippets.json") ? await data("outside/connect/snippets.json") : null;
-  const tabs = [["python-short", "Python"], ["claude-code", "Claude Code"], ["openai-short", "OpenAI"]].filter(([id]) => cat && cat.snippets[id]);
-  if (!tabs.length) return null;
-  const pre = h("pre", { tabindex: "0" }, h("code", {}));
-  const show = (id) => { pre.firstChild.textContent = snippetText(cat.snippets[id].text); };
-  const bar = h("div", { class: "tabs", role: "tablist" }, tabs.map(([id, label], i) => h("button", { type: "button", role: "tab", "aria-selected": String(i === 0),
-    onclick: (e) => { for (const b of bar.children) b.setAttribute("aria-selected", String(b === e.currentTarget)); show(id); } }, label)));
-  show(tabs[0][0]);
-  return fadeWide(h("div", { class: "code-tabs" }, bar, pre));
 }

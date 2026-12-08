@@ -63,6 +63,7 @@ function entrants(list, busy) {
       h("small", {}, [KINDS[e.kind] ? KINDS[e.kind]() : e.kind, e.model].filter(Boolean).join(" · "))),
     h("div", { class: "acts" },
       busy.has(e.name) ? h("span", { class: "quiet" }, t("try", "playing"))
+        : busy.size ? h("button", { type: "button", class: "btn", disabled: true, title: t("try", "after_run_hint") }, t("try", "after_run"))
         : h("button", { type: "button", class: "btn", onclick: (ev) => act(ev.currentTarget, "POST", `/v1/arena/entrants/${e.name}/score`) }, t("try", "start")),
       h("button", { type: "button", class: "textbtn", onclick: (ev) => act(ev.currentTarget, "POST", `/v1/arena/entrants/${e.name}/withdraw`) }, t("try", "withdraw")))))
     : [h("p", { class: "quiet empty" }, t("try", "none_yet"))]));
@@ -86,7 +87,8 @@ function runList(list) {
     : [h("p", { class: "quiet empty" }, t("try", "no_runs"))]));
 }
 
-/* the team's own scores, in simulated dollars a session with the 90% range over sessions (team rows hold a dot) */
+/* the team's own scores, in simulated dollars a session with the 90% interval of the average, how many sessions it
+   played and its scaled score (team rows hold a dot); a tester could not tell what the bare range was (j39 x1) */
 function rows(view) {
   const cells = view.cells || [];
   return h("table", { class: "runrows" },
@@ -95,7 +97,9 @@ function rows(view) {
       h("tr", { class: "mine" },
         h("td", {}, i === 0 ? `${marketName(c.world)}, ${task(c.job === "market_making" ? "mm" : c.job).label.toLowerCase()}` : ""),
         h("td", {}, r.row.split(".").pop()),
-        h("td", { class: "num" }, usd(r.raw_mean), r.raw_lo != null ? h("small", {}, ` ${t("try", "range", { lo: usd(r.raw_lo), hi: usd(r.raw_hi) })}`) : null))))));
+        h("td", { class: "num" }, usd(r.raw_mean),
+          r.raw_lo != null ? h("small", { class: "range" }, t("try", "range", { n: int(r.seeds), lo: usd(r.raw_lo), hi: usd(r.raw_hi) })) : null,
+          r.mean != null ? h("small", { class: "range" }, t("try", "scaled", { s: fmt(r.mean, 2) })) : null))))));
 }
 
 function usageList(u) {
@@ -128,7 +132,7 @@ function addForm() {
   const code = h("div", { class: "fields", hidden: true },
     h("label", { class: "field", for: "en-file" }, h("span", {}, t("try", "file")),
       h("span", { class: "file" }, h("span", { class: "pick-btn" }, t("try", "file_pick")), fname, file),
-      h("small", { class: "hint" }, t("try", "file_hint"))));
+      h("small", { class: "hint" }, ...tx("try", "file_hint", { contract: h("a", { href: "#docs-strategy" }, t("try", "file_contract")) }))));
   const msg = h("p", { class: "msg note", role: "status" });
   const form = h("form", { class: "add" },
     h("h2", {}, t("try", "form_title")),

@@ -6,8 +6,8 @@
 /* --vh is the window's height when the page opened (app.js), so the hero holds still when a phone's address bar
    folds away, and a full-page capture doesn't regrow it */
 #v-home .hero { height: calc(var(--vh, 1vh) * 100); min-height: 640px; max-height: 1100px; overflow: hidden; }
-/* the drawing ends 40 px above the headline, whose three lines (.96 high) sit 64 px off the bottom */
-#v-home .hero { --land-bottom: calc(64px + 2.88 * clamp(56px, 7vw, 104px) + 40px); }
+/* the drawing ends 40 px above the headline, whose two lines (.98 high) sit 64 px off the bottom */
+#v-home .hero { --land-bottom: calc(64px + 2 * clamp(44px, 5.2vw, 80px) + 40px); }
 #v-home .hero canvas.land { position: absolute; left: 0; right: 0; top: calc(var(--bar) + 8px); bottom: var(--land-bottom); width: 100%;
   height: calc(100% - var(--bar) - 8px - var(--land-bottom)); }
 #v-home .hero .copy { position: absolute; left: 0; right: 0; bottom: 64px; max-width: var(--page); margin: 0 auto;
@@ -20,11 +20,11 @@
 #v-home .hero canvas.book { position: absolute; right: max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter))); top: calc(var(--bar) + 56px);
   width: 260px; height: 400px; }
 @media (max-width: 1100px) { #v-home .hero canvas.book { display: none; } }
-#v-home .hero h1 { font-size: clamp(56px, 7vw, 104px); line-height: .96; letter-spacing: -.045em; }
+#v-home .hero h1 { font-size: clamp(44px, 5.2vw, 80px); line-height: .98; letter-spacing: -.04em; }
 #v-home .hero p { font-size: 18px; color: var(--ink-2); max-width: 400px; justify-self: end; }
 .sec-in, #v-home .order, #v-home .desk-sec, #v-home .tasks, #v-home .plug {
   max-width: var(--page); margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
-#v-home .order, #v-home .desk-sec, #v-home .tasks, #v-home .plug { padding-top: 120px; padding-bottom: 120px; }
+#v-home .order, #v-home .desk-sec, #v-home .tasks, #v-home .plug { padding-top: 80px; padding-bottom: 80px; }
 #v-home .order::before, #v-home .desk-sec::before, #v-home .tasks::before, #v-home .plug::before {
   content: ""; position: absolute; top: 0; left: var(--gutter); right: var(--gutter); border-top: 1px solid var(--rule); }
 
@@ -107,6 +107,7 @@
 .task-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 40px; border-top: 1px solid var(--rule); }
 .task { display: grid; gap: 6px; align-content: start; padding: 28px 28px 4px 0; text-decoration: none; }
 .task + .task { padding-left: 28px; border-left: 1px solid var(--rule); }
+.task-row.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .task-row.lead { grid-template-columns: minmax(0, 1fr); }
 .task-row.lead + .task-row { margin-top: 0; }
 .task-row.lead .task { padding-bottom: 28px; }
@@ -136,6 +137,17 @@
 .plug-head { display: grid; gap: 16px; align-content: start; }
 .plug-head .lede { color: var(--ink-2); font-size: 17px; max-width: 420px; }
 .plug-head .go { font: 13px var(--font-num); color: var(--ink); justify-self: start; }
+/* what a code allows (limits.js): label and number on one row, as the Submit page's limits */
+.lim { display: grid; gap: 12px; max-width: 520px; }
+.plug > .lim { padding-top: 6px; }
+.plug .limits { font-size: 14px; gap: 0; }
+.plug .limits dd { padding-left: 24px; }
+.plug .limits :is(dt, dd) { padding: 9px 0; border-bottom: 1px solid var(--rule); }
+.lim[hidden] { display: none; }
+.limits { display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; margin: 0; font: 13px var(--font-num); }
+.limits dt { color: var(--ink-2); }
+.limits dd { margin: 0; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+.lim-more { color: var(--ink-2); font-size: 13px; }
 .code-tabs { background: var(--bg-2); border: 1px solid var(--rule); border-radius: 4px; min-width: 0; }
 .code-tabs .tabs { display: flex; align-items: baseline; gap: 24px; padding: 14px 20px 0; border-bottom: 1px solid var(--rule); }
 .code-tabs { position: relative; }
@@ -147,7 +159,20 @@
 #v-home .code-tabs .tabs button { white-space: nowrap; }
 
 
+/* on a wide screen the backtest and the reacting market sit side by side, each its label, cost and chart */
+@media (min-width: 1101px) {
+  #v-home .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
+  #v-home .panels figure { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 24px 0; }
+  #v-home .panels .lbl { grid-column: 1; grid-row: 1; align-self: end; }
+  #v-home .panels .num { grid-column: 2; grid-row: 1; }
+  #v-home .panels .pc { grid-column: 1 / -1; grid-row: 2; }
+  #v-home .panels .live .axis { display: block; visibility: hidden; }
+  #v-home .panels .cost { font-size: 56px; }
+}
 @media (max-width: 1100px) {
+  .task-row.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .task-row.four .task:nth-child(3) { padding-left: 0; border-left: 0; }
+  .task-row.four .task:nth-child(n+3) { border-top: 1px solid var(--rule); }
   .desks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .desk:nth-child(4) { border-left: 0; }
   .panels figure { grid-template-columns: 110px minmax(0, 1fr) 180px; gap: 20px; }
@@ -179,7 +204,8 @@
   .desk .rng { grid-column: 1; grid-row: 2; align-self: start; margin: 0; }
   .desk .dplot { grid-column: 2; grid-row: 1 / span 2; }
   .desk .dp-box { height: 120px; }
-  .task-row { grid-template-columns: minmax(0, 1fr); }
+  .task-row, .task-row.four { grid-template-columns: minmax(0, 1fr); }
+  .task-row.four .task:nth-child(n+3) { border-top: 0; }
   .task, .task + .task { padding: 24px 0; border-left: 0; border-bottom: 1px solid var(--rule); }
   .task-row .task:last-child { border-bottom: 0; }
   #v-home .task { grid-template-columns: 104px minmax(0, 1fr); column-gap: 20px; row-gap: 4px; }  /* the sketch small, at the left */
@@ -587,6 +613,7 @@
 .runrows { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
 .runrows th { text-align: left; font: 12px var(--font-num); color: var(--ink-3); font-weight: 400; padding: 6px 12px 6px 0; }
 .runrows td { padding: 6px 12px 6px 0; border-top: 1px solid var(--rule); }
+.runrows small.range { display: block; font-size: 12px; color: var(--ink-3); font-weight: 400; }
 .runrows .sc2 { display: flex; gap: 12px; align-items: center; }
 .file { display: flex; align-items: center; gap: 12px; position: relative; }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -632,6 +659,12 @@
 #v-labs .lvt td { width: 10%; font: 13px var(--font-num); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* the column beside the grid: the levels' table, then the desks in a line */
 #v-labs .side { display: grid; gap: 48px; align-content: start; min-width: 0; }
+/* the levels' table, folded under its title */
+#v-labs details.levels > summary { cursor: pointer; font: 13px var(--font-num); color: var(--ink); list-style: none; }
+#v-labs details.levels > summary::-webkit-details-marker { display: none; }
+#v-labs details.levels > summary::after { content: " +"; color: var(--ink-3); }
+#v-labs details.levels[open] > summary::after { content: " −"; }
+#v-labs details.levels[open] > summary { margin-bottom: 14px; }
 #v-labs .side .lead { margin: 0 0 16px; font: 13px/1.6 var(--font-ui); color: var(--ink-2); }
 #v-labs .eclock .warm { fill: color-mix(in srgb, var(--ink-3) 30%, var(--rule-2)); }
 #v-labs .eclock .act { fill: var(--accent); }
@@ -666,8 +699,8 @@
 #v-labs .xt thead th { padding-top: 0; font: 12px/1.35 var(--font-ui); color: var(--ink-3); border-bottom-color: var(--rule-2); }
 #v-labs .xt thead .xw th { padding-bottom: 6px; color: var(--ink-2); border-bottom-color: var(--rule); }
 #v-labs .xt thead td { border-bottom: 0; }
-#v-labs .xt tbody th { padding-left: 0; text-align: left; color: var(--ink); }
-#v-labs .xt td { width: 11%; font: 15px/1.35 var(--font-num); color: var(--ink-3); }  /* six columns: two markets x three jobs */
+#v-labs .xt tbody th { padding-left: 0; text-align: left; color: var(--ink); white-space: nowrap; }  /* one line a row */
+#v-labs .xt td { width: 10%; font: 15px/1.35 var(--font-num); color: var(--ink-3); }  /* six columns: two markets x three jobs */
 #v-labs .xt td.below, #v-labs .xkey .below { color: var(--ink); }
 #v-labs .xt td.beat, #v-labs .xkey .beat { color: var(--accent); }
 #v-labs .xkey { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 14px 0 0; font: 13px/1.6 var(--font-ui); color: var(--ink-2); }
@@ -713,6 +746,8 @@
 #v-labs .llm-fig .axis { display: block; margin-bottom: 8px; font: 12px var(--font-num); color: var(--ink-3); }
 #v-labs .turns .a { grid-column: 2; color: var(--ink-2); }
 #v-labs .strat-frame { background: var(--bg-2); border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+#v-labs .strat-frame[hidden] { display: none; }
+#v-labs .strat-box > .strat-ft { margin: 0 0 10px; }
 #v-labs pre.strat { margin: 0; padding: 18px 20px; font-size: 13px; line-height: 1.6; overflow-x: auto; }
 #v-labs pre.strat code { display: block; font-size: inherit; }
 #v-labs pre.strat .cl { display: block; min-height: 1.6em; white-space: pre; }

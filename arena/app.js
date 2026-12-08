@@ -172,12 +172,22 @@ function mail() {
 /* ---------- start ---------- */
 (async function start() {
   const link = location.hash.match(/(?:^#|&)code=([^&]+)/);
-  if (link) history.replaceState(null, "", location.pathname + location.search);
+  /* a link may name the view it opens on (#markets&code=...): the code leaves the address bar, the view stays */
+  const land = link ? location.hash.slice(1).split("&").find((x) => x && !x.startsWith("code=")) || "" : "";
+  if (link) history.replaceState(null, "", location.pathname + location.search + (land ? `#${land}` : ""));
   if (link) try { link[1] = decodeURIComponent(link[1]).trim(); } catch (e) { /* kept as written */ }
   const kept = recall();
   const secret = link ? link[1] : kept && (kept.code || kept.key);
   if (secret) {
-    try { await open(secret); await enter(false); return; } catch (e) { forget(); }
+    try { await open(secret); await enter(false); return; } catch (e) {
+      forget();
+      /* say why the link's code didn't open. One the service couldn't check (it was down: j39 x1 met a bare gate
+         and took it for a revoked code) stays in the box, so the arrow tries again; a refused one is not kept. */
+      const down = !(e instanceof lib.APIError) || e.status === 0 || e.status >= 500;
+      say.replaceChildren(...lines(down ? t("gate", "down") : errorLine(e)));
+      say.classList.add("no");
+      if (down) input.value = secret;
+    }
   }
   startScene();
   gate.querySelector("h1").focus({ preventScroll: true });

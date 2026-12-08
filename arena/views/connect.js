@@ -3,8 +3,9 @@
    and the caller's own key. The key is masked on screen and present in what is copied. The same templates run as
    written in the live check. Route: #connect/<way>; j32's #connect/<tab>[/<choice>] and j29's #connect-<setup> still
    open it. */
-import { h, data, who, seg, codeBlock, put, add, snippetText, MODE } from "../lib.js";
+import { h, data, who, seg, codeBlock, put, add, snippetText, maskKey as mask, MODE } from "../lib.js";
 import { t, tx, has } from "../words.js";
+import { limitsBlock } from "../limits.js";
 
 let root, cat, tabs, pick, body;
 
@@ -40,13 +41,13 @@ export async function mount(el) {
   pick = h("select", { onchange: (e) => { location.hash = `#connect/${e.target.value}`; } });
   body = h("div", { class: "steps" });
   add(root,
-    h("header", { class: "vh" }, h("h1", {}, t("connect", "title")), has("connect", "lede") && h("p", { class: "lede" }, t("connect", "lede"))),
+    h("header", { class: "vh" }, h("h1", {}, t("connect", "title")), has("connect", "lede") && h("p", { class: "lede" }, t("connect", "lede")),
+      limitsBlock()),
     tabs, h("label", { class: "way-pick" }, h("span", { class: "lbl" }, t("connect", "pick_label")), h("span", { class: "pick" }, pick)),
     body);
   return { show };
 }
 
-const mask = (k) => (k ? `${k.slice(0, 8)}${"•".repeat(10)}` : "");
 
 function show(sub) {
   const parts = (sub || "").split("/").map((x) => OLD[x] || x);
@@ -79,5 +80,6 @@ function show(sub) {
       return h("section", { class: "step" }, h("h3", {}, title), line ? h("p", {}, ...line, ...more) : null, box);
     }),
     MODE !== "preview" && has("connect", "after") && h("p", { class: "after" }, ...tx("connect", "after", { watch: h("a", { href: "#watch/yours" }, t("connect", "after_link")),
-                                                                  try: h("a", { href: "#try" }, t("connect", "after_try")) })));
+                                                                  try: h("a", { href: "#try" }, t("connect", "after_try")),
+                                                                  file: h("a", { href: "#docs-strategy" }, t("connect", "after_file")) })));
 }

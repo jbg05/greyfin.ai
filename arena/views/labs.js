@@ -4,7 +4,7 @@
    (sessions sealed before play, the known exploits against the scorers); agents in action (a recorded language-model
    session's calls beside its market, and a model-written strategy run sealed); plugging in. Everything comes from
    outside/labs/labs.json (scripts/arena_labs.py), which names the record behind each number. */
-import { h, data, can, put, snippetText, fmt, usd, int, fadeWide } from "../lib.js";
+import { h, data, can, put, fmt, usd, int, fadeWide } from "../lib.js";
 import { marketName, marketIn, task, jobRank, MAIN_JOBS, DESKS } from "../copy.js";
 import { t, tx, has } from "../words.js";
 
@@ -14,7 +14,7 @@ const NS = "http://www.w3.org/2000/svg";
 const JOB_OF = (c) => (c === "hedging-practice" ? "hedging" : c);
 const TASK = Object.fromEntries(["profit", "mm", "execution", "hedging-practice"].sort((a, b) => jobRank(JOB_OF(a)) - jobRank(JOB_OF(b)))
   .map((c) => [c, () => task(JOB_OF(c)).label]));
-let root, L, plug = null, narrow = false;  /* a phone draws each figure at its own width */
+let root, L, narrow = false;  /* a phone draws each figure at its own width */
 
 const s = (tag, a = {}, text) => {
   const e = document.createElementNS(NS, tag);
@@ -32,7 +32,6 @@ const keep = (x) => x.split(/(\S+-\S+)/).map((p, i) => (i % 2 ? h("span", { clas
 export async function mount(el) {
   root = el;
   L = can(FILE) ? await data(FILE) : null;
-  plug = await snippets();
   narrow = (root.clientWidth || innerWidth) < 640;
   draw();
   addEventListener("resize", () => { const n = (root.clientWidth || innerWidth) < 640; if (n !== narrow) { narrow = n; draw(); } });
@@ -50,11 +49,8 @@ function draw() {
     h("header", { class: "vh" },
       h("h1", {}, t("labs", "title")),
       has("labs", "lede") && h("p", { class: "lede" }, ...keep(t("labs", "lede")))),
-    L && environments(), L && episode(), L && grading(), L && agents(),
-    h("section", { class: "lsec" },
-      h("div", { class: "lh" }, h("h2", {}, t("labs", "plug_title")),
-        h("p", { class: "pl" }, ...tx("labs", "plug", { env: h("code", {}, t("labs", "plug_env")), key: h("a", { href: "#connect" }, t("labs", "plug_key")) }))),
-      plug));
+    /* the ways to connect live on Connect (and the shortest on Home): not repeated here */
+    L && environments(), L && episode(), L && grading(), L && agents());
 }
 
 /* ------------------------------------------------------------------ environments */
@@ -107,7 +103,8 @@ function environments() {
           h("span", { class: "key" }, h("i", { class: "sw open" }), t("labs", "key_open")),
           soon && h("span", { class: "key" }, h("i", { class: "sw soon" }), t("labs", "key_soon"))), g),
       h("div", { class: "side" },
-        h("figure", { class: "plot levels" }, h("h3", {}, t("labs", "levels_title")), levelsTable(E)),
+        /* the levels' settings fold away: the grid names the levels, the table is for a reader who asks what one changes */
+        h("details", { class: "plot levels" }, h("summary", {}, t("labs", "levels_title")), levelsTable(E)),
         has("labs", "dk_lede") && h("div", { class: "dk-note" }, h("h3", {}, t("labs", "dk_title")),
           h("p", { class: "lead" }, ...tx("labs", "dk_lede", { markets: h("a", { href: "#markets" }, t("labs", "env_markets")) }))))));
 }
@@ -336,16 +333,17 @@ function codeBeside(C) {
 function strategy(C) {
   const code = h("code", {});
   const btn = h("button", { type: "button", class: "strat-tg", "aria-expanded": "false" });
-  const show = (full) => {
-    put(code, (full ? C.code : C.excerpt || C.code).replace(/\n+$/, "").split("\n").map((ln) =>
-      h("span", { class: "cl", style: `--i:${ln.length - ln.trimStart().length}` }, ln)));
-    btn.textContent = t("labs", full ? "strat_only" : "strat_full");
-    btn.setAttribute("aria-expanded", String(full));
+  const frame = h("div", { class: "strat-frame", hidden: true }, h("pre", { class: "strat", tabindex: "0" }, code));
+  put(code, C.code.replace(/\n+$/, "").split("\n").map((ln) =>
+    h("span", { class: "cl", style: `--i:${ln.length - ln.trimStart().length}` }, ln)));
+  const show = (open) => {
+    frame.hidden = !open;
+    btn.textContent = t("labs", open ? "strat_only" : "strat_full");
+    btn.setAttribute("aria-expanded", String(open));
   };
   btn.onclick = () => show(btn.getAttribute("aria-expanded") !== "true");
   show(false);
-  return fadeWide(h("div", { class: "strat-box" }, h("div", { class: "strat-frame" }, h("pre", { class: "strat", tabindex: "0" }, code)),
-    C.excerpt ? h("p", { class: "strat-ft" }, btn) : null));
+  return fadeWide(h("div", { class: "strat-box" }, h("p", { class: "strat-ft" }, btn), frame));
 }
 
 /* the session in dollars: the price with and without the model, and the model's fills summed between one turn and the
@@ -416,17 +414,4 @@ function turnList(M) {
   }));
   return h("div", { class: "turns-box" }, h("div", { class: "turns-hd" }, ["turns_t", "turns_c", "turns_f"].map((k) => h("span", {}, t("labs", k)))), list,
     h("p", { class: "note" }, t("labs", "calls_note")));
-}
-
-/* ------------------------------------------------------------------ plug in */
-async function snippets() {
-  const cat = can("outside/connect/snippets.json") ? await data("outside/connect/snippets.json") : null;
-  const tabs = [["rl-vector-short", t("labs", "tab_vector")], ["python-short", t("labs", "tab_python")], ["claude-code", t("labs", "tab_mcp")]].filter(([id]) => cat && cat.snippets[id]);
-  if (!tabs.length) return null;
-  const pre = h("pre", { tabindex: "0" }, h("code", {}));
-  const show = (id) => { pre.firstChild.textContent = snippetText(cat.snippets[id].text); };
-  const bar = h("div", { class: "tabs", role: "tablist" }, tabs.map(([id, label], i) => h("button", { type: "button", role: "tab", "aria-selected": String(i === 0),
-    onclick: (e) => { for (const b of bar.children) if (b.tagName === "BUTTON") b.setAttribute("aria-selected", String(b === e.currentTarget)); show(id); } }, label)));
-  show(tabs[0][0]);
-  return h("div", { class: "plug" }, fadeWide(h("div", { class: "code-tabs" }, bar, pre)));
 }
