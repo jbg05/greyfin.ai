@@ -179,12 +179,11 @@ export function mountChart(box, { strip = true } = {}) {
     if (!read) return;
     if (i == null) i = Math.min(L.i1, iBuy + 60);
     const ms = fig.t[i];
-    if (ms < 0) { read.textContent = `${clock(-ms)} before the buy. Both runs are the same market.`; return; }
+    if (ms < 0) { read.textContent = `−${clock(-ms)}   before the buy, both runs the same`; return; }
     const d = Math.round(gap(i) * 2) / 2, k = fig.fills.findLastIndex((f) => f[0] <= ms), b = i - iBuy;
-    const diff = d === 0 ? "the same price as without it" : `${Math.abs(d)} tick${Math.abs(d) === 1 ? "" : "s"} ${d > 0 ? "higher" : "lower"} than without it`;
     const r1 = (x) => Math.round(x * 2) / 2;
-    read.textContent = `${clock(ms)} into the buy: ${diff}, ${lots(k < 0 ? 0 : bought[k])} of ${lots(fig.qty)} lots bought. ` +
-      `On ${band.n} other seeds: median ${signed(r1(band.p50[b]))}, middle 80% ${signed(r1(band.p10[b]))} to ${signed(r1(band.p90[b]))}.`;
+    read.textContent = `${clock(ms)}   ${signed(d)} ticks vs without   ${lots(k < 0 ? 0 : bought[k])} / ${lots(fig.qty)} lots bought   ` +
+      `${band.n} other seeds: median ${signed(r1(band.p50[b]))}, 80% from ${signed(r1(band.p10[b]))} to ${signed(r1(band.p90[b]))}`;
   }
 
   const pick = (e) => {

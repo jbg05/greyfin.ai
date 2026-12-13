@@ -6,239 +6,170 @@
 <title>Greyfin · Markets that move when you do</title>
 <meta name="description" content="Greyfin builds reactive market simulators, where every other trader reacts to your agent, and RL environments on top of them. Backed by Y Combinator.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://greyfin.ai/"><meta property="og:title" content="Greyfin"><meta property="og:description" content="Reactive market simulators and RL environments for trading agents. Backed by Y Combinator."><meta property="og:image" content="https://greyfin.ai/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Greyfin. Markets that move when you do."><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#aeb6b9">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z' fill='%2327343a'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#07090b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath%7Bfill:%2310191d%7D%40media %28prefers-color-scheme:dark%29%7Bpath%7Bfill:%23e7ecee%7D%7D%3C/style%3E%3Cpath d='M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..800&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="prefetch" href="arena/">
 <style>
-/* Grey water. The sea is the site's one picture and it fills the screen: mist by day at the top of the page, night
-   out at the Arena at the bottom. Between them the page is the deep: near-black, a wide grotesk for what matters, a
-   mono for labels, thin rules. One colour that isn't grey: the agent's (its buy, its fills, the difference it made). */
+/* Near-black, a film of grain, a wide grotesk for what matters and a mono for labels and numbers. The one picture is
+   the product's own output: a simulated market's book, running behind the headline and explained in the chart below.
+   The one colour that isn't grey is the agent's (its buy, its fills, the difference it made); YC's orange is YC's. */
 :root {
-  --mist-ink: #10191d; --foam: #eef2f3; --deep: #090d0f; --fg-2: #a6b0b4; --fg-3: #6e797e; --line: rgb(238 242 243 / .12); --line-2: rgb(238 242 243 / .22);
+  --ink: #07090b; --foam: #eef2f3; --fg-2: #a6b0b4; --fg-3: #6e797e; --line: rgb(238 242 243 / .12); --line-2: rgb(238 242 243 / .24);
   --agent: #74b9d6; --yc: #f26522;
   --sans: "Mona Sans", "Helvetica Neue", Arial, sans-serif; --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --gutter: clamp(22px, 4.2vw, 76px); color-scheme: dark;
 }
+@view-transition { navigation: auto; }
 * { box-sizing: border-box; }
-html { background: var(--deep); -webkit-text-size-adjust: 100%; }
-body { margin: 0; color: var(--foam); font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+html { background: var(--ink); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ink); color: var(--foam); font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+/* grain over everything, so the black has a surface */
+body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .07;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
 h1, h2, h3, p, ul, figure { margin: 0; } ul { padding: 0; list-style: none; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 5px; border-radius: 2px; }
-::selection { background: var(--foam); color: var(--deep); }
+::selection { background: var(--foam); color: var(--ink); }
 .wrap { width: 100%; max-width: 1720px; margin: 0 auto; padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); }
 .label { font: 500 12px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3); }
 
-/* the water, behind everything; without WebGL2 the mist and the night are painted */
-#sea { position: fixed; inset: 0; width: 100%; height: 100lvh; display: block; opacity: 0; transition: opacity .4s; touch-action: pan-y pinch-zoom; }
-.ready #sea { opacity: 1; }
-.still #sea { display: none; }
-
-/* the bar: ink on the mist, foam on the deep and the night */
 .top { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 76px; padding-top: env(safe-area-inset-top);
-  color: var(--mist-ink); font-stretch: 112%; font-weight: 520; font-size: clamp(15px, 1.1vw, 18px); transition: color .4s, background-color .4s, border-color .4s, opacity .5s; border-bottom: 1px solid transparent; }
-.top.on-deep, .top.on-night { color: var(--foam); }
-.top.on-deep { background: rgb(9 13 15 / .78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom-color: var(--line); }
+  font-stretch: 112%; font-weight: 520; font-size: clamp(15px, 1.1vw, 18px); border-bottom: 1px solid transparent; transition: background-color .3s, border-color .3s; }
+.top.solid { background: rgb(7 9 11 / .8); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom-color: var(--line); }
 .brand { display: inline-flex; align-items: center; gap: .5em; font-weight: 640; letter-spacing: -.01em; }
 .brand svg { width: 1.15em; height: 1.15em; }
 .top nav { display: flex; gap: clamp(20px, 2.4vw, 42px); }
-.top nav a { padding-block: 10px; } .top nav a:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+.top nav a { padding-block: 10px; color: var(--fg-2); transition: color .15s; } .top nav a:hover { color: var(--foam); }
 
 /* Backed by Y Combinator, the way YC companies set it */
-.yc { display: inline-flex; align-items: center; gap: .6em; font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
-.yc .y { display: inline-grid; place-items: center; width: 19px; height: 19px; background: var(--yc); color: #fff; font: 620 13px/1 var(--sans); font-stretch: 100%; letter-spacing: 0; font-style: normal; }
+.yc { display: inline-flex; align-items: center; gap: .6em; font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; color: var(--fg-2); }
+.yc .y { display: inline-grid; place-items: center; width: 19px; height: 19px; background: var(--yc); color: #fff; font: 620 13px/1 var(--sans); letter-spacing: 0; font-style: normal; }
 
-.btn { display: inline-flex; align-items: center; gap: .7em; height: 48px; padding: 0 22px; background: var(--foam); color: var(--deep); font: 560 15px/1 var(--sans); font-stretch: 110%; letter-spacing: .005em; white-space: nowrap; transition: background-color .15s; }
-.btn:hover { background: #fff; }
+.btn, .line { display: inline-flex; align-items: center; gap: .7em; height: 48px; padding: 0 22px; font: 560 15px/1 var(--sans); font-stretch: 106%; white-space: nowrap; transition: background-color .15s, border-color .15s; }
+.btn { background: var(--foam); color: var(--ink); } .btn:hover { background: #fff; }
 .btn::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transition: transform .15s; }
 .btn:hover::after { transform: translateX(2px) rotate(45deg); }
-.line { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border: 1px solid rgb(238 242 243 / .45); font: 560 15px/1 var(--sans); font-stretch: 110%; white-space: nowrap; transition: border-color .15s, background-color .15s; }
-.line:hover { border-color: var(--foam); background: rgb(238 242 243 / .08); }
+.line { border: 1px solid rgb(238 242 243 / .32); } .line:hover { border-color: var(--foam); }
 .go { display: flex; flex-wrap: wrap; gap: 12px; }
 
-/* the mist: the headline over the water, bottom left, where a shadow lies on the sea */
-.hero { position: relative; min-height: 100svh; display: grid; align-content: end; pointer-events: none; padding-bottom: max(clamp(34px, 7vh, 88px), env(safe-area-inset-bottom)); }
-.hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(74% 88% at 4% 104%, rgb(12 20 25 / .72), rgb(12 20 25 / .40) 45%, transparent 78%); }
-.hero .say { position: relative; } .hero a { pointer-events: auto; }
+/* the opening: the market running behind the words */
+.hero { position: relative; min-height: 100svh; display: grid; align-content: end; overflow: hidden; padding-bottom: max(clamp(34px, 7vh, 88px), env(safe-area-inset-bottom)); }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to top, var(--ink) 4%, rgb(7 9 11 / .78) 30%, transparent 62%), linear-gradient(to right, rgb(7 9 11 / .6), transparent 55%); }
+.hero .say { position: relative; z-index: 2; }
 .hero h1 { margin-top: 22px; max-width: 6.4em; font-size: clamp(46px, 7.4vw, 150px); font-stretch: 118%; font-weight: 580; letter-spacing: -.035em; line-height: .96; text-wrap: balance; }
-.hero .sub { margin-top: .95em; max-width: 30ch; font-size: clamp(18px, 1.55vw, 27px); line-height: 1.3; text-wrap: pretty; color: rgb(238 242 243 / .92); }
+.hero .sub { margin-top: .95em; max-width: 30ch; font-size: clamp(18px, 1.55vw, 27px); line-height: 1.3; color: var(--fg-2); text-wrap: pretty; }
 .hero .go { margin-top: 30px; }
 
-/* the deep */
-.deep { position: relative; background: var(--deep); --bg: #090d0f; --ink: #eef2f3; --ink-2: #a6b0b4; --ink-3: #6e797e; --rule: rgb(238 242 243 / .12); --rule-2: rgb(238 242 243 / .24); --accent: #74b9d6; --dark: 1; }
-.deep > section, .deep > figure { padding-block: clamp(96px, 15vh, 190px) 0; }
-.deep > :last-child { padding-bottom: clamp(110px, 17vh, 210px); }
-
-.why .big { max-width: 21em; font-size: clamp(30px, 3.7vw, 66px); font-stretch: 112%; font-weight: 500; letter-spacing: -.03em; line-height: 1.06; text-wrap: balance; }
-.why .big span { color: var(--fg-3); }
-.why .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px clamp(32px, 6vw, 120px); max-width: 1100px; margin-top: clamp(40px, 6vh, 72px); padding-top: 28px; border-top: 1px solid var(--line); color: var(--fg-2); text-wrap: pretty; }
+section, figure { padding-top: clamp(110px, 16vh, 200px); }
 
 .chart header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 64px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
-.chart h2 { margin-top: 18px; max-width: 18em; font-size: clamp(28px, 2.6vw, 46px); font-stretch: 112%; font-weight: 520; letter-spacing: -.025em; line-height: 1.08; text-wrap: balance; }
-.chart header p { margin-top: 14px; max-width: 40em; color: var(--fg-2); text-wrap: pretty; }
+.chart h2 { margin-top: 16px; font-size: clamp(28px, 2.7vw, 48px); font-stretch: 112%; font-weight: 520; letter-spacing: -.025em; line-height: 1.06; text-wrap: balance; }
+.chart { --bg: #07090b; --ink: #eef2f3; --ink-2: #a6b0b4; --ink-3: #6e797e; --rule: rgb(238 242 243 / .12); --rule-2: rgb(238 242 243 / .24); --accent: #74b9d6; --dark: 1; }
 .key { display: grid; gap: 9px; font: 12px/1.3 var(--mono); color: var(--fg-2); }
 .key span { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
 .key i { display: inline-block; }
-.key .k-with { width: 20px; border-top: 1.75px solid var(--ink); }
-.key .k-without { width: 20px; border-top: 1.5px dashed var(--ink-2); }
-.key .k-fill { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-inline: 6px; }
+.key .k-with { width: 20px; border-top: 1.75px solid var(--foam); }
+.key .k-without { width: 20px; border-top: 1.5px dashed var(--fg-2); }
+.key .k-fill { width: 8px; height: 8px; border-radius: 50%; background: var(--agent); margin-inline: 6px; }
 .key .k-book { width: 20px; height: 10px; background: linear-gradient(rgb(238 242 243 / .2) 50%, rgb(238 242 243 / .34) 50%); }
 .chart canvas { display: block; width: 100%; height: clamp(420px, 58vh, 620px); margin-top: 26px; touch-action: pan-y; cursor: crosshair; }
 .axis { position: relative; height: 30px; border-top: 1px solid var(--line); }
 .axis span { position: absolute; top: 8px; padding-left: 6px; border-left: 1px solid var(--line-2); font: 12px/1 var(--mono); color: var(--fg-3); white-space: nowrap; }
-.axis span.buy { color: var(--accent); border-left-color: var(--accent); }
-.read { min-height: 3em; margin-top: 8px; font: 12.5px/1.5 var(--mono); color: var(--fg-2); }
+.axis span.buy { color: var(--agent); border-left-color: var(--agent); }
+.read { min-height: 3em; margin-top: 8px; font: 12.5px/1.5 var(--mono); color: var(--fg-2); white-space: pre-wrap; }
 
 .who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px clamp(32px, 7vw, 140px); }
-.who h3 { font-size: clamp(34px, 4.1vw, 76px); font-stretch: 118%; font-weight: 560; letter-spacing: -.035em; line-height: 1; }
+.who h2 { font-size: clamp(34px, 4.1vw, 76px); font-stretch: 118%; font-weight: 560; letter-spacing: -.035em; line-height: 1; }
 .who .lead { margin-top: .8em; font-size: clamp(18px, 1.45vw, 24px); line-height: 1.3; font-weight: 480; text-wrap: pretty; }
 .who ul { margin-top: 28px; border-top: 1px solid var(--line); }
 .who li { padding: 15px 0; border-bottom: 1px solid var(--line); color: var(--fg-2); text-wrap: pretty; }
 
-.spec { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 56px clamp(40px, 5vw, 96px); align-items: start; }
-.spec h2 { grid-column: 1 / -1; max-width: 16em; font-size: clamp(28px, 2.6vw, 46px); font-stretch: 112%; font-weight: 520; letter-spacing: -.025em; line-height: 1.08; text-wrap: balance; }
-.spec dl { margin: 0; border-top: 1px solid var(--line); }
-.spec dl > div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 8px 24px; padding: 20px 0 22px; border-bottom: 1px solid var(--line); }
-.spec dt { padding-top: 4px; font: 500 12px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3); }
-.spec dd { margin: 0; color: var(--fg-2); text-wrap: pretty; } .spec dd b { color: var(--foam); font-weight: 500; }
-.code { border: 1px solid var(--line); }
-.code .head { display: flex; justify-content: space-between; padding: 13px 18px; border-bottom: 1px solid var(--line); font: 12px/1.3 var(--mono); color: var(--fg-3); }
-pre { margin: 0; padding: 20px 18px 24px; overflow-x: auto; font: 12.5px/1.75 var(--mono); color: var(--foam); tab-size: 4; }
-pre .c { color: var(--fg-3); } pre .s { color: var(--agent); } pre .k { color: var(--fg-2); }
-
-/* the night: the Arena, out where the fins are */
-.arena { position: relative; min-height: 100svh; display: grid; align-content: center; justify-items: center; text-align: center; padding-bottom: 22vh; pointer-events: none; }
-.arena a { pointer-events: auto; }
-.arena h2 { margin-top: 18px; font-size: clamp(76px, 17.5vw, 370px); font-stretch: 125%; font-weight: 620; letter-spacing: -.05em; line-height: .84; color: #e2e8e9; }
-.arena p.say { margin-top: 1.4em; font-size: clamp(17px, 1.5vw, 25px); color: #b9c3c6; text-wrap: balance; }
+/* the way in */
+.arena { min-height: 92svh; display: grid; align-content: center; justify-items: center; text-align: center; padding-bottom: clamp(80px, 12vh, 140px);
+  background: radial-gradient(60% 50% at 50% 62%, rgb(116 185 214 / .07), transparent 70%); }
+.arena h2 { margin-top: 18px; font-size: clamp(76px, 17.5vw, 370px); font-stretch: 125%; font-weight: 620; letter-spacing: -.05em; line-height: .84; view-transition-name: arena-word; }
+.arena p.say { margin-top: 1.4em; font-size: clamp(17px, 1.5vw, 25px); color: var(--fg-2); text-wrap: balance; }
 .arena .go { justify-content: center; margin-top: 30px; }
-.arena .label { color: #8d999e; }
 
-.foot { position: relative; background: var(--deep); border-top: 1px solid var(--line); }
+.foot { border-top: 1px solid var(--line); }
 .foot .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 40px; padding-top: 34px; padding-bottom: max(44px, env(safe-area-inset-bottom)); font-size: 14px; color: var(--fg-3); }
 .foot .brand { font-stretch: 112%; color: var(--foam); }
-.foot .yc { color: var(--fg-2); }
 .foot nav { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-left: auto; } .foot nav a { color: var(--fg-2); } .foot nav a:hover { color: var(--foam); }
 
-/* leaving: the words go first, the water carries on */
-body.flying .top, body.flying main > .hero .say, body.flying .arena > * { opacity: 0 !important; transition: opacity .45s; }
-body.landing .hero .say > * { animation: rise .9s cubic-bezier(.2, .7, .2, 1) both; }
-body.landing .hero .say > :nth-child(2) { animation-delay: .06s; } body.landing .hero .say > :nth-child(3) { animation-delay: .12s; } body.landing .hero .say > :nth-child(4) { animation-delay: .18s; }
+.hero .say > * { animation: rise 1s cubic-bezier(.2, .7, .2, 1) both; }
+.hero .say > :nth-child(1) { animation-delay: .35s; } .hero .say > :nth-child(2) { animation-delay: .42s; } .hero .say > :nth-child(3) { animation-delay: .5s; } .hero .say > :nth-child(4) { animation-delay: .58s; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 
-.still .hero { background: linear-gradient(#b3bbbe, #86929a 42%, #35434a); }
-.still .arena { background: radial-gradient(120% 70% at 50% 100%, #0d1418, #050708 70%); }
-
-@media (max-width: 980px) {
-  .spec { grid-template-columns: minmax(0, 1fr); }
-  .chart header { grid-template-columns: minmax(0, 1fr); } .key { grid-template-columns: repeat(2, max-content); gap: 9px 24px; }
-}
-@media (max-aspect-ratio: 5/4) { .hero::before { background: linear-gradient(transparent 40%, rgb(14 22 27 / .62)); } }
+@media (max-width: 980px) { .chart header { grid-template-columns: minmax(0, 1fr); } .key { grid-template-columns: repeat(2, max-content); gap: 9px 24px; } }
 @media (max-width: 700px) {
   .top { height: 64px; } .top nav { gap: 18px; } .top .mail { display: none; }
   .hero h1 { font-size: clamp(44px, 13.2vw, 64px); }
-  .why .cols, .who { grid-template-columns: minmax(0, 1fr); }
+  .hero::before { background: linear-gradient(to top, var(--ink) 8%, rgb(7 9 11 / .85) 42%, transparent 62%); }
+  .who { grid-template-columns: minmax(0, 1fr); }
   .chart canvas { height: 400px; } .key { grid-template-columns: minmax(0, 1fr); }
-  .spec dl > div { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .arena h2 { font-size: clamp(60px, 22vw, 300px); }
   .foot nav { margin-left: 0; }
 }
-@media (prefers-reduced-motion: reduce) { body.landing .hero .say > * { animation: none; } #sea, .top { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hero .say > * { animation: none; } }
 </style>
 </head>
 <body>
-<canvas id="sea" aria-hidden="true"></canvas>
 <header class="top wrap" id="top">
   <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a>
-  <nav aria-label="Greyfin"><a href="arena/" data-fly>Arena</a><a class="mail" href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav>
+  <nav aria-label="Greyfin"><a href="arena/">Arena</a><a class="mail" href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav>
 </header>
 
 <main>
   <section class="hero" id="home">
+    <canvas aria-hidden="true"></canvas>
     <div class="say wrap">
       <p class="yc">Backed by <i class="y">Y</i>Combinator</p>
       <h1>Markets that move when you do</h1>
       <p class="sub">Reactive market simulators and RL environments for trading agents.</p>
-      <p class="go"><a class="btn" href="arena/" data-fly>Enter the Arena</a><a class="line" href="mailto:hello@greyfin.ai">Talk to us</a></p>
+      <p class="go"><a class="btn" href="arena/">Enter the Arena</a><a class="line" href="mailto:hello@greyfin.ai">Talk to us</a></p>
     </div>
   </section>
 
-  <div class="deep" id="deep">
-    <section class="why wrap" id="why">
-      <p class="big"><span>A backtest replays a market that never saw your orders.</span> In Greyfin every other trader sees them, and trades back.</p>
-      <div class="cols">
-        <p>The other traders are agents: market makers, informed traders, trend followers, contrarians and a crowd that works the queue. Each one reacts to the book your agent changes.</p>
-        <p>The markets are agent-based today. Next is a crowd learned from Hyperliquid’s order-level data, so the traders your agent meets behave like the ones it will.</p>
-      </div>
-    </section>
-
-    <figure class="chart wrap" id="figure">
-      <header>
-        <div>
-          <p class="label">One market, one seed, run twice</p>
-          <h2>The same market, with and without a 2,544-lot buy.</h2>
-          <p>An asset near $100 in one-cent ticks. The other traders reprice as the buy fills, and the price is still higher than without it minutes later.</p>
-        </div>
-        <div class="key" aria-hidden="true">
-          <span><i class="k-with"></i>Price with the buy</span>
-          <span><i class="k-without"></i>Without it</span>
-          <span><i class="k-fill"></i>The buy’s fills</span>
-          <span><i class="k-book"></i>Offers and bids, brighter for more size</span>
-        </div>
-      </header>
-      <canvas role="img" aria-label="The order book of a simulated market each second for six minutes, with its price during a 2,544-lot buy and the price of the same market without the buy. Below, the difference between the two prices in ticks, against the same buy on 64 other seeds. The price runs two to five ticks higher than without the buy for the first minutes, and the median over the other seeds is still about two ticks higher five minutes in."></canvas>
-      <div class="axis" aria-hidden="true"></div>
-      <p class="read" aria-live="polite"></p>
-    </figure>
-
-    <section class="who wrap" aria-label="Who it's for">
+  <figure class="chart wrap" id="figure">
+    <header>
       <div>
-        <h3>AI labs</h3>
-        <p class="lead">Environments and evals for models that trade.</p>
-        <ul><li>Order books full of agents that react to every action</li><li>Long-horizon tasks with rewards grounded in P&amp;L</li><li>Private evals on held-out markets</li></ul>
+        <p class="label">Example</p>
+        <h2>The same market, with and without a 2,544-lot buy</h2>
       </div>
-      <div>
-        <h3>Trading desks</h3>
-        <p class="lead">Simulators for crypto, prediction markets or your own venue.</p>
-        <ul><li>Backtests that price in your own market impact</li><li>Execution that learns queue position and toxic flow</li><li>RL agents that find strategies in the microstructure</li></ul>
+      <div class="key" aria-hidden="true">
+        <span><i class="k-with"></i>Price with the buy</span>
+        <span><i class="k-without"></i>Without it</span>
+        <span><i class="k-fill"></i>The buy’s fills</span>
+        <span><i class="k-book"></i>Bids and offers, brighter for more size</span>
       </div>
-    </section>
+    </header>
+    <canvas role="img" aria-label="The order book of a simulated market each second for six minutes, with its price during a 2,544-lot buy and the price of the same market without the buy. Below, the difference between the two prices in ticks, against the same buy on 64 other seeds. The price runs two to five ticks higher than without the buy for the first minutes, and the median over the other seeds is still about two ticks higher five minutes in."></canvas>
+    <div class="axis" aria-hidden="true"></div>
+    <p class="read" aria-live="polite"></p>
+  </figure>
 
-    <section class="spec wrap" aria-label="The environments">
-      <h2>Your agent stays on your machine. Only its orders cross the wire.</h2>
-      <dl>
-        <div><dt>Markets</dt><dd><b>Liquid, thin and volatile,</b> each at five levels of difficulty, and five multi-asset desks.</dd></div>
-        <div><dt>Tasks</dt><dd><b>Profit, market making, execution and hedging,</b> with rewards in what the agent would have earned.</dd></div>
-        <div><dt>Scoring</dt><dd><b>Held-out sessions,</b> drawn in secret and committed by hash before a scored run starts, revealed after it ends. The scorers are run against twelve known exploits, from spoofing to marking the close.</dd></div>
-        <div><dt>Interface</dt><dd><b>A Gymnasium-style vector env,</b> a Python client and tools for LLM agents.</dd></div>
-      </dl>
-      <div class="code">
-        <div class="head"><span>train.py</span><span>16 sessions, one request a step</span></div>
-<pre><span class="k">import</span> greyfin
-<span class="k">from</span> greyfin.examples <span class="k">import</span> touch_quoter
-
-<span class="c"># reads GREYFIN_BASE_URL and GREYFIN_API_KEY</span>
-client = greyfin.connect()
-
-<span class="k">with</span> client.vector(<span class="s">"presets/liquid"</span>, <span class="s">"mm"</span>, n=16) <span class="k">as</span> vec:
-    obs, infos = vec.reset(seed=100)
-    done = [False] * 16
-    <span class="k">while not</span> all(done):
-        actions = [touch_quoter(o) <span class="k">for</span> o <span class="k">in</span> obs]
-        obs, rewards, term, trunc, infos = vec.step(actions)
-        done = [d <span class="k">or</span> t <span class="k">or</span> u <span class="k">for</span> d, t, u <span class="k">in</span> zip(done, term, trunc)]
-    print(sum(s[<span class="s">"score"</span>] <span class="k">for</span> s <span class="k">in</span> vec.scores()) / 16)</pre>
-      </div>
-    </section>
-  </div>
+  <section class="who wrap" aria-label="Who it's for">
+    <div>
+      <h2>AI labs</h2>
+      <p class="lead">Environments and evals for models that trade.</p>
+      <ul><li>Order books full of agents that react to every action</li><li>Long-horizon tasks with rewards grounded in P&amp;L</li><li>Private evals on held-out markets</li></ul>
+    </div>
+    <div>
+      <h2>Trading desks</h2>
+      <p class="lead">Simulators for crypto, prediction markets or your own venue.</p>
+      <ul><li>Backtests that price in your own market impact</li><li>Execution that learns queue position and toxic flow</li><li>RL agents that find strategies in the microstructure</li></ul>
+    </div>
+  </section>
 
   <section class="arena wrap" id="arena">
     <p class="label">Invite only</p>
     <h2>Arena</h2>
     <p class="say">Bring an agent and trade it against markets that react.</p>
-    <p class="go"><a class="btn" href="arena/" data-fly>Enter with a code</a><a class="line" href="mailto:hello@greyfin.ai?subject=Arena">Ask for one</a></p>
+    <p class="go"><a class="btn" href="arena/">Enter with a code</a><a class="line" href="mailto:hello@greyfin.ai?subject=Arena">Ask for one</a></p>
   </section>
 </main>
 
@@ -250,46 +181,13 @@ client = greyfin.connect()
 </div></footer>
 
 <script type="module">
-import { mountSea, flown } from "./sea.js?v=1";
-import { mountChart } from "./front-chart.js?v=4";
-const $ = (s) => document.querySelector(s), root = document.documentElement, body = document.body;
-const deep = $("#deep"), hero = $("#home"), arena = $("#arena"), top = $("#top"), say = $(".hero .say");
-const H = () => innerHeight;
-
-/* the water: the fin at the top of the page, the Arena at the bottom, swapped while the deep covers it */
-const atArena = () => arena.getBoundingClientRect().top < H() * .6;
-const landed = flown("home");
-const sea = mountSea($("#sea"), { scene: atArena() ? "gate" : "home", arrive: landed });
-root.classList.add(sea ? "ready" : "still");
-if (landed) body.classList.add("landing");
-window.__sea = sea;
-
-mountChart($("#figure"));
-
-function scrolled() {
-  const r = deep.getBoundingClientRect(), h = H();
-  /* scrolled through, the swap happens while the deep covers the water; a jump (a link, a reload) just cuts */
-  if (sea) { sea.hide(r.top <= 0 && r.bottom >= h); sea.go(r.top + r.height / 2 < h / 2 ? "gate" : "home"); }
-  const bar = top.offsetHeight, where = hero.getBoundingClientRect().bottom > bar ? "mist" : r.bottom > bar ? "deep" : "night";
-  top.classList.toggle("on-deep", where === "deep"); top.classList.toggle("on-night", where === "night");
-  say.style.opacity = Math.max(0, 1 - scrollY / (h * .55)).toFixed(3);
-}
-addEventListener("scroll", scrolled, { passive: true });
-addEventListener("resize", scrolled);
-scrolled();
-
-/* to the Arena: from the fin it's a flight across the water, from the Arena's own water the page just goes */
-for (const a of document.querySelectorAll("a[data-fly]")) a.addEventListener("click", (e) => {
-  if (!sea || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-  const r = deep.getBoundingClientRect(), seen = r.top > H() * .5 ? "home" : r.bottom < H() * .5 ? "gate" : null;
-  if (!seen) return;
-  e.preventDefault();
-  if (sea.flying()) return;
-  if (seen === "home" && scrollY > 0) scrollTo({ top: 0 });
-  body.classList.add("flying");
-  sea.leave("gate", a.href);
-});
-addEventListener("pageshow", (e) => { if (e.persisted && sea) { body.classList.remove("flying", "landing"); sea.reset(atArena() ? "gate" : "home"); scrolled(); } });
+import { mountField } from "./front-field.js?v=1";
+import { mountChart } from "./front-chart.js?v=5";
+const top = document.querySelector("#top"), hero = document.querySelector("#home");
+mountField(hero.querySelector("canvas"));
+mountChart(document.querySelector("#figure"));
+const bar = () => top.classList.toggle("solid", hero.getBoundingClientRect().bottom < top.offsetHeight + 8);
+addEventListener("scroll", bar, { passive: true }); bar();
 </script>
 </body>
 </html>

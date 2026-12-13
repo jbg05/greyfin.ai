@@ -1,6 +1,6 @@
 /* Greyfin's visual system, the same type as greyfin.ai's: Mona Sans (wide for what matters) with tabular figures, and
    Geist Mono for code and labels. Inside, near-black ink on a cool grey paper and thin rules, with a real dark mode;
-   the code page is the night water the site ends on. The book itself is the one picture, printed from recorded
+   the code page is the dark end of greyfin.ai. The book itself is the one picture, printed from recorded
    sessions (charts.drawPrint). Colour only where it means something: green bids, red offers, blue for your agent.
    Tokens, base, the gate, the bar and shared controls here; views.css holds each view. */
 :root {
@@ -79,17 +79,16 @@ figcaption .what, .cap-i { font: 14px/1.45 var(--font-serif); color: var(--ink-2
 @media (max-width: 760px) { h1 { font-size: 32px; } h2 { font-size: 23px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-/* ---------- the gate: the night water greyfin.ai ends on, under the site's own bar, the code and nothing else ---------- */
+/* ---------- the gate: where greyfin.ai ends (its Arena section), under the site's own bar, the code and nothing else ---------- */
+@view-transition { navigation: auto; }
 #gate { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; overflow: hidden; color: #e2e8e9;
-  background: radial-gradient(120% 70% at 50% 100%, #0e161a, #05080a 70%); color-scheme: dark;
+  background: radial-gradient(60% 50% at 50% 52%, rgb(116 185 214 / .07), transparent 70%), #07090b; color-scheme: dark;
   --ink: #e2e8e9; --ink-2: #b9c3c6; --ink-3: #8d999e; --rule: rgb(226 232 233 / .14); --rule-2: rgb(226 232 233 / .34); --ask: #ff9b82; }
-#gate .sea { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y pinch-zoom; transition: opacity .4s; }
-#gate:not(.ready) .g-in, #gate:not(.ready) .site-foot, #gate.keyed .g-in > *, #gate.keyed .site-foot { visibility: hidden; }  /* a kept code is checked first */
+/* the grain the front page has, so the black has a surface */
+#gate::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .07;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+#gate:not(.ready) .g-in, #gate:not(.ready) .site-foot { visibility: hidden; }  /* a kept code is checked first */
 #gate.gone { display: none; }
-#gate.away header.bar, #gate.away .g-in, #gate.away .site-foot { opacity: 0; transition: opacity .45s; }
-#gate.landing .g-in form > * { animation: rise .9s cubic-bezier(.2, .7, .2, 1) .55s both; }
-#gate.landing header.bar, #gate.landing .site-foot { animation: rise .9s ease-out .55s both; }
-@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 #gate header.bar { position: relative; z-index: 2; background: transparent; border-bottom-color: transparent; color: var(--ink); }
 #gate header.bar .in { max-width: 1720px; height: 76px; padding: 0 clamp(22px, 4.2vw, 76px); }
 #gate header.bar .brand { font-stretch: 112%; font-weight: 640; font-size: clamp(15px, 1.1vw, 18px); gap: .5em; }
@@ -98,15 +97,15 @@ figcaption .what, .cap-i { font: 14px/1.45 var(--font-serif); color: var(--ink-2
 #gate header.bar nav a { font: 520 clamp(15px, 1.1vw, 18px)/1 var(--font-ui); font-stretch: 112%; color: var(--ink); padding: 10px 0; }
 #gate header.bar nav a[aria-current="page"] { font-weight: 520; }
 #gate header.bar nav a:hover { text-decoration: underline; text-underline-offset: .25em; }
-#gate .g-in { position: relative; z-index: 1; flex: 1; display: grid; place-items: center; padding: 24px clamp(22px, 4.2vw, 76px) 22vh; pointer-events: none; }
-#gate form { display: grid; justify-items: center; text-align: center; width: 100%; pointer-events: auto; }
+#gate .g-in { position: relative; z-index: 1; flex: 1; display: grid; place-items: center; padding: 24px clamp(22px, 4.2vw, 76px) 12vh; }
+#gate form { display: grid; justify-items: center; text-align: center; width: 100%; }
 #gate .g-label { font: 500 12px/1.3 var(--font-code); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
-#gate h1 { margin-top: 18px; font: 620 clamp(72px, 14vw, 290px)/.84 var(--font-ui); font-stretch: 125%; letter-spacing: -.05em; }
+#gate h1 { margin-top: 18px; font: 620 clamp(72px, 14vw, 290px)/.84 var(--font-ui); font-stretch: 125%; letter-spacing: -.05em; view-transition-name: arena-word; }
 #gate .lede { margin-top: 1.3em; max-width: 30em; font: clamp(17px, 1.45vw, 24px)/1.4 var(--font-ui); color: var(--ink-2); text-wrap: balance; }
 #gate label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-#gate .key { display: flex; width: min(100%, 460px); margin-top: 30px; }
-#gate input { flex: 1; min-width: 0; height: 50px; padding: 0 16px; border: 1px solid var(--rule-2); border-right: 0; border-radius: 0; background: rgb(5 8 10 / .55);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: var(--ink); font: 15px var(--font-code); letter-spacing: .04em; transition: border-color .15s; }
+#gate .key { display: flex; gap: 0; width: min(100%, 460px); margin-top: 30px; }
+#gate input { flex: 1; min-width: 0; height: 50px; padding: 0 16px; border: 1px solid var(--rule-2); border-right: 0; border-radius: 0; background: transparent;
+  color: var(--ink); font: 15px var(--font-code); letter-spacing: .04em; transition: border-color .15s; }
 #gate input::placeholder { color: var(--ink-3); }
 #gate input:focus { outline: none; border-color: var(--ink); }
 #gate .key button { height: 50px; padding: 0 24px; border-radius: 0; background: var(--ink); color: #05080a; font: 560 15px/1 var(--font-ui); font-stretch: 108%; transition: background .15s; }
@@ -122,7 +121,6 @@ figcaption .what, .cap-i { font: 14px/1.45 var(--font-serif); color: var(--ink-2
 #gate .site-foot nav a { color: var(--ink-2); }
 .yc { display: inline-flex; align-items: center; gap: .6em; font: 500 12px/1 var(--font-code); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
 .yc .y { display: inline-grid; place-items: center; width: 19px; height: 19px; background: #f26522; color: #fff; font: 620 13px/1 var(--font-ui); letter-spacing: 0; font-style: normal; }
-#gate.flat .g-in { padding-bottom: 12vh; }
 /* the Arena comes up under its own bar where the code page was */
 #app.arrive { animation: arrive .3s ease-out both; }
 @keyframes arrive { from { opacity: 0; } }
@@ -131,7 +129,7 @@ figcaption .what, .cap-i { font: 14px/1.45 var(--font-serif); color: var(--ink-2
   #gate header.bar nav { order: 2; flex: none; margin-left: auto; gap: 18px; }
   #gate header.bar .mail { display: none; }
   #gate h1 { font-size: clamp(60px, 22vw, 120px); }
-  #gate .g-in { padding-bottom: 26vh; }
+  #gate .g-in { padding-bottom: 16vh; }
 }
 
 /* ---------- the bar: over the hero on the overview, a quiet strip elsewhere ---------- */

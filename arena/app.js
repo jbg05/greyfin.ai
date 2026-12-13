@@ -114,39 +114,15 @@ async function ops() {
 }
 
 /* ---------- the gate ---------- */
-/* shown once no kept code opened the Arena (until then the page is the bar alone), on the night water greyfin.ai ends
-   on. Arriving by the front page's flight across the water, the water finishes the flight and the words come up after
-   it; without WebGL2 the page is the words alone. */
-/* the water is the site's (../sea.js) and optional: if it doesn't load, the Arena opens without it */
-const water_ = await import("../sea.js?v=1").catch(() => null);
-let sea = null;
-const landing = !!water_ && water_.flown("gate");
-function water() {
-  if (sea || gate.classList.contains("flat")) return;
-  sea = water_ && water_.mountSea($("#gate .sea"), { scene: "gate", arrive: landing });
-  window.__sea = sea;
-  if (!sea) { gate.classList.add("flat"); return; }
-  if (landing && !reduced) gate.classList.add("landing");
-}
+/* shown once no kept code opened the Arena (until then the page is the bar alone): the end of greyfin.ai, the word
+   and the code box, under the site's own bar */
 function showGate() {
   document.title = `${t("gate", "title_short")} · Greyfin`;
   gate.classList.add("ready");
-  water();
 }
-
-/* back to greyfin.ai from the code page is the same flight the other way */
-for (const a of gate.querySelectorAll('a[href="https://greyfin.ai/"]')) a.addEventListener("click", (e) => {
-  if (!sea || reduced || a.origin !== location.origin || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-  e.preventDefault();
-  if (sea.flying()) return;
-  gate.classList.add("away");
-  sea.leave("home", a.href);
-});
-addEventListener("pageshow", (e) => { if (e.persisted && sea) { gate.classList.remove("away", "landing"); sea.reset("gate"); } });
 
 async function enter(animate) {
   await ops();
-  if (sea) sea.hide(true);
   gate.classList.add("gone");
   app.hidden = false;
   if (animate && !reduced) app.classList.add("arrive");
@@ -206,17 +182,11 @@ function mail() {
   if (link) try { link[1] = decodeURIComponent(link[1]).trim(); } catch (e) { /* kept as written */ }
   const kept = recall();
   const secret = link ? link[1] : kept && (kept.code || kept.key);
-  /* flown in with a code kept: the water finishes the flight while the code is checked, then the Arena opens */
-  const docking = landing && secret && !reduced;
-  if (docking) { gate.classList.add("keyed"); showGate(); }
   if (secret) {
-    const t0 = performance.now();
     try {
       await open(secret);
-      if (docking && sea) await new Promise((r) => setTimeout(r, Math.max(0, 1000 - (performance.now() - t0))));
-      await enter(docking); return;
+      await enter(false); return;
     } catch (e) {
-      gate.classList.remove("keyed");
       forget();
       /* say why the link's code didn't open. One the service couldn't check (it was down: j39 x1 met a bare gate
          and took it for a revoked code) stays in the box, so the arrow tries again; a refused one is not kept. */
