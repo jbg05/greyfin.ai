@@ -44,7 +44,7 @@ export function mountChart(box, { strip = true } = {}) {
     axis.replaceChildren();
     for (let m = 0; m * 60000 < fig.t[i1]; m++) {
       const s = document.createElement("span");
-      s.textContent = m ? `${m} min` : w < 640 ? "Buy" : "Buy starts";
+      s.textContent = m ? (w < 640 ? `${m}m` : `${m} min`) : w < 640 ? "Buy" : "Buy starts";
       s.style.left = `${(((m * 60000 - t0) / span) * pw) / w * 100}%`;
       if (!m) s.className = "buy";
       axis.append(s);
