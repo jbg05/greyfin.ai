@@ -8,6 +8,7 @@
 import * as lib from "./lib.js";
 import * as copy from "./copy.js";
 import { t, tx } from "./words.js";
+import { mountSea } from "./sea.js";
 
 const { open, recall, forget, errorLine, $, reduced, data, can, season, h } = lib;
 const PREVIEW = lib.MODE === "preview";
@@ -23,12 +24,6 @@ $("#open h1").textContent = t("gate", "title");
 $("#open .lede").textContent = t("gate", "lede");
 $("#open label").textContent = t("gate", "code");
 say.replaceChildren(...tx("gate", "private", { email: mail() }));
-/* what the code opens: each of the Arena's views by its name in the bar, a line on each */
-$("#gate .inside h2").textContent = t("gate", "inside");
-$("#gate .inside dl").replaceChildren(...[...document.querySelectorAll("#app .bar nav a")].map((a) => {
-  const v = a.getAttribute("href").slice(1);
-  return h("div", {}, h("dt", {}, a.textContent), h("dd", {}, t("gate", `in_${v}`)));
-}));
 
 /* ---------- the window's height in px (--vh), set at load and when the width changes, not on every resize ---------- */
 let vhWidth = innerWidth;
@@ -120,9 +115,17 @@ async function ops() {
 
 /* ---------- the gate ---------- */
 /* shown once no kept code opened the Arena (until then the page is the bar alone) */
+let sea = null;
 function showGate() {
   document.title = `${t("gate", "title_short")} · Greyfin`;
   gate.classList.add("ready");
+  /* the water behind the code, its horizon just under the form; without WebGL2 the page is the form alone */
+  if (sea || gate.classList.contains("flat")) return;
+  const scene = $("#gate .g-sea");
+  const horizon = () => Math.min(.82, Math.max(.45, (form.offsetTop + form.offsetHeight + (innerWidth < 720 ? 52 : 40)) / scene.clientHeight));
+  sea = mountSea($("#gate .sea"), { scene: "gate", dark, horizon });
+  if (sea) addEventListener("themechange", () => sea.theme());
+  else gate.classList.add("flat");
 }
 
 async function enter(animate) {

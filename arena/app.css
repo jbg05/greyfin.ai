@@ -80,16 +80,20 @@ figcaption .what, .cap-i { font: italic 14px/1.45 var(--font-serif); color: var(
 @media (max-width: 760px) { h1 { font-size: 32px; } h2 { font-size: 23px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-/* ---------- the gate: a page of the site under greyfin.ai's own bar, the code under the heading, what it opens beside it ---------- */
+/* ---------- the gate: a page of the site under greyfin.ai's own bar, the code in the sky over the closed Arena's water ---------- */
 #gate { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
-#gate:not(.ready) .g-in, #gate:not(.ready) .site-foot { visibility: hidden; }  /* a kept code is checked first */
+#gate:not(.ready) .g-sea, #gate:not(.ready) .site-foot { visibility: hidden; }  /* a kept code is checked first */
 #gate.gone { display: none; }
-#gate header.bar { position: static; border-bottom-color: transparent; }
-#gate .g-in { flex: 1; width: 100%; max-width: var(--page); margin: 0 auto; padding: clamp(40px, 9vh, 104px) var(--gutter) clamp(64px, 12vh, 128px);
-  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 56px 72px; align-items: start; }
-#gate h1 { font: 400 clamp(40px, 4.4vw, 58px)/1.05 var(--font-serif); letter-spacing: -.014em; }
-#gate .lede { margin-top: 18px; max-width: 30em; font: 19.5px/1.45 var(--font-serif); color: var(--ink-2); }
-#gate label { display: block; margin-top: 44px; font: 12.5px/1.4 var(--font-ui); color: var(--ink-3); }
+#gate header.bar { position: relative; z-index: 2; background: transparent; border-bottom-color: transparent; }
+/* the water (sea.js) runs under the bar, its mist rising out of the paper; the horizon sits just under the form */
+#gate .g-sea { position: relative; flex: 1; min-height: clamp(560px, 86vh, 980px); margin-top: calc(-1 * var(--bar)); padding-top: var(--bar); }
+#gate .sea { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
+#gate.flat .g-sea { min-height: 0; } #gate.flat .sea { display: none; }
+#gate .g-in { position: relative; z-index: 1; width: 100%; max-width: var(--page); margin: 0 auto; padding: clamp(40px, 9vh, 104px) var(--gutter) clamp(48px, 8vh, 96px); }
+#gate h1 { font: 400 clamp(40px, 4.4vw, 62px)/1.04 var(--font-serif); letter-spacing: -.016em; }
+#gate .lede { margin-top: 18px; max-width: 28em; font: 19.5px/1.45 var(--font-serif); color: var(--ink-2); }
+#gate label { display: block; margin-top: 40px; font: 12.5px/1.4 var(--font-ui); color: var(--ink-3); }
 #gate .key { display: flex; align-items: center; max-width: 440px; border-bottom: 1.5px solid var(--ink); transition: border-color .15s; }
 #gate input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; padding: 0; font: 15px var(--font-code); letter-spacing: .01em; }
 #gate input:focus { outline: none; }
@@ -101,24 +105,19 @@ figcaption .what, .cap-i { font: italic 14px/1.45 var(--font-serif); color: var(
 #gate .say { max-width: 440px; margin-top: 10px; min-height: 3em; font-size: 13.5px; line-height: 1.5; color: var(--ink-3); }
 #gate .say.no { color: var(--ask); }
 #gate .say a { color: var(--ink-2); }
-#gate .inside { padding-top: 10px; }
-#gate .inside h2 { margin-bottom: 12px; font: 400 12.5px/1.4 var(--font-ui); color: var(--ink-3); }
-#gate .inside dl > div { padding: 12px 0 13px; border-top: 1px solid var(--rule); }
-#gate .inside dl > div:last-child { border-bottom: 1px solid var(--rule); }
-#gate .inside dt { font: 600 15px/1.35 var(--font-ui); }
-#gate .inside dd { margin-top: 3px; font: 14.5px/1.5 var(--font-ui); color: var(--ink-2); }
+#gate .site-foot { border-top: 0; }
 /* the Arena comes up under its own bar where the code page was */
 #app.arrive { animation: arrive .3s ease-out both; }
 @keyframes arrive { from { opacity: 0; } }
 @media (max-width: 900px) {
-  #gate .g-in { grid-template-columns: minmax(0, 1fr); gap: 44px; }
   #gate .key, #gate .say { max-width: none; }
 }
 @media (max-width: 760px) {
-  /* the site's bar stays one row on a phone: the brand, Arena, the theme */
+  /* the site's bar stays one row on a phone: the brand, the theme, Arena */
   #gate header.bar .in { flex-wrap: nowrap; height: 60px; padding-top: 0; padding-bottom: 0; }
   #gate header.bar nav { order: 2; flex: none; margin-left: auto; gap: 18px; }
   #gate header.bar .end { order: 3; margin-left: 0; }
+  #gate .g-sea { margin-top: -60px; padding-top: 60px; }
   #gate header.bar nav a { font-size: 14.5px; padding: 8px 0; }
   #gate header.bar .mail { display: none; }
   #gate h1 { font-size: 40px; }

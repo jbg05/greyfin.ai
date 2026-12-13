@@ -232,6 +232,8 @@
 }
 #v-home .order-body > .okey { margin-top: 20px; }
 #v-home .panels .live .axis { display: none; }
+/* side by side, the right chart keeps the left's axis line as space, so the two charts start level */
+@media (min-width: 1101px) { #v-home .panels figure.live .axis { display: block; visibility: hidden; } }
 #v-home .task span { text-wrap: pretty; }
 #v-home .plug-code { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
 #v-home .okey .key > .k-end { width: 10px; height: 12px; margin: 3px 8px 0 0; box-sizing: border-box;

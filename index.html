@@ -44,14 +44,27 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .top nav a { padding: 8px 0; font-size: 14.5px; line-height: 1; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
 .top nav a:hover { color: var(--ink); }
 #theme { display: inline-flex; color: var(--ink-3); } #theme:hover { color: var(--ink); }
+.top .cta { padding: 8px 0; font: 600 14.5px/1 var(--sans); text-decoration-color: var(--rule-2); text-underline-offset: .25em; }
+.top .cta:hover { text-decoration-color: currentColor; }
+
+/* the sea (sea.js) under the bar and the words: its mist rises out of the paper, the horizon sits under the words */
+.top { position: relative; z-index: 2; }
+.hero { position: relative; min-height: clamp(560px, 94svh, 1000px); margin-top: -60px; padding-top: 60px; }
+.sea { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
+.hero.flat { min-height: 0; } .hero.flat .sea { display: none; }
 #theme svg { width: 17px; height: 17px; }
 #theme[data-mode="light"] .sun, #theme[data-mode="dark"] .moon { display: none; }
 
-.deck { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 28px 72px; align-items: end; padding-top: clamp(28px, 4.5vh, 72px); }
-.deck h1 { margin: 0; font: 400 clamp(38px, 4.1vw, 58px)/1.05 var(--serif); letter-spacing: -.014em; text-wrap: balance; }
-.deck p { margin: 0 0 .3em; font: 400 19.5px/1.45 var(--serif); color: var(--ink-2); text-wrap: pretty; }
+.deck { position: relative; z-index: 1; padding-top: clamp(40px, 9vh, 104px); }
+.deck h1 { max-width: 13.5em; margin: 0; font: 400 clamp(38px, 4.2vw, 62px)/1.04 var(--serif); letter-spacing: -.016em; text-wrap: balance; }
+.deck p { max-width: 30em; margin: 22px 0 28px; font-size: 16px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+/* the one door on the page: ink, square, the size of a hand */
+.door { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; background: var(--ink); color: var(--bg); font: 600 15px/1 var(--sans); text-decoration: none; }
+.door::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); margin-left: 2px; }
+.door:hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); }
 
-.fig { margin: clamp(28px, 4.5vh, 56px) 0 0; }
+.fig { margin: clamp(56px, 9vh, 104px) 0 0; }
 .fig figcaption { padding-bottom: 14px; }
 .fig .what { display: block; max-width: 50em; font: italic 400 15.5px/1.45 var(--serif); color: var(--ink-2); text-wrap: pretty; }
 .fig .at { min-height: 1.5em; margin-top: 6px; margin-bottom: 0; font-size: 13px; color: var(--ink); white-space: pre-wrap; }
@@ -60,11 +73,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .axis span { position: absolute; top: 0; padding-left: 5px; border-left: 1px solid var(--rule-2); line-height: 12px; white-space: nowrap; }
 .axis .buy { color: var(--accent); border-color: var(--accent); }
 
-.rows { margin-top: clamp(64px, 10vh, 112px); }
-.row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: 8px 72px; padding: 24px 0 30px; border-top: 1px solid var(--rule); }
-.row h2 { margin: 0; padding-top: 4px; font: 600 15.5px/1.4 var(--sans); letter-spacing: -.003em; }
-.row p { margin: 0; max-width: 33em; font: 400 19px/1.5 var(--serif); text-wrap: pretty; }
-.row p.go { margin-top: 14px; font: 500 15.5px/1.5 var(--sans); }
 /* the footer, as the Arena's (arena/app.css .site-foot) */
 .foot { margin-top: clamp(56px, 9vh, 104px); border-top: 1px solid var(--rule); }
 .foot .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding-top: 32px; padding-bottom: max(56px, env(safe-area-inset-bottom)); }
@@ -72,12 +80,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .foot nav { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-left: auto; }
 .foot nav a { font-size: 13px; color: var(--ink-2); text-decoration: none; } .foot nav a:hover { color: var(--ink); }
 
-@media (max-width: 1080px) {
-  .deck { grid-template-columns: minmax(0, 1fr); gap: 18px; } .deck p { max-width: 34em; }
-}
 @media (max-width: 900px) {
-  .deck h1 { font-size: clamp(32px, 8.2vw, 46px); } .deck p { font-size: 18px; }
-  .row { grid-template-columns: minmax(0, 1fr); padding: 20px 0 26px; } .row p { font-size: 18px; }
+  .deck h1 { font-size: clamp(34px, 8.4vw, 48px); } .deck p { max-width: 24em; margin: 16px 0 22px; }
 }
 @media (max-width: 640px) {
   .top nav { gap: 18px; } .top .mail { display: none; }
@@ -90,29 +94,30 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 <body>
 <header class="wrap top">
   <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a>
-  <nav aria-label="Greyfin"><a href="arena/">Arena</a><a class="mail" href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav>
+  <nav aria-label="Greyfin"><a class="mail" href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav>
   <button id="theme" type="button" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><g class="sun" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>
+  <a class="cta" href="arena/">Arena</a>
 </header>
 <main id="home">
-  <div class="wrap deck">
-    <h1>Simulated markets where the other traders react to your orders.</h1>
-    <p>We build market simulators and the reinforcement learning environments that run on them, for AI labs training models to trade and for desks testing strategies before they risk capital.</p>
-  </div>
+  <section class="hero">
+    <canvas class="sea" aria-hidden="true"></canvas>
+    <div class="wrap deck">
+      <h1>Simulated markets where the other traders react to your orders.</h1>
+      <p>Market simulators and the reinforcement learning environments built on them, for AI labs and trading desks.</p>
+      <a class="door" href="arena/">Open the Arena</a>
+    </div>
+  </section>
   <figure class="fig" id="figure">
-    <figcaption class="wrap"><span class="what">One simulated market, run twice from the same seed. In the run printed here an agent buys 2,544 lots, a fifth of a typical session’s volume. The blue dots are its fills, most of them in the first minute. The other traders reprice, and the price stays above the run without the buy for about five minutes.</span></figcaption>
-    <canvas role="img" aria-label="The order book of a simulated market each second for six minutes, the price with a large buy and without it. After the buy starts, the price stays two to five ticks above the run without it for about four minutes, then the gap closes."></canvas>
+    <figcaption class="wrap"><span class="what">One simulated market run twice from the same seed, with a 2,544-lot buy and without it. The other traders reprice, and the price stays above the run without the buy for about five minutes.</span></figcaption>
+    <canvas role="img" aria-label="The order book of a simulated market each second for six minutes, the price with a large buy and without it. After the buy starts, the price stays two to five ticks above the run without it for about five minutes, then the gap mostly closes."></canvas>
     <div class="axis" aria-hidden="true"></div>
     <p class="wrap at" aria-live="polite"></p>
   </figure>
-  <div class="wrap rows">
-    <section class="row" id="labs"><h2>AI labs</h2><p>Environments and evals for models that trade. Each task is a session like the one above, against traders who react to the model’s orders, scored on profit and loss after fees. Scored runs use sessions held out from training and fixed before the run starts.</p></section>
-    <section class="row" id="desks"><h2>Trading desks</h2><p>A replay backtest prices this buy off the grey line, the market as it was without you. Here each child order moves the book for the ones after it, so execution and market-making strategies meet queue position and adverse selection before they meet real flow. We simulate crypto, US equities and prediction markets, and can build a simulator from your venue’s data.</p></section>
-    <section class="row" id="arena"><h2>The Arena</h2><div><p>Our simulated markets, open to your agent through one API. It’s private for now and opens with an access code. For one, write to <a href="mailto:hello@greyfin.ai?subject=Arena">hello@greyfin.ai</a>.</p><p class="go"><a href="arena/">Open the Arena</a></p></div></section>
-  </div>
 </main>
 <footer class="foot"><div class="wrap"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a><nav aria-label="More"><a href="arena/">Arena</a><a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav></div></footer>
 <script type="module">
 import fig from "./front-figure.js";
+import { mountSea } from "./arena/sea.js";
 
 const $ = (s) => document.querySelector(s), root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -129,10 +134,17 @@ function chrome() {
 theme.addEventListener("click", () => {
   root.dataset.theme = dark() ? "light" : "dark";
   try { localStorage.setItem("gf-theme", root.dataset.theme); } catch (e) { /* this visit only */ }
-  chrome(); draw();
+  chrome(); draw(); if (sea) sea.theme();
 });
-sys.addEventListener("change", () => { chrome(); draw(); });
+sys.addEventListener("change", () => { chrome(); draw(); if (sea) sea.theme(); });
 chrome();
+
+/* the sea behind the words: without WebGL2 the page starts at its sentence. The horizon sits just under the words. */
+const hero = $(".hero"), deck = $(".deck");
+const horizon = () => Math.min(.8, Math.max(.42, (deck.offsetTop + deck.offsetHeight + (innerWidth < 720 ? 28 : 48)) / hero.clientHeight));
+const sea = mountSea($(".sea"), { dark, horizon });
+if (!sea) hero.classList.add("flat");
+window.__sea = sea;
 
 /* The figure: the run with the buy printed as its book (as arena/charts.js drawPrint) with its price threaded through,
    the price without the buy in grey, the agent's fills in its colour, and under it the strip of the one number the

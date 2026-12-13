@@ -23,6 +23,7 @@ body { font: 400 15.5px/1.55 "Libre Franklin", "Helvetica Neue", Arial, sans-ser
 .top { display: flex; align-items: center; height: 60px; }
 .top nav { display: flex; gap: 26px; margin-left: auto; }
 .top nav a { padding: 8px 0; font-size: 14.5px; color: var(--ink-2); text-decoration: none; } .top nav a:hover { color: var(--ink); }
+.top nav .cta { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: .25em; }
 @media (max-width: 640px) { .top .mail { display: none; } }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; color: inherit; text-decoration: none; }
 .brand svg { width: 18px; height: 18px; }
@@ -33,7 +34,7 @@ a:hover { text-decoration-color: currentColor; }
 </style>
 </head>
 <body>
-<header class="wrap top"><a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a><nav aria-label="Greyfin"><a href="/arena/">Arena</a><a class="mail" href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav></header>
+<header class="wrap top"><a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a><nav aria-label="Greyfin"><a class="mail" href="mailto:hello@greyfin.ai">hello@greyfin.ai</a><a class="cta" href="/arena/">Arena</a></nav></header>
 <main class="wrap">
   <h1>Nothing is at this address.</h1>
   <p>Try the <a href="/">front page</a> or the <a href="/arena/">Arena</a>. If a link sent you here, write to <a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a> and we’ll fix it.</p>

@@ -104,7 +104,7 @@ function environments() {
           soon && h("span", { class: "key" }, h("i", { class: "sw soon" }), t("labs", "key_soon"))), g),
       h("div", { class: "side" },
         /* the levels' settings fold away: the grid names the levels, the table is for a reader who asks what one changes */
-        h("details", { class: "plot levels" }, h("summary", {}, t("labs", "levels_title")), levelsTable(E)),
+        h("details", { class: "plot levels", open: !narrow }, h("summary", {}, t("labs", "levels_title")), levelsTable(E)),
         has("labs", "dk_lede") && h("div", { class: "dk-note" }, h("h3", {}, t("labs", "dk_title")),
           h("p", { class: "lead" }, ...tx("labs", "dk_lede", { markets: h("a", { href: "#markets" }, t("labs", "env_markets")) }))))));
 }
