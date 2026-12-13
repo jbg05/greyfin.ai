@@ -1,9 +1,8 @@
-/* Greyfin's visual system. Grey paper and black ink, like a printed market page: Newsreader (a serif cut for reading on
-   screens) for headings, ledes and captions, Libre Franklin (the Franklin Gothic of newspaper stock tables) with tabular
-   figures for everything you read off or press, monospace only for code. The book itself is the one picture, printed
-   from recorded sessions (charts.drawPrint). Colour only where it means something: green bids, red offers, blue for your
-   agent. Light first with a real dark mode. Tokens, base, the gate, the bar and shared controls here; views.css holds
-   each view. */
+/* Greyfin's visual system, the same as greyfin.ai's: one grotesk (Hanken Grotesk) with tabular figures for reading
+   and pressing, monospace only for code, near-black ink on a cool grey paper and thin rules. The book itself is the one
+   picture, printed from recorded sessions (charts.drawPrint). Colour only where it means something: green bids, red
+   offers, blue for your agent. Light first with a real dark mode. Tokens, base, the gate, the bar and shared controls
+   here; views.css holds each view. */
 :root {
   --bg: #f4f5f6;
   --bg-2: #e9ebed;        /* code, tracks, hovered rows */
@@ -20,8 +19,8 @@
   --bid-dot: #24704f;
   --ask-dot: #a83d25;
   --bid-lit: #7fcfa6;
-  --font-ui: "Libre Franklin", "Franklin Gothic", "Helvetica Neue", Arial, sans-serif;
-  --font-serif: "Newsreader", "Iowan Old Style", Charter, Georgia, serif;
+  --font-ui: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-serif: var(--font-ui);  /* headings and ledes, once a serif */
   --font-num: var(--font-ui);
   --font-code: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --sans: var(--font-ui);
@@ -65,8 +64,8 @@ h1, h2, h3, p, figure, dl, dd { margin: 0; }
 /* no line ends on a lone word: paragraphs wrap with care, short captions and labels balance their lines */
 p, li, dd { text-wrap: pretty; }
 figcaption, label, .rng, .axis, small { text-wrap: balance; }
-h1 { font: 400 40px/1.1 var(--font-serif); letter-spacing: -.015em; text-wrap: balance; }
-h2 { font: 400 26px/1.2 var(--font-serif); letter-spacing: -.01em; text-wrap: balance; }
+h1 { font: 500 40px/1.08 var(--font-serif); letter-spacing: -.03em; text-wrap: balance; }
+h2 { font: 500 26px/1.2 var(--font-serif); letter-spacing: -.02em; text-wrap: balance; }
 h3 { font-weight: 600; font-size: 16px; line-height: 1.35; }
 code, pre, kbd { font-family: var(--font-code); font-size: 13px; font-variant-ligatures: none; }
 p code, li code, dd code { font-size: 13.5px; }
@@ -76,62 +75,48 @@ p code, li code, dd code { font-size: 13.5px; }
 .note { font-size: 14px; color: var(--ink-2); }
 .lab, .lbl { font: 400 12.5px/1.4 var(--font-ui); color: var(--ink-3); }
 .serif { font-family: var(--font-serif); }
-figcaption .what, .cap-i { font: italic 14px/1.45 var(--font-serif); color: var(--ink-2); }
+figcaption .what, .cap-i { font: 14px/1.45 var(--font-serif); color: var(--ink-2); }
 @media (max-width: 760px) { h1 { font-size: 32px; } h2 { font-size: 23px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-/* ---------- the gate: a page of the site under greyfin.ai's own bar, the code in the sky over the closed Arena's water ---------- */
+/* ---------- the gate: a page of the site under greyfin.ai's own bar, the code and nothing else ---------- */
 #gate { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
-#gate:not(.ready) .g-sea, #gate:not(.ready) .site-foot { visibility: hidden; }  /* a kept code is checked first */
+#gate:not(.ready) .g-in, #gate:not(.ready) .site-foot { visibility: hidden; }  /* a kept code is checked first */
 #gate.gone { display: none; }
-#gate header.bar { position: relative; z-index: 2; background: transparent; border-bottom-color: transparent; }
-/* the water (sea.js) runs under the bar, its mist rising out of the paper; the horizon sits just under the form */
-#gate .g-sea { position: relative; flex: 1; min-height: clamp(560px, 86vh, 980px); margin-top: calc(-1 * var(--bar)); padding-top: var(--bar); }
-#gate .sea { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: pan-y;
-  -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
-#gate.flat .g-sea { min-height: 0; } #gate.flat .sea { display: none; }
-#gate .g-in { position: relative; z-index: 1; width: 100%; max-width: var(--page); margin: 0 auto; padding: clamp(40px, 9vh, 104px) var(--gutter) clamp(48px, 8vh, 96px); }
-#gate h1 { font: 400 clamp(40px, 4.4vw, 62px)/1.04 var(--font-serif); letter-spacing: -.016em; }
-#gate .lede { margin-top: 18px; max-width: 28em; font: 19.5px/1.45 var(--font-serif); color: var(--ink-2); }
-#gate label { display: block; margin-top: 40px; font: 12.5px/1.4 var(--font-ui); color: var(--ink-3); }
-#gate .key { display: flex; align-items: center; max-width: 440px; border-bottom: 1.5px solid var(--ink); transition: border-color .15s; }
-#gate input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; padding: 0; font: 15px var(--font-code); letter-spacing: .01em; }
-#gate input:focus { outline: none; }
-#gate .key:focus-within { border-bottom-color: var(--accent); }
-#gate .key button { height: 44px; padding: 0 0 0 18px; font: 600 16px/44px var(--font-ui); }
-#gate .key button:hover { text-decoration: underline; text-underline-offset: .25em; }
-#gate .key.no { border-bottom-color: var(--ask); }
-#gate form.busy input { opacity: .55; }
-#gate .say { max-width: 440px; margin-top: 10px; min-height: 3em; font-size: 13.5px; line-height: 1.5; color: var(--ink-3); }
+#gate header.bar { position: relative; background: transparent; border-bottom-color: transparent; }
+#gate header.bar .in { height: 72px; }
+#gate .g-in { flex: 1; width: 100%; max-width: var(--page); margin: 0 auto; padding: clamp(56px, 12vh, 136px) var(--gutter) clamp(72px, 14vh, 160px); }
+#gate h1 { font: 500 clamp(48px, 7.3vw, 104px)/.96 var(--font-ui); letter-spacing: -.045em; }
+#gate .lede { margin-top: 28px; max-width: 30em; font: 18.5px/1.5 var(--font-ui); color: var(--ink-2); }
+#gate label { display: block; margin: 48px 0 10px; font: 500 14px/1.4 var(--font-ui); color: var(--ink); }
+#gate .key { display: flex; gap: 10px; max-width: 520px; }
+#gate input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 3px; background: transparent;
+  font: 15px var(--font-code); letter-spacing: .01em; transition: border-color .15s; }
+#gate input:focus { outline: none; border-color: var(--ink); }
+#gate .key button { height: 48px; padding: 0 24px; border-radius: 3px; background: var(--ink); color: var(--bg); font: 500 15px/1 var(--font-ui); transition: background .15s; }
+#gate .key button:hover { background: color-mix(in srgb, var(--ink) 84%, var(--bg)); }
+#gate .key.no input { border-color: var(--ask); }
+#gate form.busy input, #gate form.busy button { opacity: .55; }
+#gate .say { max-width: 520px; margin-top: 12px; min-height: 3em; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
 #gate .say.no { color: var(--ask); }
 #gate .say a { color: var(--ink-2); }
-#gate .site-foot { border-top: 0; }
-/* the flight across the water: the words leave before the water does, and arriving, come up after it */
-#gate .g-in, #gate .site-foot { transition: opacity .45s ease; }
-#gate.away .g-in, #gate.away .site-foot { opacity: 0; }
-#gate.landing .g-in { animation: g-up .7s .55s ease-out both; }
-#gate.keyed .g-in, #gate.keyed .site-foot { visibility: hidden; }
-@keyframes g-up { from { opacity: 0; } }
 /* the Arena comes up under its own bar where the code page was */
 #app.arrive { animation: arrive .3s ease-out both; }
 @keyframes arrive { from { opacity: 0; } }
-@media (max-width: 900px) {
-  #gate .key, #gate .say { max-width: none; }
-}
 @media (max-width: 760px) {
-  /* the site's bar stays one row on a phone: the brand, the theme, Arena */
-  #gate header.bar .in { flex-wrap: nowrap; height: 60px; padding-top: 0; padding-bottom: 0; }
+  /* the site's bar stays one row on a phone: the brand, Arena, the theme, Request access */
+  #gate header.bar .in { flex-wrap: nowrap; height: 64px; padding-top: 0; padding-bottom: 0; gap: 18px; }
   #gate header.bar nav { order: 2; flex: none; margin-left: auto; gap: 18px; }
-  #gate header.bar .end { order: 3; margin-left: 0; }
-  #gate .g-sea { margin-top: -60px; padding-top: 60px; }
+  #gate header.bar .end { order: 3; margin-left: 0; gap: 18px; }
   #gate header.bar nav a { font-size: 14.5px; padding: 8px 0; }
   #gate header.bar .mail { display: none; }
-  #gate h1 { font-size: 40px; }
-  #gate .lede { font-size: 18px; }
+  #gate h1 { font-size: 52px; }
+  #gate .lede { font-size: 17px; }
+  #gate .key { max-width: none; }
 }
 
 /* ---------- the bar: over the hero on the overview, a quiet strip elsewhere ---------- */
-.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; letter-spacing: -.01em;
+.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 18px; letter-spacing: -.015em;
   color: inherit; white-space: nowrap; text-decoration: none; }
 .brand svg { width: 18px; height: 18px; }
 /* in the Arena the brand is a path, Greyfin / Arena: Greyfin back to the site, Arena to the Arena's overview */
@@ -146,12 +131,16 @@ body[data-view="home"] header.bar { position: absolute; left: 0; right: 0; backg
 header.bar .in { max-width: var(--page); margin: 0 auto; padding: 0 var(--gutter); height: var(--bar);
   display: flex; align-items: center; gap: 32px; }
 header.bar nav { display: flex; gap: 26px; margin-left: auto; }
-header.bar nav a, header.bar .cta { font: 400 14.5px/1 var(--font-ui); color: var(--ink-2); text-decoration: none; white-space: nowrap;
+header.bar nav a { font: 400 15px/1 var(--font-ui); color: var(--ink-2); text-decoration: none; white-space: nowrap;
   padding: 8px 0; border-bottom: 1px solid transparent; }
-header.bar nav a:hover, header.bar .cta:hover { color: var(--ink); }
-header.bar nav a[aria-current="page"], header.bar .cta[aria-current="page"] { color: var(--ink); font-weight: 600; }
+header.bar nav a:hover { color: var(--ink); }
+header.bar nav a[aria-current="page"] { color: var(--ink); font-weight: 500; }
 header.bar .end { display: flex; align-items: center; gap: 22px; }
-header.bar .cta { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: .25em; }
+/* the one button in the bar: Request access on the code page, Connect an agent inside */
+header.bar .cta { display: inline-flex; align-items: center; height: 38px; padding: 0 15px; border-radius: 3px; background: var(--ink); color: var(--bg);
+  font: 500 14.5px/1 var(--font-ui); text-decoration: none; white-space: nowrap; transition: background .15s; }
+header.bar .cta:hover { background: color-mix(in srgb, var(--ink) 84%, var(--bg)); }
+header.bar .cta[aria-current="page"] { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule-2); }
 header.bar .end button { color: var(--ink-3); display: inline-flex; }
 header.bar .end button:hover { color: var(--ink); }
 header.bar .end svg { width: 17px; height: 17px; }
@@ -160,7 +149,8 @@ header.bar .end svg { width: 17px; height: 17px; }
 @media (min-width: 761px) and (max-width: 1080px) {
   header.bar .in { gap: 24px; padding: 0 32px; }
   header.bar nav { gap: 20px; }
-  header.bar nav a, header.bar .cta { font-size: 13px; }
+  header.bar nav a { font-size: 13.5px; }
+  header.bar .cta { font-size: 13.5px; height: 34px; padding: 0 12px; }
 }
 /* a phone: the bar is two rows, the brand and Connect on the first, every view's name on the second, nothing cut */
 @media (max-width: 760px) {
@@ -272,7 +262,7 @@ button.play:hover { border-color: var(--ink); }
 .site-foot { border-top: 1px solid var(--rule); }
 .site-foot .in { max-width: var(--page); margin: 0 auto; padding: 32px var(--gutter) 56px; display: flex; flex-wrap: wrap;
   align-items: baseline; gap: 16px 40px; }
-.site-foot .brand { font-size: 15px; }
+.site-foot .brand { font-size: 15px; font-weight: 600; }
 .site-foot .brand svg { width: 14px; height: 14px; }
 .site-foot .backed { font: 13px var(--font-ui); color: var(--ink-3); }
 .site-foot nav { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-left: auto; }

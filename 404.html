@@ -3,41 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Greyfin</title>
+<title>Not found · Greyfin</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f4f5f6">
+<meta name="theme-color" content="#f5f6f7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath%7Bfill:%23111316%7D%40media %28prefers-color-scheme:dark%29%7Bpath%7Bfill:%23e7e9eb%7D%7D%3C/style%3E%3Cpath d='M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z'/%3E%3C/svg%3E">
 <script>try { var s = localStorage.getItem("gf-theme"); if (s) document.documentElement.dataset.theme = s; } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <style>
-/* The front page's paper and ink (index.html), for an address with nothing at it. */
-:root { --bg: #f4f5f6; --ink: #111316; --ink-2: #454b52; --rule-2: #b8bec5; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0f1112; --ink: #e7e9eb; --ink-2: #b0b5ba; --rule-2: #3d4247; color-scheme: dark; } }
-:root[data-theme="dark"] { --bg: #0f1112; --ink: #e7e9eb; --ink-2: #b0b5ba; --rule-2: #3d4247; color-scheme: dark; }
+/* The front page's paper, ink and bar (index.html), for an address with nothing at it. */
+:root { --bg: #f5f6f7; --ink: #0f1113; --ink-2: #464c53; --ink-3: #6f767e; --rule: #dfe2e6; --rule-2: #c3c8ce; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0c0d0f; --ink: #eceef0; --ink-2: #aab0b6; --ink-3: #81878e; --rule: #222528; --rule-2: #3a3f44; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #0c0d0f; --ink: #eceef0; --ink-2: #aab0b6; --ink-3: #81878e; --rule: #222528; --rule-2: #3a3f44; color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
-body { font: 400 15.5px/1.55 "Libre Franklin", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-.wrap { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; font: 400 16px/1.55 "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+.wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 40px; }
 @media (max-width: 760px) { .wrap { padding: 0 20px; } }
-.top { display: flex; align-items: center; height: 60px; }
-.top nav { display: flex; gap: 26px; margin-left: auto; }
-.top nav a { padding: 8px 0; font-size: 14.5px; color: var(--ink-2); text-decoration: none; } .top nav a:hover { color: var(--ink); }
-.top nav .cta { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: .25em; }
-@media (max-width: 640px) { .top .mail { display: none; } }
-.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; color: inherit; text-decoration: none; }
-.brand svg { width: 18px; height: 18px; }
-h1 { margin: clamp(48px, 14vh, 140px) 0 0; font: 400 clamp(34px, 4.4vw, 56px)/1.08 "Newsreader", Georgia, serif; letter-spacing: -.014em; }
-p { margin: 18px 0 0; font: 400 19px/1.5 "Newsreader", Georgia, serif; color: var(--ink-2); }
-a { color: inherit; text-decoration-color: var(--rule-2); text-underline-offset: .22em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-color: currentColor; }
+.top { display: flex; align-items: center; gap: 28px; height: 72px; }
+.top nav { display: flex; align-items: center; gap: 28px; margin-left: auto; }
+.top nav a { font-size: 15px; color: var(--ink-2); white-space: nowrap; } .top nav a:hover { color: var(--ink); }
+.btn { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: 3px; background: var(--ink); color: var(--bg); font-weight: 500; font-size: 15px; white-space: nowrap; }
+.top nav .btn { height: 38px; padding: 0 15px; font-size: 14.5px; color: var(--bg); }
+@media (max-width: 560px) { .top nav .mail { display: none; } .top nav { gap: 18px; } }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 18px; letter-spacing: -.015em; }
+.brand svg { width: 19px; height: 19px; }
+main { flex: 1; }
+h1 { margin: clamp(56px, 12vh, 136px) 0 0; font-size: clamp(48px, 7.3vw, 104px); line-height: .96; letter-spacing: -.045em; font-weight: 500; }
+p { margin: 28px 0 0; max-width: 30em; font-size: 18.5px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+p a { text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+p a:hover { text-decoration-color: currentColor; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 36px; }
+.more { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; font-size: 15px; }
+.more::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+footer { margin-top: 96px; border-top: 1px solid var(--rule); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; padding-top: 28px; padding-bottom: 48px; font-size: 13.5px; color: var(--ink-3); }
 </style>
 </head>
 <body>
-<header class="wrap top"><a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a><nav aria-label="Greyfin"><a class="mail" href="mailto:hello@greyfin.ai">hello@greyfin.ai</a><a class="cta" href="/arena/">Arena</a></nav></header>
+<header class="wrap top">
+  <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a>
+  <nav aria-label="Greyfin"><a href="/arena/">Arena</a><a class="mail" href="mailto:hello@greyfin.ai">Contact</a><a class="btn" href="mailto:hello@greyfin.ai?subject=Greyfin%20access">Request access</a></nav>
+</header>
 <main class="wrap">
   <h1>Nothing here.</h1>
-  <p>Head back to the <a href="/">front page</a> or the <a href="/arena/">Arena</a>. If a link brought you here, tell us at <a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a> and we’ll fix it.</p>
+  <p>If a link brought you here, tell us at <a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a> and we’ll fix it.</p>
+  <div class="go"><a class="btn" href="/">Back to the front page</a><a class="more" href="/arena/">Open the Arena</a></div>
 </main>
+<footer><div class="wrap"><span>© 2026 Greyfin, Inc.</span><span>Backed by Y Combinator</span></div></footer>
 </body>
 </html>

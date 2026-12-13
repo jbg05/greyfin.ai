@@ -3,367 +3,226 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Greyfin</title>
-<meta name="description" content="Greyfin builds simulated markets where the other traders react to every order you send, for AI labs training models to trade and desks testing strategies. Backed by Y Combinator.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://greyfin.ai/"><meta property="og:title" content="Greyfin"><meta property="og:description" content="Greyfin builds simulated markets where the other traders react to every order you send, for AI labs training models to trade and desks testing strategies. Backed by Y Combinator."><meta property="og:image" content="https://greyfin.ai/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A simulated order book printed a column a second, the price with a large buy and without it"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f4f5f6">
+<title>Greyfin · Market simulators that react to your agent</title>
+<meta name="description" content="Greyfin builds simulated markets where the other traders react to your agent, and reinforcement learning environments on top of them, for AI labs and trading firms. Backed by Y Combinator.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://greyfin.ai/"><meta property="og:title" content="Greyfin"><meta property="og:description" content="Simulated markets where the other traders react to your agent, and RL environments on top of them. Backed by Y Combinator."><meta property="og:image" content="https://greyfin.ai/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Greyfin. Markets that move when you do."><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f5f6f7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath%7Bfill:%23111316%7D%40media %28prefers-color-scheme:dark%29%7Bpath%7Bfill:%23e7e9eb%7D%7D%3C/style%3E%3Cpath d='M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z'/%3E%3C/svg%3E">
 <script>try { var s = localStorage.getItem("gf-theme"); if (s) document.documentElement.dataset.theme = s; } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <style>
-/* The same paper, ink and bar as the Arena (arena/app.css): Newsreader to read, Libre Franklin to read off and press,
-   the order book printed as the one picture, colour only for the agent. */
+/* One grotesk, near-black on a cool grey paper, thin rules, and colour only for the agent (its buy, its fills, the
+   difference it made). The one picture is the product's own output. */
 :root {
-  --bg: #f4f5f6; --ink: #111316; --ink-2: #454b52; --ink-3: #676e76; --rule: #d9dde1; --rule-2: #b8bec5; --accent: #1f4fbf;
-  --serif: "Newsreader", "Iowan Old Style", Charter, Georgia, serif;
-  --sans: "Libre Franklin", "Franklin Gothic", "Helvetica Neue", Arial, sans-serif;
+  --bg: #f5f6f7; --ink: #0f1113; --ink-2: #464c53; --ink-3: #6f767e; --rule: #dfe2e6; --rule-2: #c3c8ce; --code: #eceef1; --accent: #1f4fbf; --dark: 0;
+  --sans: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --page: 1200px; --gutter: 40px; color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #0f1112; --ink: #e7e9eb; --ink-2: #b0b5ba; --ink-3: #8b9198; --rule: #262a2d; --rule-2: #3d4247; --accent: #8aa9ff; color-scheme: dark; }
+  :root:not([data-theme="light"]) { --bg: #0c0d0f; --ink: #eceef0; --ink-2: #aab0b6; --ink-3: #81878e; --rule: #222528; --rule-2: #3a3f44; --code: #15171a; --accent: #8aa9ff; --dark: 1; color-scheme: dark; }
 }
-:root[data-theme="dark"] { --bg: #0f1112; --ink: #e7e9eb; --ink-2: #b0b5ba; --ink-3: #8b9198; --rule: #262a2d; --rule-2: #3d4247; --accent: #8aa9ff; color-scheme: dark; }
+:root[data-theme="dark"] { --bg: #0c0d0f; --ink: #eceef0; --ink-2: #aab0b6; --ink-3: #81878e; --rule: #222528; --rule-2: #3a3f44; --code: #15171a; --accent: #8aa9ff; --dark: 1; color-scheme: dark; }
 @media (max-width: 760px) { :root { --gutter: 20px; } }
 
 * { box-sizing: border-box; }
 html { background: var(--bg); -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15.5px/1.55 var(--sans); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: .22em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-color: currentColor; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--sans); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 ::selection { background: var(--ink); color: var(--bg); }
+h1, h2, h3, p { margin: 0; }
 .wrap { max-width: var(--page); margin: 0 auto; padding: 0 max(var(--gutter), env(safe-area-inset-left)); }
 
-/* the bar, as the Arena's code page draws it (arena/app.css header.bar) */
-.top { display: flex; align-items: center; gap: 32px; height: 60px; }
-.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
-.brand svg { width: 18px; height: 18px; }
-.top nav { display: flex; gap: 26px; margin-left: auto; }
-.top nav a { padding: 8px 0; font-size: 14.5px; line-height: 1; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+/* the bar */
+.top { display: flex; align-items: center; gap: 30px; height: 72px; }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 18px; letter-spacing: -.015em; white-space: nowrap; }
+.brand svg { width: 19px; height: 19px; }
+.top nav { display: flex; align-items: center; gap: 28px; margin-left: auto; }
+.top nav a { font-size: 15px; color: var(--ink-2); white-space: nowrap; }
 .top nav a:hover { color: var(--ink); }
 #theme { display: inline-flex; color: var(--ink-3); } #theme:hover { color: var(--ink); }
-.top .cta { padding: 8px 0; font: 600 14.5px/1 var(--sans); text-decoration-color: var(--rule-2); text-underline-offset: .25em; }
-.top .cta:hover { text-decoration-color: currentColor; }
+#theme svg { width: 18px; height: 18px; }
+#theme .sun, :root[data-theme="dark"] #theme .moon { display: none; } :root[data-theme="dark"] #theme .sun { display: inline; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #theme .moon { display: none; } :root:not([data-theme="light"]) #theme .sun { display: inline; } }
+.btn { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: 3px; background: var(--ink); color: var(--bg); font: 500 15px/1 var(--sans); white-space: nowrap; transition: background .15s; }
+.btn:hover { background: color-mix(in srgb, var(--ink) 84%, var(--bg)); }
+.top nav .btn { height: 38px; padding: 0 15px; color: var(--bg); }
+.more { display: inline-flex; align-items: center; gap: 8px; font: 500 15px/1 var(--sans); color: var(--ink); }
+.more::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transition: transform .15s; }
+.more:hover::after { transform: translateX(3px) rotate(45deg); }
 
-/* the sea (sea.js) under the bar and the words: its mist rises out of the paper, the horizon sits under the words */
-.top { position: relative; z-index: 2; }
-.hero { position: relative; min-height: clamp(560px, 94svh, 1000px); margin-top: -60px; padding-top: 60px; }
-.sea { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: pan-y;
-  -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
-.hero.flat { min-height: 0; } .hero.flat .sea { display: none; }
-#theme svg { width: 17px; height: 17px; }
-#theme[data-mode="light"] .sun, #theme[data-mode="dark"] .moon { display: none; }
+/* the opening: what it is, who it's for, the ways in */
+.hero { padding-top: clamp(48px, 9vh, 104px); }
+.hero h1 { max-width: 15.5em; font-size: clamp(38px, 4.8vw, 64px); line-height: 1.02; letter-spacing: -.035em; font-weight: 500; text-wrap: balance; }
+.hero p { margin-top: 24px; max-width: 34em; font-size: 18px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.hero .go { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 30px; }
+.hero .yc { margin-top: 22px; font-size: 13px; color: var(--ink-3); }
 
-.deck { position: relative; z-index: 1; padding-top: clamp(40px, 9vh, 104px); }
-.deck h1 { max-width: 13.5em; margin: 0; font: 400 clamp(38px, 4.2vw, 62px)/1.04 var(--serif); letter-spacing: -.016em; text-wrap: balance; }
-.deck p { max-width: 30em; margin: 22px 0 28px; font-size: 16px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
-/* the one door on the page: ink, square, the size of a hand */
-.door { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; background: var(--ink); color: var(--bg); font: 600 15px/1 var(--sans); text-decoration: none; }
-.door::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); margin-left: 2px; }
-.door:hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); }
-.go { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
-.yc { display: inline-flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--ink-2); white-space: nowrap; }
-.yc svg { width: 17px; height: 17px; flex: none; }
-/* the flight to the Arena takes the words off first; coming back, they return as the water settles */
-.deck, .fig, .foot { transition: opacity .45s ease; }
-body.away .deck, body.away .fig, body.away .foot { opacity: 0; }
-body.landing .deck { animation: back .7s .55s ease-out both; }
-@keyframes back { from { opacity: 0; } }
+/* the chart */
+.chart { margin: clamp(48px, 7vh, 80px) 0 0; }
+.chart header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 40px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.chart h2 { font-size: 16px; font-weight: 600; letter-spacing: -.005em; }
+.chart header p { margin-top: 4px; font-size: 15px; color: var(--ink-2); max-width: 44em; text-wrap: pretty; }
+.key { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-left: auto; font: 12px/1.4 var(--mono); color: var(--ink-2); }
+.key span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.key i { display: inline-block; }
+.key .k-with { width: 18px; border-top: 1.75px solid var(--ink); }
+.key .k-without { width: 18px; border-top: 1.5px dashed var(--ink-2); }
+.key .k-fill { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.key .k-book { width: 14px; height: 10px; background: linear-gradient(color-mix(in srgb, var(--ink) 22%, transparent) 50%, color-mix(in srgb, var(--ink) 38%, transparent) 50%); }
+.chart canvas { display: block; width: 100%; height: clamp(380px, 50vh, 500px); margin-top: 18px; touch-action: pan-y; cursor: crosshair; }
+.axis { position: relative; height: 30px; border-top: 1px solid var(--rule); }
+.axis span { position: absolute; top: 8px; padding-left: 6px; border-left: 1px solid var(--rule-2); font: 12px/1 var(--mono); color: var(--ink-3); white-space: nowrap; }
+.axis span.buy { color: var(--accent); border-left-color: var(--accent); }
+.read { min-height: 3em; margin-top: 6px; font: 12px/1.5 var(--mono); color: var(--ink-2); }
 
-.fig { margin: clamp(56px, 9vh, 104px) 0 0; }
-.fig figcaption { padding-bottom: 14px; }
-.fig .what { display: block; max-width: 50em; font: italic 400 15.5px/1.45 var(--serif); color: var(--ink-2); text-wrap: pretty; }
-.fig .at { min-height: 1.5em; margin-top: 6px; margin-bottom: 0; font-size: 13px; color: var(--ink); white-space: pre-wrap; }
-.fig canvas { display: block; width: 100%; height: calc(clamp(240px, 38vh, 430px) + 86px); cursor: crosshair; touch-action: pan-y; }
-.axis { position: relative; height: 20px; margin-top: 8px; font-size: 11.5px; color: var(--ink-3); overflow: hidden; }
-.axis span { position: absolute; top: 0; padding-left: 5px; border-left: 1px solid var(--rule-2); line-height: 12px; white-space: nowrap; }
-.axis .buy { color: var(--accent); border-color: var(--accent); }
+/* what it is: a term and what it means, a row each */
+.what { margin-top: clamp(56px, 8vh, 88px); border-top: 1px solid var(--ink); }
+.what > div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 10px 64px; padding: 26px 0 28px; border-bottom: 1px solid var(--rule); }
+.what h3 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.what p { max-width: 40em; font-size: 16px; color: var(--ink-2); text-wrap: pretty; }
 
-/* the footer, as the Arena's (arena/app.css .site-foot) */
-.foot { margin-top: clamp(56px, 9vh, 104px); border-top: 1px solid var(--rule); }
-.foot .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding-top: 32px; padding-bottom: max(56px, env(safe-area-inset-bottom)); }
-.foot .brand { font-size: 15px; } .foot .brand svg { width: 14px; height: 14px; }
-.foot nav { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-left: auto; }
-.foot .backed { font-size: 13px; color: var(--ink-3); }
-.foot nav a { font-size: 13px; color: var(--ink-2); text-decoration: none; } .foot nav a:hover { color: var(--ink); }
+/* the code */
+.code { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 40px 64px; margin-top: clamp(96px, 14vh, 140px); align-items: start; }
+.code h2, .close h2 { font-size: 32px; line-height: 1.1; letter-spacing: -.025em; font-weight: 500; text-wrap: balance; }
+.code p { margin-top: 16px; font-size: 16px; color: var(--ink-2); max-width: 26em; text-wrap: pretty; }
+.code .more { margin-top: 24px; }
+pre { margin: 0; padding: 22px 24px; background: var(--code); border-radius: 4px; overflow-x: auto; font: 13px/1.7 var(--mono); color: var(--ink); tab-size: 4; }
+pre .c { color: var(--ink-3); } pre .s { color: var(--accent); } pre .k { font-weight: 600; }
+.pre-head { display: flex; justify-content: space-between; padding: 0 2px 10px; font: 12px/1.4 var(--mono); color: var(--ink-3); }
+
+/* the way in */
+.close { margin-top: clamp(104px, 15vh, 160px); padding-top: 32px; border-top: 1px solid var(--rule); }
+.close h2 { max-width: 22em; }
+.close h2 a { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .14em; text-decoration-color: var(--rule-2); }
+.close h2 a:hover { text-decoration-color: currentColor; }
+
+.foot { margin-top: clamp(96px, 14vh, 140px); border-top: 1px solid var(--rule); }
+.foot .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding-top: 28px; padding-bottom: max(48px, env(safe-area-inset-bottom)); font-size: 13px; color: var(--ink-3); }
+.foot .brand { font-size: 15px; color: var(--ink); } .foot .brand svg { width: 15px; height: 15px; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-left: auto; }
+.foot nav a { color: var(--ink-2); } .foot nav a:hover { color: var(--ink); }
 
 @media (max-width: 900px) {
-  .deck h1 { font-size: clamp(34px, 8.4vw, 48px); } .deck p { max-width: 24em; margin: 16px 0 22px; }
+  .code, .what > div { grid-template-columns: minmax(0, 1fr); }
+  .key { margin-left: 0; }
 }
-@media (max-width: 640px) {
-  .top nav { gap: 18px; } .top .mail { display: none; }
-  .fig canvas { height: calc(clamp(220px, 40vh, 320px) + 76px); }
-  .axis span.odd { display: none; }
-  .foot nav { margin-left: 0; gap: 10px 22px; }
+@media (max-width: 560px) {
+  .top { gap: 18px; height: 64px; }
+  .top nav { gap: 18px; }
+  .hero h1 { font-size: 36px; }
+  .hero p { font-size: 17px; }
+  .chart canvas { height: 360px; }
+  .code h2, .close h2 { font-size: 26px; }
+  pre { font-size: 12px; padding: 18px; }
+  .foot nav { margin-left: 0; }
 }
 </style>
 </head>
 <body>
 <header class="wrap top">
   <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a>
-  <nav aria-label="Greyfin"><a class="mail" href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav>
-  <button id="theme" type="button" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><g class="sun" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>
-  <a class="cta" href="arena/">Arena</a>
+  <nav aria-label="Greyfin">
+    <a href="arena/">Arena</a>
+    <button id="theme" type="button" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><g class="sun" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>
+    <a class="btn" href="mailto:hello@greyfin.ai?subject=Greyfin%20access">Request access</a>
+  </nav>
 </header>
-<main id="home">
+
+<main class="wrap">
   <section class="hero">
-    <canvas class="sea" aria-hidden="true"></canvas>
-    <div class="wrap deck">
-      <h1>Markets that move when you do.</h1>
-      <p>Greyfin builds simulated markets where the other traders react to every order you send. For AI labs training models to trade, and desks testing strategies before they go live.</p>
-      <div class="go"><a class="door" href="arena/">Enter the Arena</a><span class="yc"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="3" fill="#f26522"/><path d="M9.5 8l6.5 10.2L22.5 8M16 18.2V25" fill="none" stroke="#fff" stroke-width="3"/></svg>Backed by Y Combinator</span></div>
+    <h1>Market simulators where the other traders react to your agent.</h1>
+    <p>Greyfin builds them, with reinforcement learning environments on top, for AI labs training models to trade and firms testing strategies before they go live.</p>
+    <div class="go"><a class="btn" href="mailto:hello@greyfin.ai?subject=Greyfin%20access">Request access</a><a class="more" href="arena/">Open the Arena</a></div>
+    <p class="yc">Backed by Y Combinator</p>
+  </section>
+
+  <figure class="chart" id="figure">
+    <header>
+      <div>
+        <h2>One market, one seed, run twice</h2>
+        <p>The liquid market, an asset near $100 in one-cent ticks, played once with a 2,544-lot buy and once without it. The other traders reprice as the buy fills. The price is still higher than without it minutes later.</p>
+      </div>
+      <div class="key" aria-hidden="true">
+        <span><i class="k-with"></i>Price with the buy</span>
+        <span><i class="k-without"></i>Without it</span>
+        <span><i class="k-fill"></i>The buy’s fills</span>
+        <span><i class="k-book"></i>Offers and bids, darker for more size</span>
+      </div>
+    </header>
+    <canvas role="img" aria-label="The order book of a simulated market each second for six minutes, with its price during a 2,544-lot buy and the price of the same market without the buy. Below, the difference between the two prices in ticks, against the same buy on 64 other seeds. The price runs two to five ticks higher than without the buy for the first minutes, and the median over the other seeds is still about two ticks higher five minutes in."></canvas>
+    <div class="axis" aria-hidden="true"></div>
+    <p class="read" aria-live="polite"></p>
+  </figure>
+
+  <section class="what" aria-label="What Greyfin builds">
+    <div><h3>Markets that react</h3><p>The other traders are agents: market makers, informed traders, trend followers, contrarians and a crowd that works the queue, each reacting to the book your agent changes. A backtest replays a tape that never saw your orders. Next is a crowd learned from Hyperliquid’s order-level data.</p></div>
+    <div><h3>Environments for training</h3><p>Profit, market making and execution on three markets at five levels of difficulty, and hedging on five multi-asset desks. A Gymnasium-style vector env, a Python client, and tools for LLM agents.</p></div>
+    <div><h3>Held-out scoring</h3><p>Scored runs play sessions drawn in secret and committed by hash before the run starts, then revealed after it ends. The scorers are run against twelve known exploits, from spoofing to marking the close.</p></div>
+  </section>
+
+  <section class="code">
+    <div>
+      <h2>Your agent stays on your machine.</h2>
+      <p>Only its orders cross the wire. The example steps sixteen market-making sessions at once, one request per step.</p>
+      <a class="more" href="arena/#labs">See the environments</a>
+    </div>
+    <div>
+      <div class="pre-head"><span>train.py</span><span>Python</span></div>
+<pre><span class="k">import</span> greyfin
+<span class="c"># quotes the best bid and offer</span>
+<span class="k">from</span> greyfin.examples <span class="k">import</span> touch_quoter
+
+<span class="c"># reads GREYFIN_BASE_URL and GREYFIN_API_KEY</span>
+client = greyfin.connect()
+
+<span class="c"># 16 market-making sessions on the liquid market</span>
+<span class="k">with</span> client.vector(<span class="s">"presets/liquid"</span>, <span class="s">"mm"</span>, n=16) <span class="k">as</span> vec:
+    obs, infos = vec.reset(seed=100)
+    done = [False] * 16
+    <span class="k">while not</span> all(done):
+        actions = [touch_quoter(o) <span class="k">for</span> o <span class="k">in</span> obs]
+        obs, rewards, term, trunc, infos = vec.step(actions)
+        done = [d <span class="k">or</span> t <span class="k">or</span> u <span class="k">for</span> d, t, u <span class="k">in</span> zip(done, term, trunc)]
+    print(sum(s[<span class="s">"score"</span>] <span class="k">for</span> s <span class="k">in</span> vec.scores()) / 16)</pre>
     </div>
   </section>
-  <figure class="fig" id="figure">
-    <figcaption class="wrap"><span class="what">Same market, same seed, run twice: once with a 2,544-lot buy and once without. The other traders reprice, and the price stays higher for about five minutes.</span></figcaption>
-    <canvas role="img" aria-label="The order book of a simulated market each second for six minutes, the price with a large buy and without it. After the buy starts, the price stays two to five ticks above the run without it for about five minutes, then the gap mostly closes."></canvas>
-    <div class="axis" aria-hidden="true"></div>
-    <p class="wrap at" aria-live="polite"></p>
-  </figure>
-</main>
-<footer class="foot"><div class="wrap"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a><span class="backed">Backed by Y Combinator</span><nav aria-label="More"><a href="arena/">Arena</a><a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav></div></footer>
-<script type="module">
-import fig from "./front-figure.js";
-import { mountSea, flown } from "./arena/sea.js";
 
-const $ = (s) => document.querySelector(s), root = document.documentElement;
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const sys = matchMedia("(prefers-color-scheme: dark)");
+  <section class="close">
+    <h2>Access is by invitation. Write to <a href="mailto:hello@greyfin.ai?subject=Greyfin%20access">hello@greyfin.ai</a> and say what you want to train or test.</h2>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a>
+  <span>© 2026 Greyfin, Inc.</span>
+  <span>Backed by Y Combinator</span>
+  <nav aria-label="More"><a href="arena/">Arena</a><a href="arena/terms.txt">Terms</a><a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav>
+</div></footer>
+
+<script type="module">
+import { mountChart } from "./front-chart.js?v=3";
+const root = document.documentElement, sys = matchMedia("(prefers-color-scheme: dark)");
+const dark = () => (root.dataset.theme ? root.dataset.theme === "dark" : sys.matches);
+const chart = mountChart(document.querySelector("#figure"));
+window.__chart = chart;
 
 /* theme: the viewer's system setting until they pick one, shared with the Arena */
-const dark = () => (root.dataset.theme ? root.dataset.theme === "dark" : sys.matches);
-const theme = $("#theme");
-function chrome() {
-  theme.dataset.mode = dark() ? "dark" : "light";
+const theme = document.querySelector("#theme");
+const chrome = () => {
   theme.setAttribute("aria-label", dark() ? "Light mode" : "Dark mode");
   document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue("--bg").trim();
-}
+};
 theme.addEventListener("click", () => {
   root.dataset.theme = dark() ? "light" : "dark";
   try { localStorage.setItem("gf-theme", root.dataset.theme); } catch (e) { /* this visit only */ }
-  chrome(); draw(); if (sea) sea.theme();
+  chrome(); chart.draw();
 });
-sys.addEventListener("change", () => { chrome(); draw(); if (sea) sea.theme(); });
+sys.addEventListener("change", () => { chrome(); chart.draw(); });
 chrome();
-
-/* the sea behind the words: without WebGL2 the page starts at its sentence. The horizon sits just under the words. */
-const hero = $(".hero"), deck = $(".deck");
-const horizon = () => Math.min(.8, Math.max(.42, (deck.offsetTop + deck.offsetHeight + (innerWidth < 720 ? 28 : 48)) / hero.clientHeight));
-const landing = flown("home");
-const sea = mountSea($(".sea"), { dark, horizon, arrive: landing });
-if (!sea) hero.classList.add("flat");
-else if (landing && !reduced) document.body.classList.add("landing");
-window.__sea = sea;
-
-/* the Arena is out past the mist: from the top of the page, going there is a flight across the water */
-for (const a of document.querySelectorAll('a[href="arena/"]')) a.addEventListener("click", (e) => {
-  if (!sea || reduced || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-  if (sea.flying()) { e.preventDefault(); return; }
-  if (scrollY > hero.offsetHeight * 0.4) return;
-  e.preventDefault();
-  /* the Arena's page loads while the flight plays */
-  for (const f of ["arena/", "arena/app.css", "arena/views.css", "arena/app.js", "arena/lib.js", "arena/copy.js", "arena/words.js"])
-    document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href: f }));
-  document.body.classList.add("away");
-  sea.leave("gate", a.href);
-});
-/* brought back from history mid-flight or after it: back home, words and all */
-addEventListener("pageshow", (e) => { if (e.persisted && sea) { document.body.classList.remove("away", "landing"); sea.reset(); } });
-
-/* The figure: the run with the buy printed as its book (as arena/charts.js drawPrint) with its price threaded through,
-   the price without the buy in grey, the agent's fills in its colour, and under it the strip of the one number the
-   picture is about, the price with the buy minus without it. It starts as far before the buy as puts the buy on the
-   text column's edge. */
-const cv = $("#figure canvas"), at = $("#figure .at"), axis = $("#figure .axis");
-const n = fig.t.length, dt = fig.t[1] - fig.t[0], tEnd = fig.t[n - 1] + dt, iBuy = fig.t.indexOf(0), tick = fig.tick_bp;
-const gap = (i) => (fig.mid[i] == null || fig.without[i] == null ? null : (fig.mid[i] - fig.without[i]) / tick);
-const bought = fig.fills.reduce((a, f) => (a.push((a.at(-1) || 0) + f[2]), a), []);
-const AT = iBuy + 60;  /* the reading shown until the pointer picks another: a minute into the buy */
-let L = null, shown = 0, hover = null;
-
-const clock = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
-const lots = (v) => v.toLocaleString("en-US");
-function rgba(c, a) {
-  c = c.trim();
-  if (c.startsWith("#")) { const x = parseInt(c.slice(1, 7), 16); return `rgba(${x >> 16 & 255},${x >> 8 & 255},${x & 255},${a})`; }
-  return c;
-}
-
-/* the frames shown at this width, their price range, and where the two lines are furthest apart for twenty seconds
-   past the first minute (where they're labelled) */
-function layout(w) {
-  const left = Math.max(0, $(".deck h1").getBoundingClientRect().left - cv.getBoundingClientRect().left);
-  const lead = Math.min(iBuy, Math.round((left * tEnd) / Math.max(1, w - left) / dt));
-  const i0 = iBuy - lead, t0 = fig.t[i0];
-  let lo = Infinity, hi = -Infinity, dlo = 0, dhi = 1;
-  for (let i = i0; i < n; i++) {
-    for (const s of [fig.bids[i], fig.asks[i]]) for (const p of s[0]) { lo = Math.min(lo, p); hi = Math.max(hi, p); }
-    const d = gap(i);
-    if (i >= iBuy && d != null) { dlo = Math.min(dlo, d); dhi = Math.max(dhi, d); }
-  }
-  let lab = null;
-  for (let s = iBuy + 70; s + 20 < Math.min(n, iBuy + 170); s++) {
-    let m = Infinity;
-    for (let j = s; j < s + 20; j++) m = Math.min(m, gap(j) ?? -Infinity);
-    if (!lab || m > lab.m) lab = { i: s, m };
-  }
-  const L = { w, left, i0, t0, span: tEnd - t0, lo, hi, dlo, dhi, lab };
-  axis.replaceChildren(...Array.from({ length: Math.floor(tEnd / 60000) + 1 }, (_, m) => {
-    const x = (m * 60000 - t0) / L.span;
-    if (x > 0.96) return "";
-    const s = document.createElement("span");
-    s.textContent = m ? `${m} min` : "Buy";
-    s.className = m ? (m % 2 ? "odd" : "") : "buy";
-    s.style.left = `${x * 100}%`;
-    return s;
-  }));
-  return L;
-}
-
-function draw() {
-  const r = cv.getBoundingClientRect(), dpr = Math.min(3, devicePixelRatio || 1);
-  const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
-  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-  if (!L || L.w !== w) L = layout(w);
-  const g = cv.getContext("2d"), cs = getComputedStyle(root), v = (k) => cs.getPropertyValue(k);
-  const ink = v("--ink"), ink2 = v("--ink-2"), ink3 = v("--ink-3"), acc = v("--accent"), bg = v("--bg").trim(), rule2 = v("--rule-2");
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.clearRect(0, 0, w, h);
-  const { i0, t0, span, lo, hi, dlo, dhi, left } = L;
-  const strip = w < 640 ? 46 : 56, band = 30, ph = h - strip - band;
-  const X = (ms) => ((ms - t0) / span) * w, Y = (p) => ph - ((p - lo + 1.5) / (hi - lo + 3)) * ph;
-  const top = ph + band, Z = (d) => top + 3 + ((dhi - d) / (dhi - dlo)) * (strip - 6);
-  const last = Math.min(n - 1, i0 + shown - 1), sec = X(dt) - X(0);
-
-  /* the book: a dash a level a second (or a few seconds, where a second is under 1.6 px), sixteen weights from the
-     lots resting there, lighter in the dark where the marks would glare */
-  const B = 16, th = Math.abs(Y(tick) - Y(0)), gy = th >= 7 ? Math.min(3, th * 0.26) : th >= 3.5 ? 1 : 0;
-  const k = Math.max(1, Math.ceil(1.6 / sec)), amax = dark() ? 0.56 : 0.74;
-  const paths = Array.from({ length: B }, () => new Path2D());
-  for (let i = i0; i <= last; i++) {
-    if ((i - iBuy) % k !== 0) continue;
-    const x0 = X(fig.t[i]), cw = sec * k, gx = cw >= 3 ? 1 : cw >= 1.6 ? 0.5 : 0;
-    for (const [px, q] of [fig.bids[i], fig.asks[i]]) for (let j = 0; j < px.length; j++) {
-      if (!(q[j] > 0)) continue;
-      const b = Math.min(B - 1, Math.floor(Math.pow(Math.min(1, q[j] / 120), 0.8) * B));
-      paths[b].rect(x0, Y(px[j]) - th / 2 + gy / 2, Math.max(0.5, cw - gx), Math.max(0.5, th - gy));
-    }
-  }
-  for (let b = 0; b < B; b++) { g.fillStyle = rgba(ink, amax * (0.14 + 0.86 * (b + 0.5) / B)); g.fill(paths[b]); }
-  const ri = hover ?? (last === n - 1 ? AT : null);
-  if (ri != null) { g.fillStyle = rgba(acc, 0.14); g.fillRect(X(fig.t[ri]), 0, Math.max(1, sec), h); }
-
-  /* the buy's start, through the print and the strip */
-  if (last >= iBuy) { g.fillStyle = rgba(acc, 0.9); g.fillRect(Math.round(X(0)), 0, 1, h); }
-
-  const steps = (ys, from, to) => {
-    g.beginPath();
-    let on = false;
-    for (let i = from; i <= to; i++) {
-      if (ys[i] == null) { on = false; continue; }
-      const y = Math.round(ys[i]) + 0.5;
-      if (on) g.lineTo(X(fig.t[i]), y); else g.moveTo(X(fig.t[i]), y);
-      g.lineTo(X(fig.t[i] + dt), y); on = true;
-    }
-  };
-  const halo = (c, lw, dash) => {
-    g.setLineDash(dash); g.lineJoin = "miter";
-    g.strokeStyle = bg; g.lineWidth = lw + 2.25; g.stroke();
-    g.strokeStyle = c; g.lineWidth = lw; g.stroke();
-    g.setLineDash([]);
-  };
-  const midY = fig.mid.map((p) => (p == null ? null : Y(p))), woY = fig.without.map((p) => (p == null ? null : Y(p)));
-  if (last >= iBuy) { steps(woY, iBuy, last); halo(ink3, 1.35, []); }
-  steps(midY, i0, last); halo(ink, 1.6, []);
-
-  /* the agent's fills, a mark a second it traded, as large as the lots (no wider than a few seconds) */
-  const rmax = Math.max(1.6, 0.4 * sec * 7);
-  for (const [ms, px, q] of fig.fills) {
-    if (ms > fig.t[last]) break;
-    g.beginPath(); g.arc(X(ms + dt / 2), Y(px), Math.min(rmax, 1.6 + Math.sqrt(q) * 0.2), 0, Math.PI * 2);
-    g.fillStyle = acc; g.fill(); g.strokeStyle = bg; g.lineWidth = 1; g.stroke();
-  }
-
-  /* the two prices named where they sit furthest apart */
-  const small = w < 640, f = `${small ? 11.5 : 12.5}px "Libre Franklin", "Helvetica Neue", Arial, sans-serif`;
-  const label = (text, x, y, c, align) => {
-    g.font = f; g.textAlign = align; g.textBaseline = "middle"; g.lineJoin = "round";
-    g.strokeStyle = bg; g.lineWidth = 4; g.strokeText(text, x, y);
-    g.fillStyle = c; g.fillText(text, x, y);
-  };
-  if (L.lab && last >= L.lab.i + 20) {
-    /* each word sits clear of its own line over the seconds the word spans */
-    const x = X(fig.t[L.lab.i]), over = (text) => { g.font = f; return Math.ceil(g.measureText(text).width / sec) + 1; };
-    let up = Infinity, dn = -Infinity;
-    for (let j = L.lab.i; j <= Math.min(n - 1, L.lab.i + over("with the buy")); j++) up = Math.min(up, midY[j]);
-    for (let j = L.lab.i; j <= Math.min(n - 1, L.lab.i + over("without it")); j++) dn = Math.max(dn, woY[j]);
-    label("with the buy", x, up - 12, ink, "left");
-    label("without it", x, dn + 12, ink2, "left");
-  }
-
-  /* the strip: with minus without, in ticks, on its zero line, with a gridline at a round number of ticks */
-  if (last >= iBuy) {
-    g.font = f; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = ink3;
-    g.fillText(small ? "With minus without, ticks" : "Price with the buy minus without it, in ticks", X(0) + 7, top - 9);
-    const right = w - left, grid = dhi >= 5 ? 5 : Math.max(1, Math.floor(dhi));
-    g.fillStyle = rule2; g.fillRect(0, Math.round(Z(0)), w, 1);
-    g.setLineDash([2, 3]); g.strokeStyle = rule2; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(X(0), Math.round(Z(grid)) + 0.5); g.lineTo(w, Math.round(Z(grid)) + 0.5); g.stroke(); g.setLineDash([]);
-    const area = new Path2D(), edge = new Path2D();
-    area.moveTo(X(0), Z(0));
-    let on = false;
-    for (let i = iBuy; i <= last; i++) {
-      const d = gap(i) ?? 0, y = Z(d);
-      area.lineTo(X(fig.t[i]), y); area.lineTo(X(fig.t[i] + dt), y);
-      if (on) edge.lineTo(X(fig.t[i]), y); else edge.moveTo(X(fig.t[i]), y);
-      edge.lineTo(X(fig.t[i] + dt), y); on = true;
-    }
-    area.lineTo(X(fig.t[last] + dt), Z(0)); area.closePath();
-    g.fillStyle = rgba(acc, 0.22); g.fill(area);
-    g.strokeStyle = acc; g.lineWidth = 1.25; g.lineJoin = "miter"; g.stroke(edge);
-    label(`+${grid}`, right, Z(grid), ink3, "right");
-    label("0", right, Z(0), ink3, "right");
-  }
-}
-
-function read(i) {
-  if (i == null) { at.textContent = ""; return; }
-  const ms = fig.t[i];
-  if (ms < 0) { at.textContent = `${clock(-ms)} before the buy   both runs match`; return; }
-  const d = Math.round(gap(i) * 2) / 2, k = fig.fills.findLastIndex((f) => f[0] <= ms);
-  const diff = d === 0 ? "same price as without it"
-    : `${Math.abs(d)} tick${Math.abs(d) === 1 ? "" : "s"} ${d > 0 ? "higher" : "lower"} than without it`;
-  at.textContent = `${clock(ms)} after the buy   ${diff}   ${lots(k < 0 ? 0 : bought[k])} of ${lots(fig.qty)} lots bought`;
-}
-
-const pick = (e) => {
-  if (!L || shown < n - L.i0) return;  /* still printing in */
-  const r = cv.getBoundingClientRect(), ms = L.t0 + ((e.clientX - r.left) / r.width) * L.span;
-  const i = Math.max(L.i0, Math.min(n - 1, L.i0 + Math.floor((ms - L.t0) / dt)));
-  if (i !== hover) { hover = i; draw(); read(i); }
-};
-cv.addEventListener("pointermove", pick);
-cv.addEventListener("pointerdown", pick);
-cv.addEventListener("pointerleave", () => { hover = null; draw(); read(AT); });
-new ResizeObserver(draw).observe(cv);
-
-/* it prints in once, left to right, when it first comes into view, then reads a minute into the buy */
-const finish = () => { shown = Infinity; draw(); read(AT); };
-if (reduced) finish();
-else new IntersectionObserver((es, io) => {
-  if (!es.some((e) => e.isIntersecting)) return;
-  io.disconnect();
-  const s0 = performance.now();
-  const step = (now) => {
-    const p = Math.min(1, (now - s0) / 2200), m = n - (L ? L.i0 : 0);
-    shown = Math.max(1, Math.round(m * (1 - (1 - p) ** 2.2)));
-    draw();
-    if (p < 1) requestAnimationFrame(step); else finish();
-  };
-  requestAnimationFrame(step);
-}, { threshold: 0.2 }).observe(cv);
 </script>
 </body>
 </html>

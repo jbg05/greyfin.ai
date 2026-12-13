@@ -20,7 +20,8 @@
 #v-home .hero canvas.book { position: absolute; right: max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter))); top: calc(var(--bar) + 56px);
   width: 260px; height: 400px; }
 @media (max-width: 1100px) { #v-home .hero canvas.book { display: none; } }
-#v-home .hero h1 { font-size: 46px; line-height: 1.06; letter-spacing: -.018em; max-width: 15ch; }
+#v-home .hero h1 { font-size: 52px; line-height: 1; letter-spacing: -.04em; max-width: 15ch; }
+@media (max-width: 760px) { #v-home .hero h1 { font-size: 40px; } }
 #v-home .hero p { font: 19px/1.45 var(--font-serif); color: var(--ink-2); max-width: 440px; justify-self: end; }
 .sec-in, #v-home .order, #v-home .desk-sec, #v-home .tasks, #v-home .plug {
   max-width: var(--page); margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
@@ -494,7 +495,7 @@
 #v-connect .after { margin-top: 40px; max-width: calc((100% - 48px) / 2.4); color: var(--ink-2); }
 .steps .step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); grid-template-rows: auto 1fr; align-items: start;
   gap: 4px 48px; padding: 32px 0; border-bottom: 1px solid var(--rule); }
-.steps .step h3 { font: 400 23px/1.2 var(--font-serif); letter-spacing: -.01em; }
+.steps .step h3 { font: 500 23px/1.2 var(--font-serif); letter-spacing: -.02em; }
 .steps .step p { color: var(--ink-2); margin-top: 6px; }
 /* inline code near the prose's x-height: Plex Mono's is smaller than Manrope's at the same size */
 .steps .step > .code { grid-column: 2; grid-row: 1 / span 2; }
@@ -562,7 +563,7 @@
 
 /* the scoring flow figure (diagram.js), in this system */
 .flow { display: grid; grid-template-columns: 160px minmax(0, 30em); gap: 28px; align-items: center; margin: 30px 0 28px; }
-.flow figcaption { font: italic 400 15px/1.45 var(--font-serif); color: var(--ink-2); }
+.flow figcaption { font: 400 15px/1.45 var(--font-serif); color: var(--ink-2); }
 .glyph .g-axis { stroke: var(--rule-2); stroke-width: 1; }
 .glyph .g-dot { fill: var(--ink); }
 .glyph .g-sess { fill: var(--ink-3); opacity: .5; }
@@ -669,7 +670,7 @@
 #v-labs .seal .play { stroke: var(--accent); stroke-width: 4; }
 #v-labs .seal .node { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
 #v-labs .seal .brk { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
-#v-labs .exploits > h3 { font: 400 26px/1.2 var(--font-serif); color: var(--ink); letter-spacing: -.01em; margin-bottom: 20px; }
+#v-labs .exploits > h3 { font: 500 26px/1.2 var(--font-serif); color: var(--ink); letter-spacing: -.02em; margin-bottom: 20px; }
 /* the exploits: a row each, a column for each market and task; a cross (caught) recedes, so the cells where an
    exploit went uncaught are the ones the eye lands on */
 #v-labs .xt-wrap { max-width: 880px; }
@@ -702,7 +703,7 @@
 #v-watch .beside .cmp { margin-top: 28px; }  /* Watch: an example beside its baselines, under the chart at the player's width */
 #v-watch .beside:empty { display: none; }
 #v-labs .llm-head > .note { margin: 0; font: 13px/1.6 var(--font-ui); color: var(--ink-2); }
-#v-labs .llm-head h3 { font: 400 26px/1.2 var(--font-serif); color: var(--ink); letter-spacing: -.01em; margin: 0; }
+#v-labs .llm-head h3 { font: 500 26px/1.2 var(--font-serif); color: var(--ink); letter-spacing: -.02em; margin: 0; }
 #v-labs .llm-head .res { color: var(--ink-2); max-width: 680px; }
 #v-labs .llm-body { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 40px; align-items: start; }
 #v-labs .llm-cv .mid { fill: none; stroke: var(--ink); stroke-width: 1.6; }
