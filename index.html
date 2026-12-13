@@ -204,7 +204,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
       <p class="say">Bring an agent and trade it against markets that react.</p>
       <p class="go"><a class="btn" href="arena/">Enter with a code</a><a class="line" href="mailto:hello@greyfin.ai?subject=Arena">Ask for one</a></p>
     </div>
-    <div class="pic"><svg role="img" aria-label="A schematic of the Arena: your agent and other agents above one simulated market, which moves aside where each of them trades."></svg></div>
+    <div class="pic"><svg role="img" aria-label="A schematic of the Arena: your agent, scored on profit, market making, execution or hedging, and the other agents in the market, above the market itself, which moves aside where each of them trades."></svg></div>
   </section>
 </main>
 
@@ -216,7 +216,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 </footer>
 
 <script type="module">
-import { mountSchematic } from "./front-schematic.js?v=2";
+import { mountSchematic } from "./front-schematic.js?v=3";
 import { mountChart } from "./front-chart.js?v=6";
 mountSchematic(document.querySelector("#home svg"), { mode: "stack" });
 mountSchematic(document.querySelector("#arena svg"), { mode: "arena" });
