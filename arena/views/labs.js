@@ -128,7 +128,7 @@ function episode() {
   const total = warm + session + after, W = narrow ? 400 : 1000, X = (v) => (v / total) * W;
   const tl = svg(W, 24, t("labs", "aria_clock", { warm, session, after }), "eclock");
   /* the segments a hair apart; the last runs to the end, as the reward line under it does */
-  const seg = (a, b, cls) => tl.append(s("rect", { x: X(a), y: 4, width: X(b) - X(a) - (b < total ? 3 : 0), height: 14, rx: 2, class: cls }));
+  const seg = (a, b, cls) => tl.append(s("rect", { x: X(a), y: 9, width: X(b) - X(a) - (b < total ? 3 : 0), height: 5, class: cls }));
   seg(0, warm, "warm"); seg(warm, warm + session, "act"); seg(warm + session, total, "warm");
   const keys = [["warm", t("labs", "clock_warm", { n: warm })], ["act", t("labs", "clock_act", { n: session })],
                 ["warm", t("labs", "clock_after", { n: after })]];

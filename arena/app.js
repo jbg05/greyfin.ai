@@ -7,6 +7,7 @@
 import * as lib from "./lib.js";
 import * as copy from "./copy.js";
 import { t, tx } from "./words.js";
+import { gateFigure } from "./gate.js";
 
 const { open, recall, forget, errorLine, $, reduced, data, can, season, h } = lib;
 const PREVIEW = lib.MODE === "preview";
@@ -18,7 +19,7 @@ const OPS = "inside/ops/board.js";
 const loaded = new Map();
 const root = document.documentElement;
 const gate = $("#gate"), app = $("#app"), form = $("#open"), input = $("#code"), say = $("#say");
-$("#open .sub").textContent = t("gate", "sub");
+$("#open h1").textContent = t("gate", "title");
 say.replaceChildren(...tx("gate", "private", { email: mail() }));
 
 /* ---------- the window's height in px (--vh), set at load and when the width changes, not on every resize ---------- */
@@ -107,14 +108,16 @@ async function ops() {
 }
 
 /* ---------- the gate ---------- */
-const scene = null;
-function startScene() { gate.classList.add("still"); }
+let scene = null;
+function startScene() {
+  gate.classList.add("ready");  /* the code box works at once; the figure prints in behind it */
+  gateFigure($("#gate .g-fig")).then((s) => { scene = s; }, () => { /* the gate works without its figure */ });
+}
 
 async function enter(animate) {
   await ops();
   app.hidden = false;
   await show();
-  if (animate && scene) await scene.open();
   gate.classList.add("open");
   const done = () => { gate.classList.add("gone"); if (scene) scene.stop(); dispatchEvent(new CustomEvent("arena-open")); };
   if (reduced || !animate) done(); else setTimeout(done, 380);

@@ -10,7 +10,7 @@
    the desk's value hedged and unhedged. */
 import { h, data, call, watchIndexes, put, fmt, int, usd, slug, unslug, seg, MODE, APIError, errorLine, reduced } from "../lib.js";
 import { agentName, marketName, marketIn, task, jobRank } from "../copy.js";
-import { prepareHero, drawLandscape, fit, tokens, rgba } from "../charts.js";
+import { prepareHero, drawLandscape, drawPrint, fit, tokens, rgba } from "../charts.js";
 import { t, tx } from "../words.js";
 
 let root, names, eps = [], E = null, els = {}, tab = null, mine = null;
@@ -273,7 +273,7 @@ function result() {
     ? [[h("i", { class: "k-line held" }), t("watch", "k_held")], [h("i", { class: "k-line" }), t("watch", "k_hedge")], [h("i", { class: "k-dot" }), t("watch", "k_fills")]]
       .map((x) => h("span", { class: "key" }, ...x))
     : [[[h("i", { class: "k-line" }), t("watch", "k_price")]], [[h("i", { class: "k-line twin" }), t("watch", "k_without")]],
-       [[h("i", { class: "k-sw bid" }), t("watch", "k_bids")], [h("i", { class: "k-sw ask" }), t("watch", "k_offers")]],
+       [[h("i", { class: "k-sw" }), t("watch", "k_book")]],
        /* a side's dot named only where the agent traded on that side */
        [[h("i", { class: "k-dot bid" }), t("watch", "k_bought")], [h("i", { class: "k-dot ask" }), t("watch", "k_sold")]]
          .filter((_, j) => E.fills.some((f) => (j ? f.side < 0 : f.side > 0)))]
@@ -437,19 +437,19 @@ function draw() {
    too). No edge line: the mid, the grey line and the dots stay the only lines on it */
 function book(g, X, Y, k, x0, x1, y0, y1) {
   const P = E.P, cs = getComputedStyle(els.cv);
-  const fill = Number(cs.getPropertyValue("--book")) || 0.2;
-  const at = [];
-  for (let i = 0; i < P.t.length; i++) if (P.t[i] >= E.t0 && P.t[i] <= E.t1) at.push(i);
+  let i0 = 0, i1 = P.t.length - 1;
+  while (i0 < i1 && P.t[i0 + 1] <= E.t0) i0++;
+  while (i1 > i0 && P.t[i1] > E.t1) i1--;
   g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip();
-  for (const [side, col] of [[P.ask, k.landAsk], [P.bid, k.landBid]]) {
-    const out = side[2], inn = P.midS, ok = at.filter((i) => out[i] != null && inn[i] != null);
-    if (ok.length < 2) continue;
-    g.beginPath();
-    ok.forEach((i, n) => (n ? g.lineTo(X(P.t[i]), Y(out[i])) : g.moveTo(X(P.t[i]), Y(out[i]))));
-    for (let n = ok.length - 1; n >= 0; n--) g.lineTo(X(P.t[ok[n]]), Y(inn[ok[n]]));
-    g.closePath(); g.fillStyle = rgba(col, fill); g.fill();
-  }
+  drawPrint(g, P.raw, X, Y, { k, i0, i1, tick: E.ts, qmax: E.bookQ || (E.bookQ = bookScale(P.raw)), strength: Number(cs.getPropertyValue("--book")) || 0.5 });
   g.restore();
+}
+/* the print's darkest dash: the session's own large resting size (its 95th percentile), so each book reads on its own scale */
+function bookScale(raw) {
+  const q = [];
+  for (const side of [raw.bids, raw.asks]) for (const s of side) if (s && s[1]) for (const x of s[1]) if (x > 0) q.push(x);
+  q.sort((a, b) => a - b);
+  return q.length ? q[Math.floor(q.length * 0.95)] : 1;
 }
 const about = (x) => (x < 20 ? Math.round(x) : x < 100 ? Math.round(x / 5) * 5 : Math.round(x / 10) * 10);
 

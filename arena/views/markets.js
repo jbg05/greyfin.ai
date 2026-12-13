@@ -30,7 +30,7 @@ export async function mount(el) {
       has("markets", "lede") && h("p", { class: "lede" }, t("markets", "lede"))),
     h("section", { class: "singles-sec" },
       h("p", { class: "mkey" }, h("span", { class: "key" }, h("i", { class: "k-line" }), t("markets", "k_mid")),
-        h("span", { class: "key" }, h("i", { class: "k-band" }), t("markets", "k_band"))),
+        h("span", { class: "key" }, h("i", { class: "k-sw" }), t("markets", "k_band"))),
       h("div", { class: "singles" },
         singles.map((m) => {
           const cv = h("canvas", { class: "mini-land", role: "img", "aria-label": t("markets", "aria_mini", { market: m.label }) });
@@ -82,12 +82,12 @@ export async function mount(el) {
     span = Math.max(span, 2 * Math.max(hi - mid[id], mid[id] - lo) + 2);
   }
   /* `right`: the price labels' gutter, a little wider than drawTouch's own so the lines stop clear of the labels;
-     `every`: five seconds a step, so the thin market's spread draws as a band, not as slivers a second wide; `unit`:
-     the minutes along the bottom */
+     `unit`: the minutes along the bottom; `print`: each book printed against the same lot count, so the thin market's
+     few lots print light and its wide spread shows as a wide gap */
   redraw = () => {
     for (const f of root.querySelectorAll(".single"))
       drawTouch(f.querySelector("canvas"), books[f.dataset.id], { t1: T, span, step, mid: mid[f.dataset.id], right: 64,
-                                                                   every: 5000, unit: t("markets", "min") });
+                                                                   unit: t("markets", "min"), print: { qmax: 100, strength: 0.75 } });
   };
   requestAnimationFrame(redraw);
   addEventListener("themechange", () => redraw());

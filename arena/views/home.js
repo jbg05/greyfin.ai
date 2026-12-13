@@ -82,7 +82,7 @@ export async function mount(el) {
        that shows, else of the right gutter, and is held level with the window's mid row (`pin`). Each loop starts with a
        full window of the session behind the head */
     placeBook();
-    hero = landscape(els.land, demo.hero, { at: 150000, from: 120000, span: 150000, behind: 0.97, clip: true, speed: 3, steps: true, fill: 0.05, line: 0.46, lw: 1, pad: 0.5, padTop: 0.5,
+    hero = landscape(els.land, demo.hero, { at: 250000, from: 210000, span: 240000, behind: 0.97, clip: true, speed: 3, steps: true, print: { tick: demo.hero.tick_bp, strength: 0.8 }, pad: 0.5, padTop: 0.5,
                                             get right() { return els.book.offsetParent ? els.land.clientWidth - els.book.offsetLeft + 32 : parseFloat(css("--gutter")) || 20; },
                                             get fade() { return Math.min(140, Math.max(56, els.land.clientWidth * 0.1)); },
                                             pin: () => book.pin,

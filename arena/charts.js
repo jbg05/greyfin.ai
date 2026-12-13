@@ -1,6 +1,6 @@
 /* The overview's drawings, all from recorded runs (scripts/arena_demo.py, rule in reports/j32/demo_rule.json):
-   the hero's book as a quiet landscape the price moves through, the order demo's two panels, the desk worlds as
-   small multiples and the three task glyphs. Canvas for the dense ones, SVG for the small ones; colours come from
+   the book as a print (the gate, the hero, a replay's chart), the order demo's two panels, the desk worlds as small
+   multiples and the task glyphs. Canvas for the dense ones, SVG for the small ones; colours come from
    the page's CSS tokens so both themes draw from one code path. */
 
 const NS = "http://www.w3.org/2000/svg";
@@ -86,6 +86,37 @@ function steps(g, pts) {
   }
 }
 
+/* ---------- the book as a print ----------
+   Each recorded frame is a column, held until the next frame as a quote is; each resting level is a dash at its price,
+   the darker the more lots rest there (against `qmax`), so the price runs through the pale gap of the spread. One ink
+   for both sides: above the price is offered, below is bid. Dashes of one darkness are filled together. `i0`..`i1`
+   are the frames drawn, `tick` the price step a level takes (a dash's height), `strength` the darkest dash's alpha. */
+export function drawPrint(g, hero, X, Y, opt = {}) {
+  const k = opt.k || tokens(g.canvas);
+  const t = hero.t, n = t.length, dt = t[1] - t[0], B = 16;
+  const i0 = Math.max(0, opt.i0 ?? 0), i1 = Math.min(n - 1, opt.i1 ?? n - 1);
+  const qmax = opt.qmax || 120, a = opt.strength ?? 0.85;
+  const th = Math.abs(Y(opt.tick || 1) - Y(0)), gy = th >= 7 ? Math.min(3, th * 0.26) : th >= 3.5 ? 1 : 0;
+  const paths = Array.from({ length: B }, () => new Path2D());
+  for (let i = i0; i <= i1; i++) {
+    const x0 = X(t[i]), x1 = X(i + 1 < n ? t[i + 1] : t[i] + dt), cw = x1 - x0, gx = cw >= 3 ? 1 : cw >= 1.6 ? 0.5 : 0;
+    for (const side of [hero.bids[i], hero.asks[i]]) {
+      if (!side || !side[0]) continue;
+      const [px, q] = side;
+      for (let j = 0; j < px.length; j++) {
+        if (!(q[j] > 0)) continue;
+        const b = Math.min(B - 1, Math.floor(Math.pow(Math.min(1, q[j] / qmax), 0.8) * B));
+        paths[b].rect(x0, Y(px[j]) - th / 2 + gy / 2, Math.max(0.5, cw - gx), Math.max(0.5, th - gy));
+      }
+    }
+  }
+  const col = opt.color || k.ink;
+  for (let b = 0; b < B; b++) { g.fillStyle = rgba(col, a * (0.12 + 0.88 * (b + 0.5) / B)); g.fill(paths[b]); }
+}
+
+/* the frame a market time falls in */
+export const frameAt = (hero, at) => Math.max(0, Math.min(hero.t.length - 1, Math.floor((at - hero.t[0]) / (hero.t[1] - hero.t[0]))));
+
 /* ---------- the hero: the book as iso-depth lines around the price ---------- */
 
 /* For each frame, the price (bp from the arrival mid) at which the book's cumulative depth on one side reaches each
@@ -149,7 +180,7 @@ export function prepareHero(hero, depth) {
     }
     return lines;
   };
-  return { t: hero.t, mid: hero.mid, midS, th, bid: order(sm(isoDepth(hero.bids, th, -1)), -1), ask: order(sm(isoDepth(hero.asks, th, 1)), 1) };
+  return { t: hero.t, mid: hero.mid, midS, th, raw: hero, bid: order(sm(isoDepth(hero.bids, th, -1)), -1), ask: order(sm(isoDepth(hero.asks, th, 1)), 1) };
 }
 
 /* Draws the landscape with the playhead at market time `at` (ms); `span` ms of market are visible, 70% behind the
@@ -182,7 +213,8 @@ export function drawLandscape(canvas, P, at, opt = {}) {
   /* `opt.fade` px: the bands stop at the head and thin out to nothing over that stretch before it, so they end on "now"
      instead of on a cut (Home's hero; past the head the smoothing would also show the next seconds) */
   const fade = opt.fade || 0, iB = fade ? Math.min(i1, Math.ceil(idx(at))) : i1;
-  for (const [side, col] of [[P.ask, k.landAsk], [P.bid, k.landBid]]) {
+  if (opt.print) drawPrint(g, P.raw, X, Y, { k, i0, i1: fade ? Math.floor(idx(at)) : i1, ...opt.print });
+  else for (const [side, col] of [[P.ask, k.landAsk], [P.bid, k.landBid]]) {
     for (let c = n - 1; c >= 0; c--) {
       /* bands from the outer line in to the inner, each a little denser: the book thickens toward the price */
       g.beginPath();
@@ -367,9 +399,16 @@ export function drawTouch(canvas, hero, opt = {}) {
   const steps = (n) => runs.filter((r) => r[n] != null).flatMap((r) => [[X(r[0]), Y(r[n])], [X(r[1]), Y(r[n])]]);
   const ask = steps(3), bid = steps(2), mid = steps(4);
   const path = (pts) => pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-  g.beginPath(); path(ask);
-  for (let i = bid.length - 1; i >= 0; i--) g.lineTo(bid[i][0], bid[i][1]);
-  g.closePath(); g.fillStyle = rgba(k.land, 0.35); g.fill();
+  if (opt.print) {
+    /* the book printed, every level of every second (drawPrint), against one `qmax` for the row of markets */
+    g.save(); g.beginPath(); g.rect(0, top, w - R, h - top - bot); g.clip();
+    drawPrint(g, hero, X, Y, { k, i0: idx[0], i1: idx[idx.length - 1], tick: 1, ...opt.print });
+    g.restore();
+  } else {
+    g.beginPath(); path(ask);
+    for (let i = bid.length - 1; i >= 0; i--) g.lineTo(bid[i][0], bid[i][1]);
+    g.closePath(); g.fillStyle = rgba(k.land, 0.35); g.fill();
+  }
   /* the mid, broken where a step has none: a step joins the one before only where that one ends */
   g.beginPath();
   mid.forEach(([x, y], i) => (i % 2 || (i && Math.abs(x - mid[i - 1][0]) < 0.5) ? g.lineTo(x, y) : g.moveTo(x, y)));
@@ -411,14 +450,14 @@ export function drawBook(canvas, hero, at, rows = 8, labels = {}) {
   const pad = 16, head = 34, rowH = (h - head - pad - 30) / (2 * rows);
   g.clearRect(0, 0, w, h);
   g.fillStyle = rgba(k.bg, 0.94); g.strokeStyle = k.rule; g.lineWidth = 1;
-  g.beginPath(); g.roundRect(0.5, 0.5, w - 1, h - 1, 6); g.fill(); g.stroke();
+  g.beginPath(); g.rect(0.5, 0.5, w - 1, h - 1); g.fill(); g.stroke();
   g.font = `11px ${k.num}`; g.fillStyle = k.ink3; g.textBaseline = "middle";
   g.fillText(labels.head || "", pad, head / 2 + 2);
   g.textAlign = "right"; g.fillText(labels.lots || "", w - pad, head / 2 + 2); g.textAlign = "left";
   g.beginPath(); g.moveTo(0, head); g.lineTo(w, head); g.strokeStyle = k.rule; g.stroke();
   const row = (y, price, q, col) => {
     const bw = (q / max) * (w - 2 * pad) * 0.62;
-    g.fillStyle = rgba(col, 0.16); g.fillRect(w - pad - bw, y - rowH / 2 + 2, bw, rowH - 4);
+    g.fillStyle = rgba(k.ink, 0.13); g.fillRect(w - pad - bw, y - rowH / 2 + 3, bw, rowH - 6);
     g.font = `12px ${k.num}`; g.fillStyle = col; g.fillText(price, pad, y);
     g.textAlign = "right"; g.fillStyle = k.ink2; g.fillText(String(q), w - pad, y); g.textAlign = "left";
   };
@@ -502,7 +541,10 @@ export function drawOrder(canvas, run, side, scale, progress = 1, opt = {}) {
       g.beginPath(); g.moveTo(a[0][0][0], a[0][0][1]);
       for (const [p] of a) g.lineTo(p[0], p[1]);
       for (let i = a.length - 1; i >= 0; i--) g.lineTo(a[i][1][0], a[i][1][1]);
-      g.closePath(); g.fillStyle = rgba(k.accent, parseFloat(getComputedStyle(canvas).getPropertyValue("--gap-a")) || 0.14); g.fill();
+      g.closePath();
+      g.save(); g.clip(); g.strokeStyle = rgba(k.accent, 0.55); g.lineWidth = 1;
+      for (let x = L - h; x < w; x += 4) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + h, 0); g.stroke(); }
+      g.restore();
     }
     g.beginPath(); trace(g, twin);
     g.strokeStyle = rgba(k.ink, 0.45); g.lineWidth = 1.25; g.lineJoin = "round"; g.stroke();
