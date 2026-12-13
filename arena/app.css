@@ -80,49 +80,61 @@ figcaption .what, .cap-i { font: italic 14px/1.45 var(--font-serif); color: var(
 @media (max-width: 760px) { h1 { font-size: 32px; } h2 { font-size: 23px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-/* ---------- the gate: the recorded book across the page, the sentence and the code under it ---------- */
-#gate { position: fixed; inset: 0; z-index: 20; color: var(--ink); background: var(--bg); transition: opacity .25s; overflow-y: auto;
-  display: grid; grid-template-rows: auto minmax(300px, 1fr) auto; }
-#gate .g-top { padding: 22px var(--gutter) 0; }
-#gate .g-fig { display: grid; grid-template-rows: auto minmax(200px, 1fr) auto; margin-top: 30px; min-height: 0; }
-#gate .g-fig figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 32px; padding: 0 var(--gutter) 16px; }
-#gate .g-fig .what { max-width: 640px; }
-#gate .g-fig .at { font: 13px var(--font-ui); color: var(--ink); white-space: pre; }
-#gate .g-fig canvas { display: block; width: 100%; height: 100%; min-height: 0; cursor: crosshair; touch-action: pan-y; }
-#gate .g-axis { position: relative; height: 18px; margin: 8px var(--gutter) 0 0; font: 11px var(--font-ui); color: var(--ink-3); }
-#gate .g-axis span { position: absolute; top: 0; }
-#gate .g-axis span:not(:first-child) { transform: translateX(-50%); }
-#gate .g-axis span:first-child { padding-left: var(--gutter); }
-@media (max-width: 640px) { #gate .g-axis span:nth-child(even) { display: none; } }
-#gate form { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; padding: 36px var(--gutter) 40px; }
-#gate h1 { font: 400 46px/1.06 var(--font-serif); letter-spacing: -.018em; max-width: 800px; }
-#gate .side { flex: 0 0 340px; }
-#gate .key { display: flex; align-items: center; border-bottom: 1.5px solid var(--ink); transition: border-color .15s; }
-#gate input { flex: 1; min-width: 0; height: 40px; border: 0; background: transparent; padding: 0; font: 15px var(--font-code); letter-spacing: .01em; }
+/* ---------- the gate: a page of the site under greyfin.ai's own bar, the code under the heading, what it opens beside it ---------- */
+#gate { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+#gate:not(.ready) .g-in, #gate:not(.ready) .site-foot { visibility: hidden; }  /* a kept code is checked first */
+#gate.gone { display: none; }
+#gate header.bar { position: static; border-bottom-color: transparent; }
+#gate .g-in { flex: 1; width: 100%; max-width: var(--page); margin: 0 auto; padding: clamp(40px, 9vh, 104px) var(--gutter) clamp(64px, 12vh, 128px);
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 56px 72px; align-items: start; }
+#gate h1 { font: 400 clamp(40px, 4.4vw, 58px)/1.05 var(--font-serif); letter-spacing: -.014em; }
+#gate .lede { margin-top: 18px; max-width: 30em; font: 19.5px/1.45 var(--font-serif); color: var(--ink-2); }
+#gate label { display: block; margin-top: 44px; font: 12.5px/1.4 var(--font-ui); color: var(--ink-3); }
+#gate .key { display: flex; align-items: center; max-width: 440px; border-bottom: 1.5px solid var(--ink); transition: border-color .15s; }
+#gate input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; padding: 0; font: 15px var(--font-code); letter-spacing: .01em; }
 #gate input:focus { outline: none; }
-#gate input::placeholder { font: 16px var(--font-ui); color: var(--ink-3); }
-#gate .key button { height: 40px; padding: 0 0 0 18px; font: 600 16px/40px var(--font-ui); }
+#gate .key:focus-within { border-bottom-color: var(--accent); }
+#gate .key button { height: 44px; padding: 0 0 0 18px; font: 600 16px/44px var(--font-ui); }
 #gate .key button:hover { text-decoration: underline; text-underline-offset: .25em; }
 #gate .key.no { border-bottom-color: var(--ask); }
 #gate form.busy input { opacity: .55; }
-#gate .say { margin-top: 10px; min-height: 3em; font-size: 13.5px; line-height: 1.5; color: var(--ink-3); }
+#gate .say { max-width: 440px; margin-top: 10px; min-height: 3em; font-size: 13.5px; line-height: 1.5; color: var(--ink-3); }
 #gate .say.no { color: var(--ask); }
 #gate .say a { color: var(--ink-2); }
-#gate.open { pointer-events: none; opacity: 0; }
-#gate.gone { visibility: hidden; }
+#gate .inside { padding-top: 10px; }
+#gate .inside h2 { margin-bottom: 12px; font: 400 12.5px/1.4 var(--font-ui); color: var(--ink-3); }
+#gate .inside dl > div { padding: 12px 0 13px; border-top: 1px solid var(--rule); }
+#gate .inside dl > div:last-child { border-bottom: 1px solid var(--rule); }
+#gate .inside dt { font: 600 15px/1.35 var(--font-ui); }
+#gate .inside dd { margin-top: 3px; font: 14.5px/1.5 var(--font-ui); color: var(--ink-2); }
+/* the Arena comes up under its own bar where the code page was */
+#app.arrive { animation: arrive .3s ease-out both; }
+@keyframes arrive { from { opacity: 0; } }
 @media (max-width: 900px) {
-  #gate { grid-template-rows: auto minmax(260px, 46vh) auto; }
-  #gate .g-fig figcaption { flex-direction: column; gap: 6px; }
-  #gate form { flex-direction: column; align-items: stretch; gap: 28px; padding-top: 28px; }
-  #gate h1 { font-size: 34px; }
-  #gate .side { flex: none; }
+  #gate .g-in { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  #gate .key, #gate .say { max-width: none; }
+}
+@media (max-width: 760px) {
+  /* the site's bar stays one row on a phone: the brand, Arena, the theme */
+  #gate header.bar .in { flex-wrap: nowrap; height: 60px; padding-top: 0; padding-bottom: 0; }
+  #gate header.bar nav { order: 2; flex: none; margin-left: auto; gap: 18px; }
+  #gate header.bar .end { order: 3; margin-left: 0; }
+  #gate header.bar nav a { font-size: 14.5px; padding: 8px 0; }
+  #gate header.bar .mail { display: none; }
+  #gate h1 { font-size: 40px; }
+  #gate .lede { font-size: 18px; }
 }
 
 /* ---------- the bar: over the hero on the overview, a quiet strip elsewhere ---------- */
 .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; letter-spacing: -.01em;
   color: inherit; white-space: nowrap; text-decoration: none; }
 .brand svg { width: 18px; height: 18px; }
-.brand .sub, #gate .brand span { font-weight: 400; color: var(--ink-3); }
+/* in the Arena the brand is a path, Greyfin / Arena: Greyfin back to the site, Arena to the Arena's overview */
+.brand a { color: inherit; text-decoration: none; }
+.brand .home { display: inline-flex; align-items: center; gap: 8px; }
+.brand .slash { margin: 0 -2px; font-weight: 400; color: var(--rule-2); }
+.brand .sub { font-weight: 400; color: var(--ink-2); }
+.brand .sub:hover { color: var(--ink); }
 header.bar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--rule); }
 body[data-view="home"] header.bar { position: absolute; left: 0; right: 0; background: transparent; border-bottom-color: transparent;
   backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -138,7 +150,7 @@ header.bar .cta { color: var(--ink); font-weight: 600; text-decoration: underlin
 header.bar .end button { color: var(--ink-3); display: inline-flex; }
 header.bar .end button:hover { color: var(--ink); }
 header.bar .end svg { width: 17px; height: 17px; }
-#theme[data-mode="light"] .sun, #theme[data-mode="dark"] .moon { display: none; }
+.theme[data-mode="light"] .sun, .theme[data-mode="dark"] .moon { display: none; }
 /* a narrow desktop: five views and Connect on one row, a little tighter */
 @media (min-width: 761px) and (max-width: 1080px) {
   header.bar .in { gap: 24px; padding: 0 32px; }

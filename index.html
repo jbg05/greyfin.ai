@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Greyfin</title>
 <meta name="description" content="Simulated markets where the other traders react to your orders. Market simulators and the reinforcement learning environments that run on them, for AI labs and trading desks.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://greyfin.ai/"><meta property="og:title" content="Greyfin"><meta property="og:description" content="Simulated markets where the other traders react to your orders."><meta property="og:image" content="https://greyfin.ai/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="1200"><meta property="og:image:alt" content="A simulated order book printed a column a second, with the Greyfin fin"><meta name="twitter:card" content="summary">
+<meta property="og:type" content="website"><meta property="og:url" content="https://greyfin.ai/"><meta property="og:title" content="Greyfin"><meta property="og:description" content="Simulated markets where the other traders react to your orders."><meta property="og:image" content="https://greyfin.ai/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A simulated order book printed a column a second, the price with a large buy and without it"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f4f5f6">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z' fill='%23111316'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath%7Bfill:%23111316%7D%40media %28prefers-color-scheme:dark%29%7Bpath%7Bfill:%23e7e9eb%7D%7D%3C/style%3E%3Cpath d='M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z'/%3E%3C/svg%3E">
 <script>try { var s = localStorage.getItem("gf-theme"); if (s) document.documentElement.dataset.theme = s; } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
 <style>
-/* The same paper and ink as the Arena (arena/app.css): Newsreader to read, Libre Franklin to read off and press, the
-   order book printed as the one picture, colour only for the agent. */
+/* The same paper, ink and bar as the Arena (arena/app.css): Newsreader to read, Libre Franklin to read off and press,
+   the order book printed as the one picture, colour only for the agent. */
 :root {
   --bg: #f4f5f6; --ink: #111316; --ink-2: #454b52; --ink-3: #676e76; --rule: #d9dde1; --rule-2: #b8bec5; --accent: #1f4fbf;
   --serif: "Newsreader", "Iowan Old Style", Charter, Georgia, serif;
@@ -36,83 +36,81 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 ::selection { background: var(--ink); color: var(--bg); }
 .wrap { max-width: var(--page); margin: 0 auto; padding: 0 max(var(--gutter), env(safe-area-inset-left)); }
 
-.top { display: flex; justify-content: space-between; align-items: center; height: 64px; }
-.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; text-decoration: none; }
+/* the bar, as the Arena's code page draws it (arena/app.css header.bar) */
+.top { display: flex; align-items: center; gap: 32px; height: 60px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
 .brand svg { width: 18px; height: 18px; }
-.top nav { display: flex; align-items: center; gap: 28px; font-size: 15px; }
-.top nav a { text-decoration: none; } .top nav a:hover { text-decoration: underline; }
-#theme { display: grid; place-items: center; width: 28px; height: 28px; margin-right: -6px; color: var(--ink-2); }
-#theme svg { width: 17px; height: 17px; } #theme:hover { color: var(--ink); }
+.top nav { display: flex; gap: 26px; margin-left: auto; }
+.top nav a { padding: 8px 0; font-size: 14.5px; line-height: 1; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.top nav a:hover { color: var(--ink); }
+#theme { display: inline-flex; color: var(--ink-3); } #theme:hover { color: var(--ink); }
+#theme svg { width: 17px; height: 17px; }
 #theme[data-mode="light"] .sun, #theme[data-mode="dark"] .moon { display: none; }
 
-.deck { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 28px 72px; align-items: end; padding-top: clamp(36px, 7vh, 84px); }
-.deck h1 { margin: 0; font: 400 clamp(38px, 4.4vw, 62px)/1.05 var(--serif); letter-spacing: -.014em; text-wrap: balance; }
+.deck { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 28px 72px; align-items: end; padding-top: clamp(28px, 4.5vh, 72px); }
+.deck h1 { margin: 0; font: 400 clamp(38px, 4.1vw, 58px)/1.05 var(--serif); letter-spacing: -.014em; text-wrap: balance; }
 .deck p { margin: 0 0 .3em; font: 400 19.5px/1.45 var(--serif); color: var(--ink-2); text-wrap: pretty; }
 
-.fig { margin: clamp(36px, 6vh, 64px) 0 0; }
-.fig figcaption { display: flex; justify-content: space-between; align-items: end; gap: 32px; padding-bottom: 14px; }
-.fig .what { max-width: 36em; font: italic 400 15.5px/1.45 var(--serif); color: var(--ink-2); }
-.fig .at { flex: none; min-height: 1.4em; font-size: 13px; color: var(--ink); white-space: pre; }
-.fig canvas { display: block; width: 100%; height: clamp(260px, 46vh, 470px); cursor: crosshair; touch-action: pan-y; }
+.fig { margin: clamp(28px, 4.5vh, 56px) 0 0; }
+.fig figcaption { padding-bottom: 14px; }
+.fig .what { display: block; max-width: 50em; font: italic 400 15.5px/1.45 var(--serif); color: var(--ink-2); text-wrap: pretty; }
+.fig .at { min-height: 1.5em; margin-top: 6px; margin-bottom: 0; font-size: 13px; color: var(--ink); white-space: pre-wrap; }
+.fig canvas { display: block; width: 100%; height: calc(clamp(240px, 38vh, 430px) + 86px); cursor: crosshair; touch-action: pan-y; }
 .axis { position: relative; height: 20px; margin-top: 8px; font-size: 11.5px; color: var(--ink-3); overflow: hidden; }
-.axis span { position: absolute; top: 0; padding-left: 5px; border-left: 1px solid var(--rule-2); line-height: 12px; }
+.axis span { position: absolute; top: 0; padding-left: 5px; border-left: 1px solid var(--rule-2); line-height: 12px; white-space: nowrap; }
 .axis .buy { color: var(--accent); border-color: var(--accent); }
-.key { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 14px; font-size: 13px; color: var(--ink-3); }
-.key span { display: inline-flex; align-items: center; gap: 8px; }
-.key i { flex: none; display: inline-block; }
-.key .k-book { width: 16px; height: 9px; background: linear-gradient(var(--ink) 0 2px, transparent 2px 3.5px, color-mix(in srgb, var(--ink) 55%, transparent) 3.5px 5.5px, transparent 5.5px 7px, color-mix(in srgb, var(--ink) 25%, transparent) 7px 9px); }
-.key .k-with, .key .k-without { width: 18px; border-top: 1.5px solid var(--ink); }
-.key .k-without { border-top: 1.25px solid var(--ink-3); }
-.key .k-gap { width: 14px; height: 9px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
-.key .k-fill { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 
-.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 72px; margin-top: clamp(64px, 10vh, 112px); }
-.cols h2, .arena h2 { margin: 0 0 10px; font: 600 15.5px/1.3 var(--sans); letter-spacing: -.003em; }
-.cols p, .arena p { margin: 0; max-width: 31em; font: 400 19px/1.5 var(--serif); text-wrap: pretty; }
-.arena { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--rule); }
-.arena p.go { margin-top: 16px; font: 500 15.5px var(--sans); }
-.foot { display: flex; justify-content: space-between; gap: 20px; margin-top: clamp(72px, 12vh, 128px); padding: 20px 0 max(36px, env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--ink-3); }
-.foot .brand { font-size: 14px; color: var(--ink-2); } .foot .brand svg { width: 13px; height: 13px; }
+.rows { margin-top: clamp(64px, 10vh, 112px); }
+.row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: 8px 72px; padding: 24px 0 30px; border-top: 1px solid var(--rule); }
+.row h2 { margin: 0; padding-top: 4px; font: 600 15.5px/1.4 var(--sans); letter-spacing: -.003em; }
+.row p { margin: 0; max-width: 33em; font: 400 19px/1.5 var(--serif); text-wrap: pretty; }
+.row p.go { margin-top: 14px; font: 500 15.5px/1.5 var(--sans); }
+/* the footer, as the Arena's (arena/app.css .site-foot) */
+.foot { margin-top: clamp(56px, 9vh, 104px); border-top: 1px solid var(--rule); }
+.foot .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding-top: 32px; padding-bottom: max(56px, env(safe-area-inset-bottom)); }
+.foot .brand { font-size: 15px; } .foot .brand svg { width: 14px; height: 14px; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-left: auto; }
+.foot nav a { font-size: 13px; color: var(--ink-2); text-decoration: none; } .foot nav a:hover { color: var(--ink); }
 
+@media (max-width: 1080px) {
+  .deck { grid-template-columns: minmax(0, 1fr); gap: 18px; } .deck p { max-width: 34em; }
+}
 @media (max-width: 900px) {
-  .deck, .cols { grid-template-columns: minmax(0, 1fr); }
-  .deck { gap: 18px; } .deck h1 { font-size: clamp(32px, 8.2vw, 44px); } .deck p { font-size: 18px; }
-  .fig figcaption { flex-direction: column; align-items: start; gap: 6px; }
-  .cols { gap: 36px; } .cols p, .arena p { font-size: 18px; }
+  .deck h1 { font-size: clamp(32px, 8.2vw, 46px); } .deck p { font-size: 18px; }
+  .row { grid-template-columns: minmax(0, 1fr); padding: 20px 0 26px; } .row p { font-size: 18px; }
 }
 @media (max-width: 640px) {
-  .top nav { gap: 18px; font-size: 14.5px; } .top nav .mail { display: none; }
+  .top nav { gap: 18px; } .top .mail { display: none; }
+  .fig canvas { height: calc(clamp(220px, 40vh, 320px) + 76px); }
   .axis span.odd { display: none; }
-  .foot { flex-direction: column; }
+  .foot nav { margin-left: 0; gap: 10px 22px; }
 }
 </style>
 </head>
 <body>
 <header class="wrap top">
   <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a>
-  <nav aria-label="Main"><a href="arena/">Arena</a><a class="mail" href="mailto:hello@greyfin.ai">hello@greyfin.ai</a><button id="theme" type="button" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><g class="sun" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button></nav>
+  <nav aria-label="Greyfin"><a href="arena/">Arena</a><a class="mail" href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav>
+  <button id="theme" type="button" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><g class="sun" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>
 </header>
 <main id="home">
   <div class="wrap deck">
     <h1>Simulated markets where the other traders react to your orders.</h1>
-    <p>Greyfin builds market simulators and the reinforcement learning environments that run on them, for AI labs training models to trade and for desks testing strategies before they risk capital.</p>
+    <p>We build market simulators and the reinforcement learning environments that run on them, for AI labs training models to trade and for desks testing strategies before they risk capital.</p>
   </div>
   <figure class="fig" id="figure">
-    <figcaption class="wrap"><span class="what">One simulated market, run twice from the same seed. In the run printed here an agent buys 2,544 lots, most of them in the first minute. The other traders respond, and the price stays above the run without the buy for minutes.</span><span class="at" aria-live="polite"></span></figcaption>
-    <canvas role="img" aria-label="The order book of a simulated market each second for six minutes. After an agent starts buying, the price climbs and stays a few cents above the same market without the buy."></canvas>
+    <figcaption class="wrap"><span class="what">One simulated market, run twice from the same seed. In the run printed here an agent buys 2,544 lots, a fifth of a typical session’s volume. The blue dots are its fills, most of them in the first minute. The other traders reprice, and the price stays above the run without the buy for about five minutes.</span></figcaption>
+    <canvas role="img" aria-label="The order book of a simulated market each second for six minutes, the price with a large buy and without it. After the buy starts, the price stays two to five ticks above the run without it for about four minutes, then the gap closes."></canvas>
     <div class="axis" aria-hidden="true"></div>
-    <div class="wrap"><p class="key"><span><i class="k-book"></i>Order book with the buy, heavier where more lots rest</span><span><i class="k-with"></i>Price with the buy</span><span><i class="k-without"></i>Price without it</span><span><i class="k-gap"></i>The difference</span><span><i class="k-fill"></i>The agent’s fills</span></p></div>
+    <p class="wrap at" aria-live="polite"></p>
   </figure>
-  <section class="wrap cols" id="who" aria-label="Who it’s for">
-    <div><h2>For AI labs</h2><p>Environments and evals for models that trade. Each task is a full trading session against an order book that answers every order, scored on profit and loss after costs. Scored runs play held-out sessions, drawn and sealed before the run starts.</p></div>
-    <div><h2>For trading desks</h2><p>Simulators of crypto, prediction markets or your own venue. A backtest here pays for its own market impact, because the book moves when you trade. Execution and market-making strategies can learn queue position and adverse selection before they meet real flow.</p></div>
-  </section>
-  <section class="wrap" id="arena" aria-label="The Arena"><div class="arena">
-    <div><h2>The Arena</h2><p>Our simulated markets, open to agents through one API. It is private for now. Open it with an access code, or write to <a href="mailto:hello@greyfin.ai?subject=Arena">hello@greyfin.ai</a> for one.</p></div>
-    <p class="go"><a href="arena/">Open the Arena</a></p>
-  </div></section>
+  <div class="wrap rows">
+    <section class="row" id="labs"><h2>AI labs</h2><p>Environments and evals for models that trade. Each task is a session like the one above, against traders who react to the model’s orders, scored on profit and loss after fees. Scored runs use sessions held out from training and fixed before the run starts.</p></section>
+    <section class="row" id="desks"><h2>Trading desks</h2><p>A replay backtest prices this buy off the grey line, the market as it was without you. Here each child order moves the book for the ones after it, so execution and market-making strategies meet queue position and adverse selection before they meet real flow. We simulate crypto, US equities and prediction markets, and can build a simulator from your venue’s data.</p></section>
+    <section class="row" id="arena"><h2>The Arena</h2><div><p>Our simulated markets, open to your agent through one API. It’s private for now and opens with an access code. For one, write to <a href="mailto:hello@greyfin.ai?subject=Arena">hello@greyfin.ai</a>.</p><p class="go"><a href="arena/">Open the Arena</a></p></div></section>
+  </div>
 </main>
-<footer class="wrap"><div class="foot"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a><a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></div></footer>
+<footer class="foot"><div class="wrap"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a><nav aria-label="More"><a href="arena/">Arena</a><a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav></div></footer>
 <script type="module">
 import fig from "./front-figure.js";
 
@@ -136,125 +134,198 @@ theme.addEventListener("click", () => {
 sys.addEventListener("change", () => { chrome(); draw(); });
 chrome();
 
-/* the figure: the run with the buy printed as its book (as arena/charts.js drawPrint), its price threaded through,
-   the price without the buy dashed, the agent's fills in its colour */
+/* The figure: the run with the buy printed as its book (as arena/charts.js drawPrint) with its price threaded through,
+   the price without the buy in grey, the agent's fills in its colour, and under it the strip of the one number the
+   picture is about, the price with the buy minus without it. It starts as far before the buy as puts the buy on the
+   text column's edge. */
 const cv = $("#figure canvas"), at = $("#figure .at"), axis = $("#figure .axis");
-const n = fig.t.length, dt = fig.t[1] - fig.t[0], t0 = fig.t[0], span = fig.t[n - 1] + dt - t0, iBuy = fig.t.indexOf(0);
-let lo = Infinity, hi = -Infinity;
-for (let i = 0; i < n; i++) for (const s of [fig.bids[i], fig.asks[i]]) for (const p of s[0]) { lo = Math.min(lo, p); hi = Math.max(hi, p); }
+const n = fig.t.length, dt = fig.t[1] - fig.t[0], tEnd = fig.t[n - 1] + dt, iBuy = fig.t.indexOf(0), tick = fig.tick_bp;
+const gap = (i) => (fig.mid[i] == null || fig.without[i] == null ? null : (fig.mid[i] - fig.without[i]) / tick);
 const bought = fig.fills.reduce((a, f) => (a.push((a.at(-1) || 0) + f[2]), a), []);
-let shown = reduced ? n : 0, hover = null;
+const AT = iBuy + 60;  /* the reading shown until the pointer picks another: a minute into the buy */
+let L = null, shown = 0, hover = null;
 
 const clock = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
-/* the axis counts minutes from the start of the buy */
-axis.replaceChildren(...Array.from({ length: Math.floor((t0 + span * 0.95) / 60000) + 1 }, (_, m) => {
-  const s = document.createElement("span");
-  s.textContent = m ? `${m} min` : "Buy";
-  s.className = m ? (m % 2 ? "odd" : "") : "buy";
-  s.style.left = `${(m * 60000 - t0) / span * 100}%`;
-  return s;
-}));
-
+const lots = (v) => v.toLocaleString("en-US");
 function rgba(c, a) {
   c = c.trim();
   if (c.startsWith("#")) { const x = parseInt(c.slice(1, 7), 16); return `rgba(${x >> 16 & 255},${x >> 8 & 255},${x & 255},${a})`; }
   return c;
 }
+
+/* the frames shown at this width, their price range, and where the two lines are furthest apart for twenty seconds
+   past the first minute (where they're labelled) */
+function layout(w) {
+  const left = Math.max(0, $(".deck h1").getBoundingClientRect().left - cv.getBoundingClientRect().left);
+  const lead = Math.min(iBuy, Math.round((left * tEnd) / Math.max(1, w - left) / dt));
+  const i0 = iBuy - lead, t0 = fig.t[i0];
+  let lo = Infinity, hi = -Infinity, dlo = 0, dhi = 1;
+  for (let i = i0; i < n; i++) {
+    for (const s of [fig.bids[i], fig.asks[i]]) for (const p of s[0]) { lo = Math.min(lo, p); hi = Math.max(hi, p); }
+    const d = gap(i);
+    if (i >= iBuy && d != null) { dlo = Math.min(dlo, d); dhi = Math.max(dhi, d); }
+  }
+  let lab = null;
+  for (let s = iBuy + 70; s + 20 < Math.min(n, iBuy + 170); s++) {
+    let m = Infinity;
+    for (let j = s; j < s + 20; j++) m = Math.min(m, gap(j) ?? -Infinity);
+    if (!lab || m > lab.m) lab = { i: s, m };
+  }
+  const L = { w, left, i0, t0, span: tEnd - t0, lo, hi, dlo, dhi, lab };
+  axis.replaceChildren(...Array.from({ length: Math.floor(tEnd / 60000) + 1 }, (_, m) => {
+    const x = (m * 60000 - t0) / L.span;
+    if (x > 0.96) return "";
+    const s = document.createElement("span");
+    s.textContent = m ? `${m} min` : "Buy";
+    s.className = m ? (m % 2 ? "odd" : "") : "buy";
+    s.style.left = `${x * 100}%`;
+    return s;
+  }));
+  return L;
+}
+
 function draw() {
   const r = cv.getBoundingClientRect(), dpr = Math.min(3, devicePixelRatio || 1);
   const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-  const g = cv.getContext("2d"), cs = getComputedStyle(root), ink = cs.getPropertyValue("--ink"), ink3 = cs.getPropertyValue("--ink-3");
-  const acc = cs.getPropertyValue("--accent"), bg = cs.getPropertyValue("--bg");
+  if (!L || L.w !== w) L = layout(w);
+  const g = cv.getContext("2d"), cs = getComputedStyle(root), v = (k) => cs.getPropertyValue(k);
+  const ink = v("--ink"), ink2 = v("--ink-2"), ink3 = v("--ink-3"), acc = v("--accent"), bg = v("--bg").trim(), rule2 = v("--rule-2");
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, w, h);
-  const X = (ms) => ((ms - t0) / span) * w, Y = (v) => h - ((v - lo + 1.5) / (hi - lo + 3)) * h;
-  const last = shown - 1;
+  const { i0, t0, span, lo, hi, dlo, dhi, left } = L;
+  const strip = w < 640 ? 46 : 56, band = 30, ph = h - strip - band;
+  const X = (ms) => ((ms - t0) / span) * w, Y = (p) => ph - ((p - lo + 1.5) / (hi - lo + 3)) * ph;
+  const top = ph + band, Z = (d) => top + 3 + ((dhi - d) / (dhi - dlo)) * (strip - 6);
+  const last = Math.min(n - 1, i0 + shown - 1), sec = X(dt) - X(0);
 
-  /* the book: one dash a level a second, sixteen weights from the lots resting there */
-  const B = 16, th = Math.abs(Y(fig.tick_bp) - Y(0)), gy = th >= 7 ? Math.min(3, th * 0.26) : th >= 3.5 ? 1 : 0;
+  /* the book: a dash a level a second (or a few seconds, where a second is under 1.6 px), sixteen weights from the
+     lots resting there, lighter in the dark where the marks would glare */
+  const B = 16, th = Math.abs(Y(tick) - Y(0)), gy = th >= 7 ? Math.min(3, th * 0.26) : th >= 3.5 ? 1 : 0;
+  const k = Math.max(1, Math.ceil(1.6 / sec)), amax = dark() ? 0.56 : 0.74;
   const paths = Array.from({ length: B }, () => new Path2D());
-  for (let i = 0; i <= last; i++) {
-    const x0 = X(fig.t[i]), cw = X(fig.t[i] + dt) - x0, gx = cw >= 3 ? 1 : cw >= 1.6 ? 0.5 : 0;
+  for (let i = i0; i <= last; i++) {
+    if ((i - iBuy) % k !== 0) continue;
+    const x0 = X(fig.t[i]), cw = sec * k, gx = cw >= 3 ? 1 : cw >= 1.6 ? 0.5 : 0;
     for (const [px, q] of [fig.bids[i], fig.asks[i]]) for (let j = 0; j < px.length; j++) {
       if (!(q[j] > 0)) continue;
       const b = Math.min(B - 1, Math.floor(Math.pow(Math.min(1, q[j] / 120), 0.8) * B));
       paths[b].rect(x0, Y(px[j]) - th / 2 + gy / 2, Math.max(0.5, cw - gx), Math.max(0.5, th - gy));
     }
   }
-  for (let b = 0; b < B; b++) { g.fillStyle = rgba(ink, 0.85 * (0.12 + 0.88 * (b + 0.5) / B)); g.fill(paths[b]); }
+  for (let b = 0; b < B; b++) { g.fillStyle = rgba(ink, amax * (0.14 + 0.86 * (b + 0.5) / B)); g.fill(paths[b]); }
+  const ri = hover ?? (last === n - 1 ? AT : null);
+  if (ri != null) { g.fillStyle = rgba(acc, 0.14); g.fillRect(X(fig.t[ri]), 0, Math.max(1, sec), h); }
 
-  /* the buy's start, the price without it (dashed), the price with it */
+  /* the buy's start, through the print and the strip */
   if (last >= iBuy) { g.fillStyle = rgba(acc, 0.9); g.fillRect(Math.round(X(0)), 0, 1, h); }
-  const steps = (mid, from) => {
+
+  const steps = (ys, from, to) => {
     g.beginPath();
     let on = false;
-    for (let i = from; i <= last; i++) {
-      if (mid[i] == null) { on = false; continue; }
-      const y = Math.round(Y(mid[i])) + 0.5;
+    for (let i = from; i <= to; i++) {
+      if (ys[i] == null) { on = false; continue; }
+      const y = Math.round(ys[i]) + 0.5;
       if (on) g.lineTo(X(fig.t[i]), y); else g.moveTo(X(fig.t[i]), y);
       g.lineTo(X(fig.t[i] + dt), y); on = true;
     }
   };
-  if (last >= iBuy) {
-    g.fillStyle = rgba(acc, 0.2);
-    for (let i = iBuy; i <= last; i++) {
-      const a = fig.mid[i], b = fig.without[i];
-      if (a == null || b == null || a === b) continue;
-      const y0 = Math.round(Y(a)) + 0.5, y1 = Math.round(Y(b)) + 0.5;
-      g.fillRect(X(fig.t[i]), Math.min(y0, y1), X(fig.t[i] + dt) - X(fig.t[i]), Math.abs(y1 - y0));
-    }
-    steps(fig.without, iBuy);
-    g.strokeStyle = bg; g.lineWidth = 3.5; g.stroke();
-    g.strokeStyle = ink3; g.lineWidth = 1.25; g.stroke();
-  }
-  steps(fig.mid, 0);
-  g.strokeStyle = bg; g.lineWidth = 3.5; g.lineJoin = "miter"; g.stroke();
-  g.strokeStyle = ink; g.lineWidth = 1.5; g.stroke();
+  const halo = (c, lw, dash) => {
+    g.setLineDash(dash); g.lineJoin = "miter";
+    g.strokeStyle = bg; g.lineWidth = lw + 2.25; g.stroke();
+    g.strokeStyle = c; g.lineWidth = lw; g.stroke();
+    g.setLineDash([]);
+  };
+  const midY = fig.mid.map((p) => (p == null ? null : Y(p))), woY = fig.without.map((p) => (p == null ? null : Y(p)));
+  if (last >= iBuy) { steps(woY, iBuy, last); halo(ink3, 1.35, []); }
+  steps(midY, i0, last); halo(ink, 1.6, []);
 
-  /* the agent's fills, a mark a second it traded, as large as the lots */
+  /* the agent's fills, a mark a second it traded, as large as the lots (no wider than a few seconds) */
+  const rmax = Math.max(1.6, 0.4 * sec * 7);
   for (const [ms, px, q] of fig.fills) {
     if (ms > fig.t[last]) break;
-    g.beginPath(); g.arc(X(ms + dt / 2), Y(px), 1.6 + Math.sqrt(q) * 0.2, 0, Math.PI * 2);
+    g.beginPath(); g.arc(X(ms + dt / 2), Y(px), Math.min(rmax, 1.6 + Math.sqrt(q) * 0.2), 0, Math.PI * 2);
     g.fillStyle = acc; g.fill(); g.strokeStyle = bg; g.lineWidth = 1; g.stroke();
   }
-  if (hover != null) { g.fillStyle = rgba(acc, 0.16); g.fillRect(X(fig.t[hover]), 0, Math.max(1, X(fig.t[hover] + dt) - X(fig.t[hover])), h); }
+
+  /* the two prices named where they sit furthest apart */
+  const small = w < 640, f = `${small ? 11.5 : 12.5}px "Libre Franklin", "Helvetica Neue", Arial, sans-serif`;
+  const label = (text, x, y, c, align) => {
+    g.font = f; g.textAlign = align; g.textBaseline = "middle"; g.lineJoin = "round";
+    g.strokeStyle = bg; g.lineWidth = 4; g.strokeText(text, x, y);
+    g.fillStyle = c; g.fillText(text, x, y);
+  };
+  if (L.lab && last >= L.lab.i + 20) {
+    /* each word sits clear of its own line over the seconds the word spans */
+    const x = X(fig.t[L.lab.i]), over = (text) => { g.font = f; return Math.ceil(g.measureText(text).width / sec) + 1; };
+    let up = Infinity, dn = -Infinity;
+    for (let j = L.lab.i; j <= Math.min(n - 1, L.lab.i + over("with the buy")); j++) up = Math.min(up, midY[j]);
+    for (let j = L.lab.i; j <= Math.min(n - 1, L.lab.i + over("without it")); j++) dn = Math.max(dn, woY[j]);
+    label("with the buy", x, up - 12, ink, "left");
+    label("without it", x, dn + 12, ink2, "left");
+  }
+
+  /* the strip: with minus without, in ticks, on its zero line, with a gridline at a round number of ticks */
+  if (last >= iBuy) {
+    g.font = f; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = ink3;
+    g.fillText(small ? "With minus without, ticks" : "Price with the buy minus without it, in ticks", X(0) + 7, top - 9);
+    const right = w - left, grid = dhi >= 5 ? 5 : Math.max(1, Math.floor(dhi));
+    g.fillStyle = rule2; g.fillRect(0, Math.round(Z(0)), w, 1);
+    g.setLineDash([2, 3]); g.strokeStyle = rule2; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(X(0), Math.round(Z(grid)) + 0.5); g.lineTo(w, Math.round(Z(grid)) + 0.5); g.stroke(); g.setLineDash([]);
+    const area = new Path2D(), edge = new Path2D();
+    area.moveTo(X(0), Z(0));
+    let on = false;
+    for (let i = iBuy; i <= last; i++) {
+      const d = gap(i) ?? 0, y = Z(d);
+      area.lineTo(X(fig.t[i]), y); area.lineTo(X(fig.t[i] + dt), y);
+      if (on) edge.lineTo(X(fig.t[i]), y); else edge.moveTo(X(fig.t[i]), y);
+      edge.lineTo(X(fig.t[i] + dt), y); on = true;
+    }
+    area.lineTo(X(fig.t[last] + dt), Z(0)); area.closePath();
+    g.fillStyle = rgba(acc, 0.22); g.fill(area);
+    g.strokeStyle = acc; g.lineWidth = 1.25; g.lineJoin = "miter"; g.stroke(edge);
+    label(`+${grid}`, right, Z(grid), ink3, "right");
+    label("0", right, Z(0), ink3, "right");
+  }
 }
 
 function read(i) {
   if (i == null) { at.textContent = ""; return; }
-  const time = clock(fig.t[i] - t0);
-  if (fig.t[i] < 0) { at.textContent = `${time}   before the buy, both runs alike`; return; }
-  const d = Math.round(((fig.mid[i] - fig.without[i]) / fig.tick_bp) * 2) / 2;
-  const k = fig.fills.findLastIndex((f) => f[0] <= fig.t[i]);
-  const diff = d === 0 ? "price as without the buy" : `price ${Math.abs(d)}¢ ${d > 0 ? "above" : "below"} the run without it`;
-  at.textContent = `${time}   ${diff}   bought ${(k < 0 ? 0 : bought[k]).toLocaleString("en-US")} of ${fig.qty.toLocaleString("en-US")} lots`;
+  const ms = fig.t[i];
+  if (ms < 0) { at.textContent = `${clock(-ms)} before the buy   both runs the same`; return; }
+  const d = Math.round(gap(i) * 2) / 2, k = fig.fills.findLastIndex((f) => f[0] <= ms);
+  const diff = d === 0 ? "price the same as the run without it"
+    : `price ${Math.abs(d)} tick${Math.abs(d) === 1 ? "" : "s"} ${d > 0 ? "above" : "below"} the run without it`;
+  at.textContent = `${clock(ms)} after the buy   ${diff}   bought ${lots(k < 0 ? 0 : bought[k])} of ${lots(fig.qty)} lots`;
 }
 
-cv.addEventListener("pointermove", (e) => {
-  if (shown < n) return;
-  const r = cv.getBoundingClientRect();
-  const i = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) / r.width) * span / dt)));
+const pick = (e) => {
+  if (!L || shown < n - L.i0) return;  /* still printing in */
+  const r = cv.getBoundingClientRect(), ms = L.t0 + ((e.clientX - r.left) / r.width) * L.span;
+  const i = Math.max(L.i0, Math.min(n - 1, L.i0 + Math.floor((ms - L.t0) / dt)));
   if (i !== hover) { hover = i; draw(); read(i); }
-});
-cv.addEventListener("pointerleave", () => { hover = null; draw(); read(null); });
+};
+cv.addEventListener("pointermove", pick);
+cv.addEventListener("pointerdown", pick);
+cv.addEventListener("pointerleave", () => { hover = null; draw(); read(AT); });
 new ResizeObserver(draw).observe(cv);
 
-/* it prints in once, left to right, when it first comes into view */
-if (shown < n) {
-  new IntersectionObserver((es, io) => {
-    if (!es.some((e) => e.isIntersecting)) return;
-    io.disconnect();
-    const s0 = performance.now();
-    const step = (now) => {
-      const p = Math.min(1, (now - s0) / 2200);
-      shown = Math.max(1, Math.round(n * (1 - (1 - p) ** 2.2)));
-      draw();
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }, { threshold: 0.2 }).observe(cv);
-} else draw();
+/* it prints in once, left to right, when it first comes into view, then reads a minute into the buy */
+const finish = () => { shown = Infinity; draw(); read(AT); };
+if (reduced) finish();
+else new IntersectionObserver((es, io) => {
+  if (!es.some((e) => e.isIntersecting)) return;
+  io.disconnect();
+  const s0 = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - s0) / 2200), m = n - (L ? L.i0 : 0);
+    shown = Math.max(1, Math.round(m * (1 - (1 - p) ** 2.2)));
+    draw();
+    if (p < 1) requestAnimationFrame(step); else finish();
+  };
+  requestAnimationFrame(step);
+}, { threshold: 0.2 }).observe(cv);
 </script>
 </body>
 </html>

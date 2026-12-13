@@ -460,6 +460,7 @@
 @media (max-width: 760px) {
   .watch canvas.watch-cv { height: 320px; }
   .key-line { gap: 8px 16px; }
+  .key-line .key { white-space: normal; }  /* a long key wraps rather than widening the page */
   /* on a phone the book and result sit below the charts: the controls stay at the bottom of the screen while you
      scroll down to them, the scrub still over the charts' time axis and the clock showing the time alone (the axis
      shows the length); the rule on top only while the bar is stuck over the page */
@@ -647,8 +648,8 @@
 #v-labs .side .lead { margin: 0 0 16px; font: 13px/1.6 var(--font-ui); color: var(--ink-2); }
 #v-labs .eclock .warm { fill: color-mix(in srgb, var(--ink-3) 30%, var(--rule-2)); }
 #v-labs .eclock .act { fill: var(--accent); }
-#v-labs .plot .sw.warm { background: color-mix(in srgb, var(--ink-3) 30%, var(--rule-2)); height: 4px; }
-#v-labs .plot .sw.act { background: var(--accent); height: 4px; }
+#v-labs .plot .sw.warm { background: color-mix(in srgb, var(--ink-3) 30%, var(--rule-2)); height: 5px; border-radius: 0; }
+#v-labs .plot .sw.act { background: var(--accent); height: 5px; border-radius: 0; }
 #v-labs .io { margin: 28px 0 32px; }
 #v-labs .chips { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-top: 12px; border-top: 1px solid var(--rule); }
 #v-labs .chips code { font: 13px/1.5 var(--font-code); color: var(--ink); }
@@ -662,13 +663,10 @@
 #v-labs .clock-fig .sw { width: 18px; }
 #v-labs .llm-fig .sw { margin: 4.5px 4.5px 0; }
 #v-labs .rw .cum { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
-#v-labs .seal-fig { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; align-items: center; margin-bottom: 48px; }
-#v-labs .seal-fig .big b { display: block; font: 600 36px/1.1 var(--font-ui); letter-spacing: -.015em; }
-#v-labs .seal-fig .big span { display: block; margin-top: 10px; font: 14px/1.5 var(--font-ui); color: var(--ink-2); }
+#v-labs .seal-fig { max-width: 820px; margin-bottom: 48px; }
 #v-labs .seal .play { stroke: var(--accent); stroke-width: 4; }
 #v-labs .seal .node { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
 #v-labs .seal .brk { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
-#v-labs .seal-fig .big span { text-wrap: balance; }
 #v-labs .exploits > h3 { font: 400 26px/1.2 var(--font-serif); color: var(--ink); letter-spacing: -.01em; margin-bottom: 20px; }
 /* the exploits: a row each, a column for each market and task; a cross (caught) recedes, so the cells where an
    exploit went uncaught are the ones the eye lands on */

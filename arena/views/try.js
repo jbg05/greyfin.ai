@@ -16,7 +16,8 @@ export async function mount(el) {
   els.usage = h("dl", { class: "usage" });
   els.form = addForm();
   els.err = h("p", { class: "err", role: "status", "aria-live": "polite" });
-  els.mine = h("div", { class: "mine" }, h("h2", {}, t("try", "h_agents")), els.entrants, h("h2", {}, t("try", "h_runs")), els.runs);
+  els.runsHead = h("h2", { hidden: true }, t("try", "h_runs"));  /* shown once the team has a run */
+  els.mine = h("div", { class: "mine" }, h("h2", {}, t("try", "h_agents")), els.entrants, els.runsHead, els.runs);
   add(root,
     h("header", { class: "vh" }, h("h1", {}, t("try", "title")),
       h("p", { class: "lede" }, ...tx("try", "lede", { market: h("a", { href: "#markets" }, t("try", "market_link")) }))),
@@ -80,11 +81,12 @@ const STATUS = (st) => (has("try", `st_${st}`) ? t("try", `st_${st}`) : st);
 const when = (t) => (t ? new Date(t * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZoneName: "short" }) : "");
 
 function runList(list) {
+  els.runsHead.hidden = !list.length;
   put(els.runs, ...(list.length ? list.slice().reverse().map((r) => h("div", { class: `item run s-${r.status}` },
     h("div", {}, h("b", {}, (r.entrant || "").split(".").pop()),
       h("small", {}, [STATUS(r.status), when(r.finished || r.started || r.created)].filter(Boolean).join("  ·  "))),
     r.rows ? rows(r.rows) : r.error ? h("p", { class: "quiet small" }, r.error) : null))
-    : [h("p", { class: "quiet empty" }, t("try", "no_runs"))]));
+    : []));
 }
 
 /* the team's own scores, in simulated dollars a session with the 90% interval of the average, how many sessions it

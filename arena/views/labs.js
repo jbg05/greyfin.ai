@@ -174,7 +174,7 @@ function grading() {
   const G = L.grading;
   return h("section", { class: "lsec" },
     h("div", { class: "lh" }, h("h2", {}, t("labs", "grading_title")),
-      has("labs", "grading") && h("p", {}, ...tx("labs", "grading", { run: h("a", { href: "#docs-rules-a-scored-run" }, t("labs", "grading_run")) }))),
+      has("labs", "grading") && h("p", {}, ...tx("labs", "grading", { run: h("a", { href: "#docs-rules-a-scored-run" }, t("labs", "grading_run")), n: int(G.seal.sessions) }))),
     sealFig(G.seal),
     exploitsFig(G));
 }
@@ -237,9 +237,7 @@ function sealFig(seal) {
       if (i && cut[i - 1]) brk(g, (X(i - 1) + X(i)) / 2, 34, false);
     });
   }
-  return h("figure", { class: "plot seal-fig" },
-    h("div", { class: "big" }, h("b", {}, int(seal.sessions)), h("span", {}, ...keep(t("labs", "seal_big")))),
-    h("div", {}, g));
+  return h("figure", { class: "plot seal-fig" }, g);
 }
 
 /* the exploits against the scorers: a row each, a column for each market and task they ran on, a mark in every cell

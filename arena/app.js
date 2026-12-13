@@ -1,4 +1,5 @@
-/* The app: the gate, then the views under one bar. Routes: #home #markets #labs #watch #try #connect #docs, with a
+/* The app: the gate (a page of the site under greyfin.ai's own bar: the code, and what it opens), then the views under
+   the Arena's bar, whose Greyfin goes back to the site. Routes: #home #markets #labs #watch #try #connect #docs, with a
    view's own state after a slash or a hyphen (#docs-quickstart, #watch-<replay>, #watch/yours). Earlier routes (#desk,
    #enter) still open their views; any other route opens the overview. A Greyfin key also gets the operator's view
    (#ops), loaded from inside data.
@@ -7,7 +8,6 @@
 import * as lib from "./lib.js";
 import * as copy from "./copy.js";
 import { t, tx } from "./words.js";
-import { gateFigure } from "./gate.js";
 
 const { open, recall, forget, errorLine, $, reduced, data, can, season, h } = lib;
 const PREVIEW = lib.MODE === "preview";
@@ -20,7 +20,15 @@ const loaded = new Map();
 const root = document.documentElement;
 const gate = $("#gate"), app = $("#app"), form = $("#open"), input = $("#code"), say = $("#say");
 $("#open h1").textContent = t("gate", "title");
+$("#open .lede").textContent = t("gate", "lede");
+$("#open label").textContent = t("gate", "code");
 say.replaceChildren(...tx("gate", "private", { email: mail() }));
+/* what the code opens: each of the Arena's views by its name in the bar, a line on each */
+$("#gate .inside h2").textContent = t("gate", "inside");
+$("#gate .inside dl").replaceChildren(...[...document.querySelectorAll("#app .bar nav a")].map((a) => {
+  const v = a.getAttribute("href").slice(1);
+  return h("div", {}, h("dt", {}, a.textContent), h("dd", {}, t("gate", `in_${v}`)));
+}));
 
 /* ---------- the window's height in px (--vh), set at load and when the width changes, not on every resize ---------- */
 let vhWidth = innerWidth;
@@ -33,12 +41,15 @@ function dark() {
   const t = root.dataset.theme;
   return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
 }
+/* one button in each bar (the code page's and the Arena's), both kept in step */
+const themes = document.querySelectorAll(".theme");
 function themeButton() {
-  const b = $("#theme");
-  b.setAttribute("aria-label", t("app", dark() ? "light_mode" : "dark_mode"));
-  b.dataset.mode = dark() ? "dark" : "light";
+  for (const b of themes) {
+    b.setAttribute("aria-label", t("app", dark() ? "light_mode" : "dark_mode"));
+    b.dataset.mode = dark() ? "dark" : "light";
+  }
 }
-$("#theme").addEventListener("click", () => {
+for (const b of themes) b.addEventListener("click", () => {
   const next = dark() ? "light" : "dark";
   root.dataset.theme = next;
   try { localStorage.setItem("gf-theme", next); } catch (e) { /* kept for this visit only */ }
@@ -47,13 +58,13 @@ $("#theme").addEventListener("click", () => {
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { themeButton(); dispatchEvent(new CustomEvent("themechange")); });
 themeButton();
-/* the browser's chrome from the block: the address bar's tint is the paper, the tab icon (the fin) the ink */
+/* the browser's chrome from the block: the address bar's tint is the paper. The tab icon (the fin) follows the
+   browser's own light or dark, which is what its tab strip is drawn in, not the page's */
+const FIN = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><style>path{fill:#111316}@media (prefers-color-scheme:dark){path{fill:#e7e9eb}}</style><path d='M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z'/></svg>";
+(document.querySelector('link[rel="icon"]') || document.head.appendChild(Object.assign(document.createElement("link"), { rel: "icon" })))
+  .href = `data:image/svg+xml,${encodeURIComponent(FIN)}`;
 function chrome() {
-  const cs = getComputedStyle(root), bg = cs.getPropertyValue("--bg").trim(), ink = cs.getPropertyValue("--ink").trim();
-  document.querySelector('meta[name="theme-color"]').content = bg;
-  const fin = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z' fill='${ink}'/></svg>`;
-  const icon = document.querySelector('link[rel="icon"]') || document.head.appendChild(Object.assign(document.createElement("link"), { rel: "icon" }));
-  icon.href = `data:image/svg+xml,${encodeURIComponent(fin)}`;
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue("--bg").trim();
 }
 chrome();
 addEventListener("themechange", chrome);
@@ -104,23 +115,23 @@ async function ops() {
   season.current = season.list[0] || null;
   VIEWS.push("ops");
   $("#main").append(h("section", { class: "view", id: "v-ops", "aria-label": "Board", hidden: true }));
-  $(".bar nav").append(h("a", { href: "#ops" }, "Board"));
+  $("#app .bar nav").append(h("a", { href: "#ops" }, "Board"));
 }
 
 /* ---------- the gate ---------- */
-let scene = null;
-function startScene() {
-  gate.classList.add("ready");  /* the code box works at once; the figure prints in behind it */
-  gateFigure($("#gate .g-fig")).then((s) => { scene = s; }, () => { /* the gate works without its figure */ });
+/* shown once no kept code opened the Arena (until then the page is the bar alone) */
+function showGate() {
+  document.title = `${t("gate", "title_short")} · Greyfin`;
+  gate.classList.add("ready");
 }
 
 async function enter(animate) {
   await ops();
+  gate.classList.add("gone");
   app.hidden = false;
+  if (animate && !reduced) app.classList.add("arrive");
   await show();
-  gate.classList.add("open");
-  const done = () => { gate.classList.add("gone"); if (scene) scene.stop(); dispatchEvent(new CustomEvent("arena-open")); };
-  if (reduced || !animate) done(); else setTimeout(done, 380);
+  dispatchEvent(new CustomEvent("arena-open"));
   $("#main").focus({ preventScroll: true });
 }
 
@@ -186,7 +197,7 @@ function mail() {
       if (down) input.value = secret;
     }
   }
-  startScene();
+  showGate();
   gate.querySelector("h1").focus({ preventScroll: true });
   setTimeout(() => input.focus({ preventScroll: true }), 50);
 })();
