@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Greyfin · Markets that move when you do</title>
+<title>Greyfin · The market trades back</title>
 <meta name="description" content="Greyfin builds reactive market simulators, where every other trader reacts to your agent, and RL environments on top of them. Backed by Y Combinator.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://greyfin.ai/"><meta property="og:title" content="Greyfin"><meta property="og:description" content="Reactive market simulators and RL environments for trading agents. Backed by Y Combinator."><meta property="og:image" content="https://greyfin.ai/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Greyfin. Markets that move when you do."><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:url" content="https://greyfin.ai/"><meta property="og:title" content="Greyfin"><meta property="og:description" content="Reactive market simulators and RL environments for trading agents. Backed by Y Combinator."><meta property="og:image" content="https://greyfin.ai/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Greyfin. The market trades back."><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#07090b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath%7Bfill:%2310191d%7D%40media %28prefers-color-scheme:dark%29%7Bpath%7Bfill:%23e7ecee%7D%7D%3C/style%3E%3Cpath d='M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..800&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="prefetch" href="arena/">
 <style>
-/* Near-black, a film of grain, a wide grotesk for what matters and a mono for labels and numbers. The one picture is
-   the product's own output: a simulated market's book, running behind the headline and explained in the chart below.
-   The one colour that isn't grey is the agent's (its buy, its fills, the difference it made); YC's orange is YC's. */
+/* Near-black, a film of grain, a wide grotesk for what matters and a mono for labels and numbers. The pictures are the
+   product's own output: one simulated session's book, running behind the headline, explained in the chart and printed
+   whole behind the Arena. Each section opens on a hairline and a mono label. The one colour that isn't grey is the
+   agent's (its buy, its fills, the difference it made); YC's orange is YC's. */
 :root {
   --ink: #07090b; --foam: #eef2f3; --fg-2: #a6b0b4; --fg-3: #6e797e; --line: rgb(238 242 243 / .12); --line-2: rgb(238 242 243 / .24);
   --agent: #74b9d6; --yc: #f26522;
@@ -60,14 +61,18 @@ a { color: inherit; text-decoration: none; }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(to top, var(--ink) 4%, rgb(7 9 11 / .78) 30%, transparent 62%), linear-gradient(to right, rgb(7 9 11 / .6), transparent 55%); }
 .hero .say { position: relative; z-index: 2; }
-.hero h1 { margin-top: 22px; max-width: 6.4em; font-size: clamp(46px, 7.4vw, 150px); font-stretch: 118%; font-weight: 580; letter-spacing: -.035em; line-height: .96; text-wrap: balance; }
+.hero h1 { margin-top: 22px; max-width: 6.2em; font-size: clamp(50px, 8.4vw, 168px); font-stretch: 118%; font-weight: 580; letter-spacing: -.04em; line-height: .94; text-wrap: balance; }
+.hero .cap { position: absolute; z-index: 2; right: max(var(--gutter), env(safe-area-inset-right)); bottom: max(clamp(34px, 7vh, 88px), env(safe-area-inset-bottom)); color: var(--fg-3); }
 .hero .sub { margin-top: .95em; max-width: 30ch; font-size: clamp(18px, 1.55vw, 27px); line-height: 1.3; color: var(--fg-2); text-wrap: pretty; }
 .hero .go { margin-top: 30px; }
 
 section, figure { padding-top: clamp(110px, 16vh, 200px); }
+/* every section opens on a hairline across the page and a label on it */
+.head { display: flex; justify-content: space-between; gap: 24px; padding-top: 16px; margin-bottom: clamp(40px, 6vh, 72px); border-top: 1px solid var(--line); }
+.head .label + .label { color: var(--fg-3); opacity: .7; }
 
 .chart header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 64px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
-.chart h2 { margin-top: 16px; font-size: clamp(28px, 2.7vw, 48px); font-stretch: 112%; font-weight: 520; letter-spacing: -.025em; line-height: 1.06; text-wrap: balance; }
+.chart h2 { font-size: clamp(28px, 2.7vw, 48px); font-stretch: 112%; font-weight: 520; letter-spacing: -.025em; line-height: 1.06; text-wrap: balance; }
 .chart { --bg: #07090b; --ink: #eef2f3; --ink-2: #a6b0b4; --ink-3: #6e797e; --rule: rgb(238 242 243 / .12); --rule-2: rgb(238 242 243 / .24); --accent: #74b9d6; --dark: 1; }
 .key { display: grid; gap: 9px; font: 12px/1.3 var(--mono); color: var(--fg-2); }
 .key span { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
@@ -82,15 +87,20 @@ section, figure { padding-top: clamp(110px, 16vh, 200px); }
 .axis span.buy { color: var(--agent); border-left-color: var(--agent); }
 .read { min-height: 3em; margin-top: 8px; font: 12.5px/1.5 var(--mono); color: var(--fg-2); white-space: pre-wrap; }
 
-.who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px clamp(32px, 7vw, 140px); }
-.who h2 { font-size: clamp(34px, 4.1vw, 76px); font-stretch: 118%; font-weight: 560; letter-spacing: -.035em; line-height: 1; }
-.who .lead { margin-top: .8em; font-size: clamp(18px, 1.45vw, 24px); line-height: 1.3; font-weight: 480; text-wrap: pretty; }
+.who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.who .head { grid-column: 1 / -1; }
+.who .col { padding-right: clamp(32px, 5vw, 96px); }
+.who .col + .col { padding: 0 0 0 clamp(32px, 5vw, 96px); border-left: 1px solid var(--line); }
+.who h2 { font-size: clamp(38px, 4.6vw, 88px); font-stretch: 118%; font-weight: 560; letter-spacing: -.035em; line-height: 1; }
+.who .lead { min-height: 2.6em; margin-top: .8em; font-size: clamp(18px, 1.45vw, 24px); line-height: 1.3; font-weight: 480; text-wrap: pretty; }
 .who ul { margin-top: 28px; border-top: 1px solid var(--line); }
 .who li { padding: 15px 0; border-bottom: 1px solid var(--line); color: var(--fg-2); text-wrap: pretty; }
 
 /* the way in */
-.arena { min-height: 92svh; display: grid; align-content: center; justify-items: center; text-align: center; padding-bottom: clamp(80px, 12vh, 140px);
-  background: radial-gradient(60% 50% at 50% 62%, rgb(116 185 214 / .07), transparent 70%); }
+.arena { position: relative; min-height: 96svh; display: grid; align-content: center; justify-items: center; text-align: center; padding-bottom: clamp(80px, 12vh, 140px); }
+.arena .print { position: absolute; z-index: 0; left: 0; top: 22%; width: 100%; height: 44%; pointer-events: none; opacity: .75;
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent); mask-image: radial-gradient(closest-side, #000 30%, transparent); }
+.arena > :not(.print) { position: relative; z-index: 1; }
 .arena h2 { margin-top: 18px; font-size: clamp(76px, 17.5vw, 370px); font-stretch: 125%; font-weight: 620; letter-spacing: -.05em; line-height: .84; view-transition-name: arena-word; }
 .arena p.say { margin-top: 1.4em; font-size: clamp(17px, 1.5vw, 25px); color: var(--fg-2); text-wrap: balance; }
 .arena .go { justify-content: center; margin-top: 30px; }
@@ -110,6 +120,8 @@ section, figure { padding-top: clamp(110px, 16vh, 200px); }
   .hero h1 { font-size: clamp(44px, 13.2vw, 64px); }
   .hero::before { background: linear-gradient(to top, var(--ink) 8%, rgb(7 9 11 / .85) 42%, transparent 62%); }
   .who { grid-template-columns: minmax(0, 1fr); }
+  .who .col { padding: 0; } .who .lead { min-height: 0; } .who .col + .col { padding: 0; margin-top: 80px; border-left: 0; }
+  .hero .cap { display: none; }
   .chart canvas { height: 400px; } .key { grid-template-columns: minmax(0, 1fr); }
   .arena h2 { font-size: clamp(60px, 22vw, 300px); }
   .foot nav { margin-left: 0; }
@@ -128,16 +140,31 @@ section, figure { padding-top: clamp(110px, 16vh, 200px); }
     <canvas aria-hidden="true"></canvas>
     <div class="say wrap">
       <p class="yc">Backed by <i class="y">Y</i>Combinator</p>
-      <h1>Markets that move when you do</h1>
+      <h1>The market trades back.</h1>
       <p class="sub">Reactive market simulators and RL environments for trading agents.</p>
       <p class="go"><a class="btn" href="arena/">Enter the Arena</a><a class="line" href="mailto:hello@greyfin.ai">Talk to us</a></p>
+    </div>
+    <p class="label cap" aria-hidden="true">Simulated order book · one buy</p>
+  </section>
+
+  <section class="who wrap" id="for">
+    <p class="head"><span class="label">Built for</span></p>
+    <div class="col">
+      <h2>AI labs</h2>
+      <p class="lead">Environments and evals for models that trade.</p>
+      <ul><li>Order books full of agents that react to every action</li><li>Long-horizon tasks with rewards grounded in P&amp;L</li><li>Private evals on held-out markets</li></ul>
+    </div>
+    <div class="col">
+      <h2>Trading desks</h2>
+      <p class="lead">Simulators for crypto, prediction markets or your own venue.</p>
+      <ul><li>Backtests that price in your own market impact</li><li>Execution that learns queue position and toxic flow</li><li>RL agents that find strategies in the microstructure</li></ul>
     </div>
   </section>
 
   <figure class="chart wrap" id="figure">
+    <p class="head"><span class="label">Example</span><span class="label">Simulated · one seed · run twice</span></p>
     <header>
       <div>
-        <p class="label">Example</p>
         <h2>The same market, with and without a 2,544-lot buy</h2>
       </div>
       <div class="key" aria-hidden="true">
@@ -152,20 +179,8 @@ section, figure { padding-top: clamp(110px, 16vh, 200px); }
     <p class="read" aria-live="polite"></p>
   </figure>
 
-  <section class="who wrap" aria-label="Who it's for">
-    <div>
-      <h2>AI labs</h2>
-      <p class="lead">Environments and evals for models that trade.</p>
-      <ul><li>Order books full of agents that react to every action</li><li>Long-horizon tasks with rewards grounded in P&amp;L</li><li>Private evals on held-out markets</li></ul>
-    </div>
-    <div>
-      <h2>Trading desks</h2>
-      <p class="lead">Simulators for crypto, prediction markets or your own venue.</p>
-      <ul><li>Backtests that price in your own market impact</li><li>Execution that learns queue position and toxic flow</li><li>RL agents that find strategies in the microstructure</li></ul>
-    </div>
-  </section>
-
   <section class="arena wrap" id="arena">
+    <canvas class="print" aria-hidden="true"></canvas>
     <p class="label">Invite only</p>
     <h2>Arena</h2>
     <p class="say">Bring an agent and trade it against markets that react.</p>
@@ -181,10 +196,11 @@ section, figure { padding-top: clamp(110px, 16vh, 200px); }
 </div></footer>
 
 <script type="module">
-import { mountField } from "./front-field.js?v=1";
+import { mountField, mountPrint } from "./front-field.js?v=2";
 import { mountChart } from "./front-chart.js?v=5";
 const top = document.querySelector("#top"), hero = document.querySelector("#home");
 mountField(hero.querySelector("canvas"));
+mountPrint(document.querySelector("#arena .print"));
 mountChart(document.querySelector("#figure"));
 const bar = () => top.classList.toggle("solid", hero.getBoundingClientRect().bottom < top.offsetHeight + 8);
 addEventListener("scroll", bar, { passive: true }); bar();
