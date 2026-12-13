@@ -115,15 +115,14 @@ async function ops() {
 
 /* ---------- the gate ---------- */
 /* shown once no kept code opened the Arena (until then the page is the bar alone): the end of greyfin.ai, the word
-   and the code box over the front page's depth stack, under the site's own bar */
+   and the code box on a panel, with the front page's drawing of the Arena beside them */
 function showGate() {
   document.title = `${t("gate", "title_short")} · Greyfin`;
   gate.classList.add("ready");
-  const cv = gate.querySelector(".depth");
-  if (cv && !cv.dataset.on) {
-    cv.dataset.on = "1";
-    import("../front-depth.js?v=1").then((m) => m.mountDepth(cv, { box: [0.06, 0.94, 0.08, 0.5], narrow: [-0.05, 1.05, 0.1, 0.33], glow: 0.5,
-      onReady: () => requestAnimationFrame(() => cv.classList.add("lit")) })).catch(() => {});
+  const sv = gate.querySelector(".sch");
+  if (sv && !sv.dataset.on) {
+    sv.dataset.on = "1";
+    import("../front-schematic.js?v=1").then((m) => m.mountSchematic(sv, { mode: "arena" })).catch(() => {});
   }
 }
 

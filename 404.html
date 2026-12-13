@@ -10,40 +10,42 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..800&family=Geist+Mono:wght@400;500&display=swap">
 <style>
-/* An address with nothing at it, in the front page's black and grain. Served for any missing path, so every address
-   here is absolute. */
-:root { --foam: #e2e8e9; --fg-2: #b9c3c6; --fg-3: #8d999e; --gutter: clamp(22px, 4.2vw, 76px); --sans: "Mona Sans", "Helvetica Neue", Arial, sans-serif; color-scheme: dark; }
+/* An address with nothing at it, on the front page's slate panel under its bar. Served for any missing path, so every
+   address here is absolute. */
+:root { --foam: #eef2f3; --fg-2: #9ba6aa; --fg-3: #7d888d; --edge: clamp(12px, 2.2vw, 32px); --pad: clamp(24px, 3.4vw, 52px); --sans: "Mona Sans", "Helvetica Neue", Arial, sans-serif; color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: #07090b; color: var(--foam); }
 body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
-:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; border-radius: 2px; }
-body::after { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .07;
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .06;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.top, main, footer { position: relative; }
-.top { display: flex; align-items: center; justify-content: space-between; height: 76px; padding: 0 var(--gutter); font-stretch: 112%; font-weight: 520; font-size: clamp(15px, 1.1vw, 18px); }
-.brand { display: inline-flex; align-items: center; gap: .5em; font-weight: 640; } .brand svg { width: 1.15em; height: 1.15em; }
-.top nav { display: flex; gap: clamp(20px, 2.4vw, 42px); } .top nav a:hover { text-decoration: underline; text-underline-offset: .25em; }
-main { flex: 1; display: grid; place-items: center; align-content: center; text-align: center; padding: 24px var(--gutter) 20vh; }
-.label { font: 500 12px/1.3 "Geist Mono", ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3); }
-h1 { margin: 18px 0 0; font-size: clamp(56px, 10vw, 190px); font-stretch: 125%; font-weight: 620; letter-spacing: -.05em; line-height: .88; }
-p.say { margin: 1.3em 0 0; max-width: 30em; font-size: clamp(17px, 1.4vw, 22px); color: var(--fg-2); text-wrap: balance; }
-p.say a { text-decoration: underline; text-decoration-color: rgb(226 232 233 / .4); text-underline-offset: .2em; } p.say a:hover { text-decoration-color: currentColor; }
-.go { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
-.btn, .line { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; font: 560 15px/1 var(--sans); font-stretch: 108%; white-space: nowrap; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 84px; padding: 0 var(--edge); }
+.brand { display: inline-flex; align-items: center; gap: .5em; font: 640 clamp(16px, 1.2vw, 19px)/1 var(--sans); font-stretch: 112%; } .brand svg { width: 1.15em; height: 1.15em; }
+.top nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 30px); }
+.top nav a { display: inline-grid; place-items: center; height: 40px; border: 1px solid rgb(238 242 243 / .72); font: 450 15px/1 var(--sans); transition: background-color .15s, color .15s; }
+.top .cta { padding: 0 clamp(18px, 3.6vw, 56px); } .top .cta:hover { background: var(--foam); color: #07090b; }
+.top .sq { width: 40px; } .top .sq:hover { background: rgb(238 242 243 / .1); } .top .sq svg { width: 17px; height: 17px; }
+main { flex: 1; display: flex; flex-direction: column; align-items: flex-start; margin: 0 var(--edge); padding: var(--pad); background: #1b1f22; border-radius: 6px; }
+.lab { margin: 0; font: 450 clamp(16px, 1.35vw, 20px)/1 var(--sans); letter-spacing: .02em; text-transform: uppercase; }
+h1 { margin: clamp(22px, 3.6vh, 44px) 0 0; font: 470 clamp(64px, 9vw, 168px)/.9 var(--sans); letter-spacing: -.045em; }
+p.say { margin: .9em 0 0; max-width: 22em; font-size: clamp(18px, 1.5vw, 25px); line-height: 1.3; color: var(--fg-2); text-wrap: pretty; }
+p.say a { color: var(--foam); text-decoration: underline; text-decoration-color: rgb(238 242 243 / .4); text-underline-offset: .2em; } p.say a:hover { text-decoration-color: currentColor; }
+.go { display: flex; flex-wrap: wrap; gap: 12px; margin: auto 0 0; padding-top: 40px; }
+.btn, .line { display: inline-flex; align-items: center; height: 46px; padding: 0 24px; font: 450 15px/1 var(--sans); white-space: nowrap; }
 .btn { background: var(--foam); color: #07090b; } .btn:hover { background: #fff; }
-.line { border: 1px solid rgb(226 232 233 / .45); } .line:hover { border-color: var(--foam); }
-footer { padding: 0 var(--gutter) max(28px, env(safe-area-inset-bottom)); font-size: 14px; color: var(--fg-3); }
-@media (max-width: 700px) { .top { height: 64px; } .top .mail { display: none; } }
+.line { border: 1px solid rgb(238 242 243 / .32); } .line:hover { border-color: var(--foam); }
+footer { padding: 22px calc(var(--edge) + var(--pad)) max(28px, env(safe-area-inset-bottom)); font-size: 14px; color: var(--fg-3); }
+@media (max-width: 860px) { .top { height: 64px; } .top nav a { height: 36px; } .top .sq { width: 36px; } main { flex: none; min-height: 64svh; } }
 </style>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a>
-  <nav aria-label="Greyfin"><a href="/arena/">Arena</a><a class="mail" href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav>
+  <nav aria-label="Greyfin"><a class="cta" href="/arena/">Enter the Arena</a><a class="sq" href="mailto:hello@greyfin.ai" aria-label="Email hello@greyfin.ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13"/><path d="M3.5 6l8.5 7 8.5-7"/></svg></a></nav>
 </header>
 <main>
-  <p class="label">Not found</p>
+  <p class="lab">Not found</p>
   <h1>Nothing here</h1>
   <p class="say">If a link brought you here, tell us at <a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a> and we’ll fix it.</p>
   <p class="go"><a class="btn" href="/">Back to the front page</a><a class="line" href="/arena/">Open the Arena</a></p>

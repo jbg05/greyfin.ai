@@ -12,70 +12,88 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..800&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="prefetch" href="arena/">
 <style>
-/* Near-black, a film of grain, a wide grotesk for what matters and a mono for labels and numbers. The pictures are the
-   product's own output: one simulated session's book, running behind the headline, explained in the chart and printed
-   whole behind the Arena. Each section opens on a hairline and a mono label. The one colour that isn't grey is the
-   agent's (its buy, its fills, the difference it made); YC's orange is YC's. */
+/* Near-black with a film of grain; the content sits on slate panels, the way a drawing sits on a board. The pictures are
+   line schematics of the simulator and one simulated session's chart. Labels are plain uppercase, headlines mixed case,
+   the controls square. The one colour that isn't grey is the agent's green; YC's orange is YC's. */
 :root {
-  --ink: #07090b; --foam: #eef2f3; --fg-2: #a6b0b4; --fg-3: #6e797e; --line: rgb(238 242 243 / .12); --line-2: rgb(238 242 243 / .24);
-  --agent: #74b9d6; --yc: #f26522;
+  --ink: #07090b; --slab: #1b1f22; --plate: #1f2427; --foam: #eef2f3; --fg-2: #9ba6aa; --fg-3: #6e797e;
+  --line: rgb(238 242 243 / .14); --line-2: rgb(238 242 243 / .3); --edge-c: rgb(238 242 243 / .72); --agent: #6af2b0; --yc: #f26522;
   --sans: "Mona Sans", "Helvetica Neue", Arial, sans-serif; --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --gutter: clamp(22px, 4.2vw, 76px); color-scheme: dark;
+  --edge: clamp(12px, 2.2vw, 32px); --pad: clamp(24px, 3.4vw, 52px); --bar: 84px; color-scheme: dark;
 }
 @view-transition { navigation: auto; }
 * { box-sizing: border-box; }
-html { background: var(--ink); -webkit-text-size-adjust: 100%; }
+html { background: var(--ink); -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--bar) + 8px); }
 body { margin: 0; background: var(--ink); color: var(--foam); font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
-/* grain over everything, so the black has a surface */
-body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .07;
+body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .06;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
 h1, h2, h3, p, ul, figure { margin: 0; } ul { padding: 0; list-style: none; }
 a { color: inherit; text-decoration: none; }
-:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; border-radius: 2px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 ::selection { background: var(--foam); color: var(--ink); }
-.wrap { width: 100%; max-width: 1720px; margin: 0 auto; padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); }
-.label { font: 500 12px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3); }
+.slab { position: relative; background: var(--slab); border-radius: 6px; }
+.lab { font: 450 clamp(16px, 1.35vw, 20px)/1 var(--sans); letter-spacing: .02em; text-transform: uppercase; }
+.note { font: 500 12px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3); }
 
-.top { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 76px; padding-top: env(safe-area-inset-top);
-  font-stretch: 112%; font-weight: 520; font-size: clamp(15px, 1.1vw, 18px); border-bottom: 1px solid transparent; transition: background-color .3s, border-color .3s; }
-.top.solid { background: rgb(7 9 11 / .8); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom-color: var(--line); }
-.brand { display: inline-flex; align-items: center; gap: .5em; font-weight: 640; letter-spacing: -.01em; }
+/* the bar: the name, then square controls */
+.top { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; height: var(--bar);
+  padding: env(safe-area-inset-top) var(--edge) 0; transition: background-color .25s; }
+.top.solid { background: rgb(7 9 11 / .86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.brand { display: inline-flex; align-items: center; gap: .5em; font: 640 clamp(16px, 1.2vw, 19px)/1 var(--sans); font-stretch: 112%; letter-spacing: -.01em; }
 .brand svg { width: 1.15em; height: 1.15em; }
-.top nav { display: flex; gap: clamp(20px, 2.4vw, 42px); }
-.top nav a { padding-block: 10px; color: var(--fg-2); transition: color .15s; } .top nav a:hover { color: var(--foam); }
+.top .end { display: flex; align-items: center; gap: clamp(14px, 2vw, 30px); }
+.cta { display: inline-grid; place-items: center; height: 40px; padding: 0 clamp(18px, 3.6vw, 56px); border: 1px solid var(--edge-c); font: 450 15px/1 var(--sans); white-space: nowrap; transition: background-color .15s, color .15s; }
+.cta:hover { background: var(--foam); color: var(--ink); }
+.sqs { display: flex; }
+.sq { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--edge-c); transition: background-color .15s; }
+.sq + .sq { border-left: 0; } .sq:hover, .sq[aria-expanded="true"] { background: rgb(238 242 243 / .1); }
+.sq svg { width: 17px; height: 17px; }
+.menu { position: fixed; z-index: 11; top: calc(var(--bar) - 18px); right: var(--edge); width: min(300px, calc(100vw - 2 * var(--edge))); background: var(--slab); border: 1px solid var(--line-2); }
+.menu[hidden] { display: none; }
+.menu a { display: flex; justify-content: space-between; padding: 15px 18px; border-top: 1px solid var(--line); font-size: 15px; }
+.menu a:first-child { border-top: 0; } .menu a:hover { background: rgb(238 242 243 / .06); } .menu a::after { content: "\2197"; color: var(--fg-3); }
 
-/* Backed by Y Combinator, the way YC companies set it */
+/* buttons inside the panels */
+.go { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn, .line { display: inline-flex; align-items: center; height: 46px; padding: 0 24px; font: 450 15px/1 var(--sans); white-space: nowrap; transition: background-color .15s, border-color .15s; }
+.btn { background: var(--foam); color: var(--ink); } .btn:hover { background: #fff; }
+.line { border: 1px solid var(--line-2); } .line:hover { border-color: var(--foam); }
+
 .yc { display: inline-flex; align-items: center; gap: .6em; font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; color: var(--fg-2); }
 .yc .y { display: inline-grid; place-items: center; width: 19px; height: 19px; background: var(--yc); color: #fff; font: 620 13px/1 var(--sans); letter-spacing: 0; font-style: normal; }
 
-.btn, .line { display: inline-flex; align-items: center; gap: .7em; height: 48px; padding: 0 22px; font: 560 15px/1 var(--sans); font-stretch: 106%; white-space: nowrap; transition: background-color .15s, border-color .15s; }
-.btn { background: var(--foam); color: var(--ink); } .btn:hover { background: #fff; }
-.btn::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transition: transform .15s; }
-.btn:hover::after { transform: translateX(2px) rotate(45deg); }
-.line { border: 1px solid rgb(238 242 243 / .32); } .line:hover { border-color: var(--foam); }
-.go { display: flex; flex-wrap: wrap; gap: 12px; }
+/* the opening: one panel, the words on the left, the simulator drawn on the right */
+.hero { display: flex; height: 100svh; min-height: 640px; max-height: 1080px; padding: var(--bar) var(--edge) var(--edge); }
+.hero .slab { flex: 1; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 40px; padding: var(--pad); overflow: hidden; }
+.copy { display: flex; flex-direction: column; align-items: flex-start; }
+.hero h1 { margin-top: clamp(22px, 3.6vh, 44px); max-width: 15em; font: 430 clamp(28px, 2.75vw, 50px)/1.12 var(--sans); letter-spacing: -.022em; text-wrap: pretty; }
+.hero h1 a { color: var(--fg-2); transition: color .15s; } .hero h1 a:hover { color: var(--foam); }
+.nw { white-space: nowrap; }
+.hero .go { margin-top: clamp(26px, 4vh, 40px); }
+.hero .yc { margin-top: auto; padding-top: 32px; }
+.pic { position: relative; min-height: 0; }
+.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.hero .copy > *, .hero .pic { animation: rise 1s cubic-bezier(.2, .7, .2, 1) both; }
+.hero .copy > :nth-child(2) { animation-delay: .08s; } .hero .copy > :nth-child(3) { animation-delay: .16s; } .hero .pic { animation-delay: .25s; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 
-/* the opening: the market running behind the words */
-.hero { position: relative; background: var(--ink); min-height: 100svh; display: flex; flex-direction: column; padding-top: 76px; padding-bottom: max(clamp(34px, 7vh, 88px), env(safe-area-inset-bottom)); }
-/* the picture takes whatever height the words leave, so the two never meet */
-.hero { height: 100svh; max-height: 1400px; }
-.hero canvas { flex: 1 1 0; height: 0; min-height: 0; width: 100%; display: block; margin-bottom: clamp(20px, 4vh, 48px); opacity: 0; transition: opacity 1.6s ease-out; }
-.hero canvas.lit { opacity: 1; }
-.hero .say { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 28px 64px; }
-.hero .yc { grid-column: 1 / -1; }
-.hero h1 { font-size: clamp(42px, 6.4vw, 132px); font-stretch: 125%; font-weight: 720; letter-spacing: -.02em; line-height: .88; text-transform: uppercase; white-space: nowrap; }
-.hero .side { max-width: 22em; padding-bottom: .5em; }
-.hero .sub { font-size: clamp(17px, 1.3vw, 22px); line-height: 1.35; color: var(--fg-2); text-wrap: pretty; }
-.hero .go { margin-top: 26px; }
+/* the panels below */
+.sec { margin: 0 var(--edge) var(--edge); padding: var(--pad); }
+.sec .head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin-bottom: clamp(36px, 6vh, 72px); }
 
-section, figure { padding-top: clamp(110px, 16vh, 200px); }
-/* every section opens on a hairline across the page and a label on it */
-.head { display: flex; justify-content: space-between; gap: 24px; padding-top: 16px; margin-bottom: clamp(40px, 6vh, 72px); border-top: 1px solid var(--line); }
-.head .label + .label { color: var(--fg-3); opacity: .7; }
+.who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.who .head { grid-column: 1 / -1; }
+.who .col { padding-right: clamp(28px, 4vw, 72px); }
+.who .col + .col { padding: 0 0 0 clamp(28px, 4vw, 72px); border-left: 1px solid var(--line); }
+.who h2 { font: 430 clamp(32px, 3.4vw, 60px)/1.04 var(--sans); letter-spacing: -.03em; }
+.who .lead { min-height: 2.7em; margin-top: .7em; font-size: clamp(17px, 1.35vw, 22px); line-height: 1.3; color: var(--fg-2); text-wrap: pretty; }
+.who ul { margin-top: 26px; border-top: 1px solid var(--line); }
+.who li { padding: 15px 0; border-bottom: 1px solid var(--line); text-wrap: pretty; }
 
+.chart { --bg: #1b1f22; --ink: #eef2f3; --ink-2: #a6b0b4; --ink-3: #6e797e; --rule: rgb(238 242 243 / .13); --rule-2: rgb(238 242 243 / .26); --accent: #6af2b0; --dark: 1; color: var(--foam); }
 .chart header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 64px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
-.chart h2 { font-size: clamp(28px, 2.7vw, 48px); font-stretch: 112%; font-weight: 520; letter-spacing: -.025em; line-height: 1.06; text-wrap: balance; }
-.chart { --bg: #07090b; --ink: #eef2f3; --ink-2: #a6b0b4; --ink-3: #6e797e; --rule: rgb(238 242 243 / .12); --rule-2: rgb(238 242 243 / .24); --accent: #74b9d6; --dark: 1; }
+.chart h2 { font: 430 clamp(28px, 2.6vw, 46px)/1.08 var(--sans); letter-spacing: -.022em; text-wrap: balance; }
 .key { display: grid; gap: 9px; font: 12px/1.3 var(--mono); color: var(--fg-2); }
 .key span { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
 .key i { display: inline-block; }
@@ -89,69 +107,66 @@ section, figure { padding-top: clamp(110px, 16vh, 200px); }
 .axis span.buy { color: var(--agent); border-left-color: var(--agent); }
 .read { min-height: 3em; margin-top: 8px; font: 12.5px/1.5 var(--mono); color: var(--fg-2); white-space: pre-wrap; }
 
-.who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.who .head { grid-column: 1 / -1; }
-.who .col { padding-right: clamp(32px, 5vw, 96px); }
-.who .col + .col { padding: 0 0 0 clamp(32px, 5vw, 96px); border-left: 1px solid var(--line); }
-.who h2 { font-size: clamp(38px, 4.6vw, 88px); font-stretch: 118%; font-weight: 560; letter-spacing: -.035em; line-height: 1; }
-.who .lead { min-height: 2.6em; margin-top: .8em; font-size: clamp(18px, 1.45vw, 24px); line-height: 1.3; font-weight: 480; text-wrap: pretty; }
-.who ul { margin-top: 28px; border-top: 1px solid var(--line); }
-.who li { padding: 15px 0; border-bottom: 1px solid var(--line); color: var(--fg-2); text-wrap: pretty; }
+/* the way in: the Arena, drawn as agents over one market */
+.arena { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 40px; min-height: min(86svh, 860px); }
+.arena .copy { padding-bottom: 8px; }
+.arena h2 { margin-top: clamp(22px, 3.6vh, 44px); font: 470 clamp(72px, 9.4vw, 176px)/.9 var(--sans); letter-spacing: -.045em; view-transition-name: arena-word; }
+.arena p.say { margin-top: .9em; max-width: 19em; font-size: clamp(18px, 1.5vw, 25px); line-height: 1.3; color: var(--fg-2); text-wrap: pretty; }
+.arena .go { margin-top: auto; padding-top: 36px; }
 
-/* the way in */
-.arena { position: relative; min-height: 96svh; display: grid; align-content: center; justify-items: center; text-align: center; padding-bottom: clamp(80px, 12vh, 140px); }
-.arena .print { position: absolute; z-index: 0; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
-.arena > :not(.print) { position: relative; z-index: 1; }
-.arena h2 { margin-top: 18px; font-size: clamp(76px, 17.5vw, 370px); font-stretch: 125%; font-weight: 620; letter-spacing: -.05em; line-height: .84; view-transition-name: arena-word; }
-.arena p.say { margin-top: 1.4em; font-size: clamp(17px, 1.5vw, 25px); color: var(--fg-2); text-wrap: balance; }
-.arena .go { justify-content: center; margin-top: 30px; }
-
-.foot { border-top: 1px solid var(--line); }
-.foot .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 40px; padding-top: 34px; padding-bottom: max(44px, env(safe-area-inset-bottom)); font-size: 14px; color: var(--fg-3); }
-.foot .brand { font-stretch: 112%; color: var(--foam); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 40px; padding: 26px calc(var(--edge) + var(--pad)) max(40px, env(safe-area-inset-bottom)); font-size: 14px; color: var(--fg-3); }
+.foot .brand { font-size: 16px; color: var(--foam); }
 .foot nav { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-left: auto; } .foot nav a { color: var(--fg-2); } .foot nav a:hover { color: var(--foam); }
 
-.hero .say > * { animation: rise 1s cubic-bezier(.2, .7, .2, 1) both; }
-.hero .say > :nth-child(1) { animation-delay: .5s; } .hero .say > :nth-child(2) { animation-delay: .6s; } .hero .say > :nth-child(3) { animation-delay: .75s; }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-
-@media (max-width: 1000px) { .hero .say { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
 @media (max-width: 980px) { .chart header { grid-template-columns: minmax(0, 1fr); } .key { grid-template-columns: repeat(2, max-content); gap: 9px 24px; } }
-@media (max-width: 700px) {
-  .top { height: 64px; } .top nav { gap: 18px; } .top .mail { display: none; }
-  .hero .say { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .hero h1 { font-size: clamp(32px, 9.6vw, 56px); }
-  .hero { padding-top: 64px; }
+@media (max-width: 860px) {
+  :root { --bar: 64px; }
+  .cta { height: 36px; } .sq { width: 36px; height: 36px; }
+  .hero { height: auto; min-height: 0; max-height: none; }
+  .hero .slab, .arena { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .hero .pic, .arena .pic { height: min(112vw, 620px); }
+  .hero .yc { order: 3; margin-top: 0; padding-top: 4px; }
+  .hero .slab > .pic { order: 2; } .hero .copy { display: contents; }
   .who { grid-template-columns: minmax(0, 1fr); }
-  .who .col { padding: 0; } .who .lead { min-height: 0; } .who .col + .col { padding: 0; margin-top: 80px; border-left: 0; }
+  .who .col { padding: 0; } .who .lead { min-height: 0; } .who .col + .col { padding: 0; margin-top: 64px; border-left: 0; }
+  .arena { min-height: 0; } .arena .go { margin-top: 0; }
   .chart canvas { height: 400px; } .key { grid-template-columns: minmax(0, 1fr); }
-  .arena h2 { font-size: clamp(60px, 22vw, 300px); }
   .foot nav { margin-left: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .hero .say > * { animation: none; } }
+@media (max-width: 420px) { .top .mail { display: none; } .cta { padding: 0 14px; } }
+@media (prefers-reduced-motion: reduce) { .hero .copy > *, .hero .pic { animation: none; } }
 </style>
 </head>
 <body>
-<header class="top wrap" id="top">
+<header class="top" id="top">
   <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a>
-  <nav aria-label="Greyfin"><a href="arena/">Arena</a><a class="mail" href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav>
+  <div class="end">
+    <a class="cta" href="arena/">Enter the Arena</a>
+    <div class="sqs">
+      <a class="sq mail" href="mailto:hello@greyfin.ai" aria-label="Email hello@greyfin.ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13"/><path d="M3.5 6l8.5 7 8.5-7"/></svg></a>
+      <button class="sq" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 7.5h16M4 12h16M4 16.5h16"/></svg></button>
+    </div>
+  </div>
 </header>
+<nav class="menu" id="menu" aria-label="Greyfin" hidden>
+  <a href="#for">Built for</a><a href="#figure">Example</a><a href="arena/">Arena</a><a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a><a href="arena/terms.txt">Terms</a>
+</nav>
 
 <main>
   <section class="hero" id="home">
-    <canvas aria-hidden="true"></canvas>
-    <div class="say wrap">
-      <p class="yc">Backed by <i class="y">Y</i>Combinator</p>
-      <h1>The market<br> trades back.</h1>
-      <div class="side">
-        <p class="sub">Reactive market simulators and RL environments for trading agents.</p>
+    <div class="slab">
+      <div class="copy">
+        <p class="lab">Greyfin</p>
+        <h1>The market trades back. <a href="arena/">Reactive simulators and RL environments for trading <span class="nw">agents&nbsp;&#8599;</span></a></h1>
         <p class="go"><a class="btn" href="arena/">Enter the Arena</a><a class="line" href="mailto:hello@greyfin.ai">Talk to us</a></p>
+        <p class="yc">Backed by <i class="y">Y</i>Combinator</p>
       </div>
+      <div class="pic"><svg role="img" aria-label="A schematic of the simulator: your agent above a crowd of simulated traders, which moves aside where your orders land, above the matching engine and the grader."></svg></div>
     </div>
   </section>
 
-  <section class="who wrap" id="for">
-    <p class="head"><span class="label">Built for</span></p>
+  <section class="sec slab who" id="for">
+    <p class="head"><span class="lab">Built for</span></p>
     <div class="col">
       <h2>AI labs</h2>
       <p class="lead">Environments and evals for models that trade.</p>
@@ -164,8 +179,8 @@ section, figure { padding-top: clamp(110px, 16vh, 200px); }
     </div>
   </section>
 
-  <figure class="chart wrap" id="figure">
-    <p class="head"><span class="label">Example</span><span class="label">Simulated · one seed · run twice</span></p>
+  <figure class="sec slab chart" id="figure">
+    <p class="head"><span class="lab">Example</span><span class="note">Simulated · one seed · run twice</span></p>
     <header>
       <div>
         <h2>The same market, with and without a 2,544-lot buy</h2>
@@ -182,32 +197,38 @@ section, figure { padding-top: clamp(110px, 16vh, 200px); }
     <p class="read" aria-live="polite"></p>
   </figure>
 
-  <section class="arena wrap" id="arena">
-    <canvas class="print" aria-hidden="true"></canvas>
-    <p class="label">Invite only</p>
-    <h2>Arena</h2>
-    <p class="say">Bring an agent and trade it against markets that react.</p>
-    <p class="go"><a class="btn" href="arena/">Enter with a code</a><a class="line" href="mailto:hello@greyfin.ai?subject=Arena">Ask for one</a></p>
+  <section class="sec slab arena" id="arena">
+    <div class="copy">
+      <p class="lab">Invite only</p>
+      <h2>Arena</h2>
+      <p class="say">Bring an agent and trade it against markets that react.</p>
+      <p class="go"><a class="btn" href="arena/">Enter with a code</a><a class="line" href="mailto:hello@greyfin.ai?subject=Arena">Ask for one</a></p>
+    </div>
+    <div class="pic"><svg role="img" aria-label="A schematic of the Arena: your agent and other agents above one simulated market, which moves aside where each of them trades."></svg></div>
   </section>
 </main>
 
-<footer class="foot"><div class="wrap">
+<footer class="foot">
   <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a>
   <p class="yc">Backed by <i class="y">Y</i>Combinator</p>
   <span>© 2026 Greyfin, Inc.</span>
   <nav aria-label="More"><a href="arena/">Arena</a><a href="arena/terms.txt">Terms</a><a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav>
-</div></footer>
+</footer>
 
 <script type="module">
-import { mountDepth } from "./front-depth.js?v=1";
+import { mountSchematic } from "./front-schematic.js?v=1";
 import { mountChart } from "./front-chart.js?v=5";
-const top = document.querySelector("#top"), hero = document.querySelector("#home");
-const cv = hero.querySelector("canvas");
-mountDepth(cv, { box: [0.08, 0.92, 0.05, 0.97], narrow: [-0.05, 1.05, 0.05, 0.97], onReady: () => requestAnimationFrame(() => cv.classList.add("lit")) });
-mountDepth(document.querySelector("#arena .print"), { box: [0.1, 0.9, 0.08, 0.5], narrow: [-0.05, 1.05, 0.1, 0.44], glow: 0.4, still: true });
+mountSchematic(document.querySelector("#home svg"), { mode: "stack" });
+mountSchematic(document.querySelector("#arena svg"), { mode: "arena" });
 mountChart(document.querySelector("#figure"));
-const bar = () => top.classList.toggle("solid", hero.getBoundingClientRect().bottom < top.offsetHeight + 8);
+const top = document.querySelector("#top"), menu = document.querySelector("#menu"), btn = top.querySelector("button.sq");
+const bar = () => top.classList.toggle("solid", scrollY > 4);
 addEventListener("scroll", bar, { passive: true }); bar();
+const open = (on) => { menu.hidden = !on; btn.setAttribute("aria-expanded", String(on)); };
+btn.addEventListener("click", (e) => { e.stopPropagation(); open(menu.hidden); });
+menu.addEventListener("click", (e) => { if (e.target.closest("a")) open(false); });
+addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target)) open(false); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { open(false); btn.focus(); } });
 </script>
 </body>
 </html>
