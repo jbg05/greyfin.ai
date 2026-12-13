@@ -1,4 +1,4 @@
-/* For labs: what a lab researcher needs to see in a minute, each part a figure with at most a line of words, the
+/* Environments: what a lab researcher needs to see in a minute, each part a figure with at most a line of words, the
    definitions left to Docs and linked. The environments (which worlds run which task, the five levels' settings), one
    episode's clock with its reward each second adding up to the score, what an agent sees and sends; the grading
    (sessions sealed before play, the known exploits against the scorers); agents in action (a recorded language-model
@@ -141,8 +141,8 @@ function episode() {
       h("figcaption", {}, h("div", { class: "ckey" }, keys.map(([c, x]) => h("span", { class: "key" }, h("i", { class: `sw ${c}` }), x))),
         h("p", { class: "note" }, t("labs", "reward_cap", { model: nb(M.model) })))),
     h("div", { class: "two io" },
-      h("div", {}, h("h3", {}, t("labs", "obs"), " ", h("a", { href: "#docs-concepts-the-observation" }, t("labs", "obs_link"))), chips(E.observation)),
-      h("div", {}, h("h3", {}, t("labs", "actions"), " ", h("a", { href: "#docs-concepts-tools" }, t("labs", "tools_link"))), chips(E.tools))));
+      h("div", {}, h("h3", {}, h("a", { href: "#docs-concepts-the-observation" }, t("labs", "obs"))), chips(E.observation)),
+      h("div", {}, h("h3", {}, h("a", { href: "#docs-concepts-tools" }, t("labs", "actions"))), chips(E.tools))));
 }
 
 /* the running total of the recorded episode's rewards on the clock above: flat at zero through the warm-up, a step

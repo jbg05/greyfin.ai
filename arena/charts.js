@@ -449,12 +449,11 @@ export function drawBook(canvas, hero, at, rows = 8, labels = {}) {
   const max = Math.max(1, ...bq.slice(0, rows), ...aq.slice(0, rows));
   const pad = 16, head = 34, rowH = (h - head - pad - 30) / (2 * rows);
   g.clearRect(0, 0, w, h);
-  g.fillStyle = rgba(k.bg, 0.94); g.strokeStyle = k.rule; g.lineWidth = 1;
-  g.beginPath(); g.rect(0.5, 0.5, w - 1, h - 1); g.fill(); g.stroke();
+  g.lineWidth = 1;  /* no box: the ladder stands on the paper like the print beside it */
   g.font = `11px ${k.num}`; g.fillStyle = k.ink3; g.textBaseline = "middle";
   g.fillText(labels.head || "", pad, head / 2 + 2);
   g.textAlign = "right"; g.fillText(labels.lots || "", w - pad, head / 2 + 2); g.textAlign = "left";
-  g.beginPath(); g.moveTo(0, head); g.lineTo(w, head); g.strokeStyle = k.rule; g.stroke();
+  g.beginPath(); g.moveTo(pad, head + 0.5); g.lineTo(w - pad, head + 0.5); g.strokeStyle = k.rule; g.stroke();
   const row = (y, price, q, col) => {
     const bw = (q / max) * (w - 2 * pad) * 0.62;
     g.fillStyle = rgba(k.ink, 0.13); g.fillRect(w - pad - bw, y - rowH / 2 + 3, bw, rowH - 6);

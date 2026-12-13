@@ -146,7 +146,8 @@
 .plug > .lim { padding-top: 6px; }
 .vh > .lim { margin-top: 18px; }
 .vh > .lim .limits :is(dt, dd) { padding: 5px 0; border-bottom: 1px solid var(--rule); }
-.vh > .lim .limits { row-gap: 0; }
+.vh > .lim .limits { gap: 0; }
+.vh > .lim .limits dd { padding-left: 24px; }  /* one rule under each row, across the gap */
 .plug .limits { font-size: 14px; gap: 0; }
 .plug .limits dd { padding-left: 24px; }
 .plug .limits :is(dt, dd) { padding: 9px 0; border-bottom: 1px solid var(--rule); }
@@ -414,7 +415,7 @@
 .transport { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "scrub scrub scrub" "play speed clock";
              align-items: center; gap: 14px 22px; margin-top: 24px; }
 .transport .scrub { grid-area: scrub; margin: 0 var(--gut-r, 17px) 0 var(--gut, 64px); }
-.transport .play { grid-area: play; border-radius: 5px; } .transport .seg { grid-area: speed; justify-self: start; height: 34px; }
+.transport .play { grid-area: play; border-radius: 5px; } .transport .seg { grid-area: speed; justify-self: start; align-items: center; height: 34px; }
 .transport .clock { grid-area: clock; justify-self: end; margin-right: var(--gut-r, 17px); white-space: nowrap; }
 .transport .seg button { font-size: 13px; }
 .key-line { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; font: 12px var(--font-num); color: var(--ink-3); }
@@ -466,7 +467,7 @@
                background: var(--bg); border-top: 1px solid transparent; }
   .transport.stuck { border-top-color: var(--rule); }
   .transport .clock .of { display: none; }
-  .transport .seg button { padding: 0 11px; }
+  .transport .seg { gap: 4px 14px; }
   .side { grid-template-columns: minmax(0, 1fr); }
   .res-h { margin-top: 28px; }
   #v-watch .watch-grid { row-gap: 28px; }
@@ -557,27 +558,14 @@
 @media (max-width: 900px) { .docs { grid-template-columns: minmax(0, 1fr); gap: 0; } .toc { display: none; } .toc-pick { display: inline-flex; } .prose h1 { font-size: 36px; } }
 
 /* the scoring flow figure (diagram.js), in this system */
-/* each step's figure, title and line on rows shared across the four, so a title that wraps keeps the row level */
-.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 32px; margin: 34px 0 28px; }
-.fstep { margin: 0; display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
-.fstep .fg { max-width: 160px; }
-.fstep figcaption { display: grid; align-content: start; gap: 4px; margin-top: 14px; }
-.fstep figcaption b { font-size: 15px; font-weight: 600; color: var(--ink); }
-.fstep figcaption span { font-size: 13px; color: var(--ink-2); }
-.glyph .g-ask { fill: var(--ask); opacity: .85; }
-.glyph .g-bid { fill: var(--bid); opacity: .85; }
-:root[data-theme="dark"] .glyph :is(.g-ask, .g-bid) { opacity: .9; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .glyph :is(.g-ask, .g-bid) { opacity: .9; } }
+.flow { display: grid; grid-template-columns: 160px minmax(0, 30em); gap: 28px; align-items: center; margin: 30px 0 28px; }
+.flow figcaption { font: italic 400 15px/1.45 var(--font-serif); color: var(--ink-2); }
 .glyph .g-axis { stroke: var(--rule-2); stroke-width: 1; }
-.glyph .g-price { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-linejoin: round; }
-.glyph .g-pnl { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.glyph .g-buy { fill: var(--bid-dot); }
-.glyph .g-sell { fill: var(--ask-dot); }
 .glyph .g-dot { fill: var(--ink); }
 .glyph .g-sess { fill: var(--ink-3); opacity: .5; }
 .glyph .g-bar { stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
 .glyph .g-t { fill: var(--ink-3); font: 11px var(--font-num); }
-@media (max-width: 760px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; } }
+@media (max-width: 760px) { .flow { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 
 /* ================================================================ try */
 .try { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 48px 72px; }
@@ -601,9 +589,6 @@
 .try .mine > h2:first-child, .try .mine[hidden] + .how > h2 { margin-top: 0; }
 /* the line under the Task switch, in the type of the fields' hints */
 #v-try .kind .hint { font-size: 13px; color: var(--ink-3); text-wrap: pretty; }
-/* the two switches as wide as the fields under them, so the form has one right edge */
-#v-try .add .seg { justify-self: stretch; }
-#v-try .add .seg button { flex: 1 1 0; }
 .runrows { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
 .runrows th { text-align: left; font: 12px var(--font-num); color: var(--ink-3); font-weight: 400; padding: 6px 12px 6px 0; }
 .runrows td { padding: 6px 12px 6px 0; border-top: 1px solid var(--rule); }
@@ -637,10 +622,10 @@
 #v-labs svg .tl { font: 13px var(--font-ui); fill: var(--ink-2); }
 #v-labs svg .sep { stroke: var(--rule); }
 #v-labs svg .grp { font: 12px var(--font-num); fill: var(--ink-3); }
-#v-labs .wgrid .cell.scored { fill: var(--accent); }
+#v-labs .wgrid .cell.scored { fill: var(--ink); }
 #v-labs .wgrid .cell.open { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
 #v-labs .wgrid .none { stroke: var(--rule-2); stroke-width: 1.5; }
-#v-labs .plot .sw.scored { background: var(--accent); }
+#v-labs .plot .sw.scored { background: var(--ink); }
 #v-labs .plot .sw.open { background: none; border: 1.5px solid var(--ink-2); }
 #v-labs .wgrid .cell.soon { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 2.5 2.5; }
 #v-labs .plot .sw.soon { background: none; border: 1.5px dashed var(--ink-3); }

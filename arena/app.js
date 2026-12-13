@@ -14,7 +14,7 @@ const PREVIEW = lib.MODE === "preview";
 const VIEWS = ["home", "markets", "labs", "watch", ...(PREVIEW ? [] : ["try"]), "connect", "docs"];
 const OLD = { enter: PREVIEW ? "connect" : "try", desk: "markets", ...(PREVIEW ? { try: "connect" } : {}) };
 if (PREVIEW) for (const a of document.querySelectorAll('a[href="#try"]')) a.remove();
-const TITLES = { home: "Greyfin", markets: "Markets", labs: "AI labs", watch: "Replays", try: "Submit", connect: "Connect", docs: "Docs", ops: "Board" };
+const TITLES = { home: "Greyfin", markets: "Markets", labs: "Environments", watch: "Replays", try: "Submit", connect: "Connect", docs: "Docs", ops: "Board" };
 const OPS = "inside/ops/board.js";
 const loaded = new Map();
 const root = document.documentElement;
