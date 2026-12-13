@@ -413,8 +413,8 @@ export function drawBook(canvas, hero, at, rows = 8, labels = {}) {
   g.fillStyle = rgba(k.bg, 0.94); g.strokeStyle = k.rule; g.lineWidth = 1;
   g.beginPath(); g.roundRect(0.5, 0.5, w - 1, h - 1, 6); g.fill(); g.stroke();
   g.font = `11px ${k.num}`; g.fillStyle = k.ink3; g.textBaseline = "middle";
-  g.fillText((labels.head || "").toUpperCase(), pad, head / 2 + 2);
-  g.textAlign = "right"; g.fillText((labels.lots || "").toUpperCase(), w - pad, head / 2 + 2); g.textAlign = "left";
+  g.fillText(labels.head || "", pad, head / 2 + 2);
+  g.textAlign = "right"; g.fillText(labels.lots || "", w - pad, head / 2 + 2); g.textAlign = "left";
   g.beginPath(); g.moveTo(0, head); g.lineTo(w, head); g.strokeStyle = k.rule; g.stroke();
   const row = (y, price, q, col) => {
     const bw = (q / max) * (w - 2 * pad) * 0.62;

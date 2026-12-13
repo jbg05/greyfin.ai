@@ -6,7 +6,6 @@
    fragment is cleared at once. A preview (no service) has no Try: its route and links go to Connect. */
 import * as lib from "./lib.js";
 import * as copy from "./copy.js";
-import { gateScene } from "./scene.js";
 import { t, tx } from "./words.js";
 
 const { open, recall, forget, errorLine, $, reduced, data, can, season, h } = lib;
@@ -108,13 +107,8 @@ async function ops() {
 }
 
 /* ---------- the gate ---------- */
-let scene = null;
-function startScene() {
-  if (scene !== null) return;
-  scene = gateScene($("#sea"), { still: reduced }) || false;
-  if (scene) requestAnimationFrame(() => gate.classList.add("ready"));
-  else gate.classList.add("still");
-}
+const scene = null;
+function startScene() { gate.classList.add("still"); }
 
 async function enter(animate) {
   await ops();
