@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Greyfin</title>
-<meta name="description" content="Simulated markets where the other traders react to your orders. Market simulators and the reinforcement learning environments that run on them, for AI labs and trading desks.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://greyfin.ai/"><meta property="og:title" content="Greyfin"><meta property="og:description" content="Simulated markets where the other traders react to your orders."><meta property="og:image" content="https://greyfin.ai/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A simulated order book printed a column a second, the price with a large buy and without it"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Greyfin builds simulated markets where the other traders react to every order you send, for AI labs training models to trade and desks testing strategies. Backed by Y Combinator.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://greyfin.ai/"><meta property="og:title" content="Greyfin"><meta property="og:description" content="Greyfin builds simulated markets where the other traders react to every order you send, for AI labs training models to trade and desks testing strategies. Backed by Y Combinator."><meta property="og:image" content="https://greyfin.ai/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A simulated order book printed a column a second, the price with a large buy and without it"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f4f5f6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath%7Bfill:%23111316%7D%40media %28prefers-color-scheme:dark%29%7Bpath%7Bfill:%23e7e9eb%7D%7D%3C/style%3E%3Cpath d='M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z'/%3E%3C/svg%3E">
 <script>try { var s = localStorage.getItem("gf-theme"); if (s) document.documentElement.dataset.theme = s; } catch (e) {}</script>
@@ -63,6 +63,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .door { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; background: var(--ink); color: var(--bg); font: 600 15px/1 var(--sans); text-decoration: none; }
 .door::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); margin-left: 2px; }
 .door:hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.yc { display: inline-flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--ink-2); white-space: nowrap; }
+.yc svg { width: 17px; height: 17px; flex: none; }
+/* the flight to the Arena takes the words off first; coming back, they return as the water settles */
+.deck, .fig, .foot { transition: opacity .45s ease; }
+body.away .deck, body.away .fig, body.away .foot { opacity: 0; }
+body.landing .deck { animation: back .7s .55s ease-out both; }
+@keyframes back { from { opacity: 0; } }
 
 .fig { margin: clamp(56px, 9vh, 104px) 0 0; }
 .fig figcaption { padding-bottom: 14px; }
@@ -78,6 +86,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .foot .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding-top: 32px; padding-bottom: max(56px, env(safe-area-inset-bottom)); }
 .foot .brand { font-size: 15px; } .foot .brand svg { width: 14px; height: 14px; }
 .foot nav { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-left: auto; }
+.foot .backed { font-size: 13px; color: var(--ink-3); }
 .foot nav a { font-size: 13px; color: var(--ink-2); text-decoration: none; } .foot nav a:hover { color: var(--ink); }
 
 @media (max-width: 900px) {
@@ -102,22 +111,22 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   <section class="hero">
     <canvas class="sea" aria-hidden="true"></canvas>
     <div class="wrap deck">
-      <h1>Simulated markets where the other traders react to your orders.</h1>
-      <p>Market simulators and the reinforcement learning environments built on them, for AI labs and trading desks.</p>
-      <a class="door" href="arena/">Open the Arena</a>
+      <h1>Markets that move when you do.</h1>
+      <p>Greyfin builds simulated markets where the other traders react to every order you send. For AI labs training models to trade, and desks testing strategies before they go live.</p>
+      <div class="go"><a class="door" href="arena/">Enter the Arena</a><span class="yc"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="3" fill="#f26522"/><path d="M9.5 8l6.5 10.2L22.5 8M16 18.2V25" fill="none" stroke="#fff" stroke-width="3"/></svg>Backed by Y Combinator</span></div>
     </div>
   </section>
   <figure class="fig" id="figure">
-    <figcaption class="wrap"><span class="what">One simulated market run twice from the same seed, with a 2,544-lot buy and without it. The other traders reprice, and the price stays above the run without the buy for about five minutes.</span></figcaption>
+    <figcaption class="wrap"><span class="what">Same market, same seed, run twice: once with a 2,544-lot buy and once without. The other traders reprice, and the price stays higher for about five minutes.</span></figcaption>
     <canvas role="img" aria-label="The order book of a simulated market each second for six minutes, the price with a large buy and without it. After the buy starts, the price stays two to five ticks above the run without it for about five minutes, then the gap mostly closes."></canvas>
     <div class="axis" aria-hidden="true"></div>
     <p class="wrap at" aria-live="polite"></p>
   </figure>
 </main>
-<footer class="foot"><div class="wrap"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a><nav aria-label="More"><a href="arena/">Arena</a><a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav></div></footer>
+<footer class="foot"><div class="wrap"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a><span class="backed">Backed by Y Combinator</span><nav aria-label="More"><a href="arena/">Arena</a><a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav></div></footer>
 <script type="module">
 import fig from "./front-figure.js";
-import { mountSea } from "./arena/sea.js";
+import { mountSea, flown } from "./arena/sea.js";
 
 const $ = (s) => document.querySelector(s), root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -142,9 +151,26 @@ chrome();
 /* the sea behind the words: without WebGL2 the page starts at its sentence. The horizon sits just under the words. */
 const hero = $(".hero"), deck = $(".deck");
 const horizon = () => Math.min(.8, Math.max(.42, (deck.offsetTop + deck.offsetHeight + (innerWidth < 720 ? 28 : 48)) / hero.clientHeight));
-const sea = mountSea($(".sea"), { dark, horizon });
+const landing = flown("home");
+const sea = mountSea($(".sea"), { dark, horizon, arrive: landing });
 if (!sea) hero.classList.add("flat");
+else if (landing && !reduced) document.body.classList.add("landing");
 window.__sea = sea;
+
+/* the Arena is out past the mist: from the top of the page, going there is a flight across the water */
+for (const a of document.querySelectorAll('a[href="arena/"]')) a.addEventListener("click", (e) => {
+  if (!sea || reduced || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  if (sea.flying()) { e.preventDefault(); return; }
+  if (scrollY > hero.offsetHeight * 0.4) return;
+  e.preventDefault();
+  /* the Arena's page loads while the flight plays */
+  for (const f of ["arena/", "arena/app.css", "arena/views.css", "arena/app.js", "arena/lib.js", "arena/copy.js", "arena/words.js"])
+    document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href: f }));
+  document.body.classList.add("away");
+  sea.leave("gate", a.href);
+});
+/* brought back from history mid-flight or after it: back home, words and all */
+addEventListener("pageshow", (e) => { if (e.persisted && sea) { document.body.classList.remove("away", "landing"); sea.reset(); } });
 
 /* The figure: the run with the buy printed as its book (as arena/charts.js drawPrint) with its price threaded through,
    the price without the buy in grey, the agent's fills in its colour, and under it the strip of the one number the
@@ -305,11 +331,11 @@ function draw() {
 function read(i) {
   if (i == null) { at.textContent = ""; return; }
   const ms = fig.t[i];
-  if (ms < 0) { at.textContent = `${clock(-ms)} before the buy   both runs the same`; return; }
+  if (ms < 0) { at.textContent = `${clock(-ms)} before the buy   both runs match`; return; }
   const d = Math.round(gap(i) * 2) / 2, k = fig.fills.findLastIndex((f) => f[0] <= ms);
-  const diff = d === 0 ? "price the same as the run without it"
-    : `price ${Math.abs(d)} tick${Math.abs(d) === 1 ? "" : "s"} ${d > 0 ? "above" : "below"} the run without it`;
-  at.textContent = `${clock(ms)} after the buy   ${diff}   bought ${lots(k < 0 ? 0 : bought[k])} of ${lots(fig.qty)} lots`;
+  const diff = d === 0 ? "same price as without it"
+    : `${Math.abs(d)} tick${Math.abs(d) === 1 ? "" : "s"} ${d > 0 ? "higher" : "lower"} than without it`;
+  at.textContent = `${clock(ms)} after the buy   ${diff}   ${lots(k < 0 ? 0 : bought[k])} of ${lots(fig.qty)} lots bought`;
 }
 
 const pick = (e) => {

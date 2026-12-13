@@ -106,6 +106,12 @@ figcaption .what, .cap-i { font: italic 14px/1.45 var(--font-serif); color: var(
 #gate .say.no { color: var(--ask); }
 #gate .say a { color: var(--ink-2); }
 #gate .site-foot { border-top: 0; }
+/* the flight across the water: the words leave before the water does, and arriving, come up after it */
+#gate .g-in, #gate .site-foot { transition: opacity .45s ease; }
+#gate.away .g-in, #gate.away .site-foot { opacity: 0; }
+#gate.landing .g-in { animation: g-up .7s .55s ease-out both; }
+#gate.keyed .g-in, #gate.keyed .site-foot { visibility: hidden; }
+@keyframes g-up { from { opacity: 0; } }
 /* the Arena comes up under its own bar where the code page was */
 #app.arrive { animation: arrive .3s ease-out both; }
 @keyframes arrive { from { opacity: 0; } }
@@ -268,6 +274,7 @@ button.play:hover { border-color: var(--ink); }
   align-items: baseline; gap: 16px 40px; }
 .site-foot .brand { font-size: 15px; }
 .site-foot .brand svg { width: 14px; height: 14px; }
+.site-foot .backed { font: 13px var(--font-ui); color: var(--ink-3); }
 .site-foot nav { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-left: auto; }
 .site-foot nav a, .site-foot nav button { font: 13px var(--font-num); color: var(--ink-2); text-decoration: none; }
 .site-foot nav a:hover, .site-foot nav button:hover { color: var(--ink); }

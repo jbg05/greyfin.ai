@@ -482,42 +482,63 @@ function pod(t, vis, o) {
 return { arenaCast, pod };
 })();
 
-/* ---------- the page's side: one camera, the fin that feels the water and the pale one that doesn't ----------
+/* ---------- the page's side: one world, the fin near the shore of the page and the closed Arena out in the mist ----------
  * One fin holds station against the current. A swell comes through now and then, or a hand moves the water, and it
- * steers off its line and finds its way back; while it's off, a pale fin holds the line it would have kept. The
- * closed Arena's scene is the boom of floats with its slow red light and a few fins holding beyond it. */
+ * steers off its line and finds its way back; while it's off, a pale fin holds the line it would have kept. Sixty-odd
+ * metres out, past where the mist closes, is the closed Arena: a boom of floats, one slow red light, fins beyond it.
+ * The front page looks at the fin, the Arena's code page at the boom, and going from one to the other is a flight
+ * across the water: the page you leave flies most of the way, the page you arrive at finishes it. */
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => Array.isArray(a) ? a.map((v, i) => lerp(v, b[i], t)) : a + (b - a) * t;
 const mixLook = (a, b, t) => Object.fromEntries(Object.keys(a).map(k => [k, lerp(a[k], b[k], t)]));
+const ease = u => u * u * u * (u * (u * 6 - 15) + 10);
 
 /* the paper's own day and night: the mist at the horizon close to the page's grey, the night close to its black */
 const PAPER = { ...LOOKS.slate, skyH: [.60, .635, .655], skyT: [.30, .335, .355], sunC: [.50, .49, .47], exp: 1.0, grain: .016, disc: 1e-4 };
 const NIGHT = { ...LOOKS.night, disc: 1e-4 };
+const DUSK = mixLook(PAPER, NIGHT, .55);
 
-export function mountSea(canvas, { scene = "home", dark = () => false, horizon = null } = {}) {
+/* the flight's handover between pages: the page that flies writes where to, the page that lands reads it once */
+const FLY_KEY = "gf-fly";
+export function flown(scene) {
+  try { if (sessionStorage.getItem(FLY_KEY) !== scene) return false; sessionStorage.removeItem(FLY_KEY); return true; } catch (e) { return false; }
+}
+function handOver(scene) { try { sessionStorage.setItem(FLY_KEY, scene); } catch (e) { /* lands without the last stretch */ } }
+
+export function mountSea(canvas, { scene = "home", dark = () => false, horizon = null, arrive = false } = {}) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const sea = safe(() => createSea(canvas, { quality: innerWidth < 720 ? .6 : 1 }));
   if (!sea) return null;
-  const FLOW = sea.S.flowU, GATE = [0, 0];
-  const narrow = () => canvas.clientWidth / Math.max(1, canvas.clientHeight) < 1.25;
-  /* the camera, with the horizon at fraction h of the canvas from the top (the page says where its words end) */
-  let hz = .5, cam = null;
-  const place = () => {
-    const asp = canvas.clientWidth / Math.max(1, canvas.clientHeight), m = asp < 1.25, w = clamp((asp - 1.25) / .9);
-    const eye = scene === "gate" ? [GATE[0], 1.3, GATE[1] + (m ? 15 : 13)] : m ? [-1.8, 2.3, 13.5] : [-2.6, 1.32, 7.6];
-    const at = scene === "gate" ? [GATE[0], 0, GATE[1] - 5] : m ? [-.3, 0, 0] : [.25, 0, 0], d = Math.hypot(at[0] - eye[0], at[2] - eye[2]);
+  const FLOW = sea.S.flowU, aspect = () => canvas.clientWidth / Math.max(1, canvas.clientHeight);
+  const narrow = () => aspect() < 1.25;
+  /* where the Arena sits, fixed for the page's life: a little right of where the front page looks, so its light shows
+     beyond the fin */
+  const GATE = narrow() ? [20, -62] : [35, -62];
+  /* a scene's camera, with the horizon at fraction h of the canvas from the top (the page says where its words end) */
+  const place = (sc, h) => {
+    const asp = aspect(), m = asp < 1.25, w = clamp((asp - 1.25) / .9), gate = sc === "gate";
+    const eye = gate ? [GATE[0], 1.3, GATE[1] + (m ? 15 : 13)] : m ? [-1.8, 2.3, 13.5] : [-2.6, 1.32, 7.6];
+    const at = gate ? [GATE[0], 0, GATE[1] - 5] : m ? [-.3, 0, 0] : [.25, 0, 0], d = Math.hypot(at[0] - eye[0], at[2] - eye[2]);
     /* the fin's waterline sits a set way down the band of water under the horizon, however tall that band is */
-    const T = scene === "gate" ? Math.tan((m ? 46 : lerp(30, 24, w)) * Math.PI / 360) : eye[1] / (2 * d * (m ? .34 : .52) * Math.max(.15, 1 - hz));
+    const T = gate ? Math.tan((m ? 46 : lerp(30, 24, w)) * Math.PI / 360) : eye[1] / (2 * d * (m ? .34 : .52) * Math.max(.15, 1 - h));
     const fov = clamp(Math.atan(T) * 360 / Math.PI, 22, m ? 70 : 52), t = Math.tan(fov * Math.PI / 360);
-    at[1] = eye[1] + d * t * (2 * hz - 1);
-    return scene === "gate" ? { eye, at, fov, shift: 0, flow: .12, amp: .95, chop: .95 } : { eye, at, fov, shift: m ? 0 : lerp(.40, .52, w), flow: 1, amp: 1, chop: 1 };
+    at[1] = eye[1] + d * t * (2 * h - 1);
+    return gate ? { eye, at, fov, shift: 0, flow: .12, amp: .95, chop: .95 } : { eye, at, fov, shift: m ? 0 : lerp(.40, .52, w), flow: 1, amp: 1, chop: 1 };
   };
-  const frame = () => { hz = horizon ? horizon() : scene === "gate" ? .6 : .5; cam = place(); };
+  /* the page's own scene takes its horizon from the page; the other one, seen only in flight, from a fixed share */
+  const hzOf = sc => sc === scene && horizon ? horizon() : sc === "gate" ? (narrow() ? .56 : .5) : .5;
+  let cam = null, flight = null, patchAt = scene;
+  const frame = () => { cam = place(scene, hzOf(scene)); };
+  const mixCam = (a, b, e, lift) => {
+    const o = {}; for (const k of ["fov", "shift", "flow", "amp", "chop"]) o[k] = lerp(a[k], b[k], e);
+    o.eye = lerp(a.eye, b.eye, e); o.at = lerp(a.at, b.at, e); o.eye[1] += lift * Math.sin(Math.PI * e); o.at[1] += lift * .6 * Math.sin(Math.PI * e);
+    return o;
+  };
 
   /* the fin (the original page's, unchanged in how it moves) */
   const rest = () => ({ x: 0, z: 0, yaw: 0, turn: 0, head: 0, speed: FLOW, roll: 0, lean: 0, stir: 0, tx: 0, tz: 0, gx: 0, gz: 0, shyX: 0, shyZ: 0, pale: 0, quiet: 0, age: 0 });
   let fin = rest(), felt = [], clock = 0, due = 0, front = null, apart = false, count = 0;
-  const lane = near => narrow() ? [-.55, -3.0] : near ? [.76, .95] : [lerp(-.25, -.52, clamp((canvas.clientWidth / canvas.clientHeight - 1.25) / .35)), -2.8];
+  const lane = near => narrow() ? [-.55, -3.0] : near ? [.76, .95] : [lerp(-.25, -.52, clamp((aspect() - 1.25) / .35)), -2.8];
   const soft = (e, k, m) => e * k / Math.sqrt(1 + (e * k / m) ** 2), smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
   const chance = k => { const v = Math.sin((count + 1) * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
   function feel(force, near, hold) {
@@ -551,25 +572,38 @@ export function mountSea(canvas, { scene = "home", dark = () => false, horizon =
     const d = Math.hypot(fin.x, fin.z); if (apart ? d < .85 : d > 1.08) apart = !apart;
   }
 
-  /* day or night, eased over half a second when the theme changes */
-  let look = dark() ? NIGHT : (scene === "gate" ? mixLook(PAPER, NIGHT, .55) : PAPER), lookFrom = null, lookT = 1;
-  const target = () => dark() ? NIGHT : (scene === "gate" ? mixLook(PAPER, NIGHT, .55) : PAPER);
+  /* day or night by scene: the page's grey by day with dusk out at the Arena, night for both in dark mode; eased over
+     half a second when the theme changes */
+  const lookOf = sc => dark() ? NIGHT : sc === "gate" ? DUSK : PAPER;
+  let look = lookOf(scene), lookFrom = null, lookT = 1;
   function apply(ms = 0) {
     const S = sea.S;
-    if (lookT < 1) { lookT = Math.min(1, lookT + ms / 500); look = mixLook(lookFrom, target(), lookT * lookT * (3 - 2 * lookT)); }
     if (!cam) frame();
-    Object.assign(S, cam, { eye: [...cam.eye], at: [...cam.at] }, { look, foam: 1 });
-    S.patch = scene === "gate" ? [...GATE] : [5.5, 0]; S.split = -2; S.fins = []; S.buoys = []; S.lamp = null;
-    if (scene === "gate") {
-      const m = narrow();
-      S.fins.push(...pod(sea.time(), 1, { x: GATE[0] + (m ? .2 : 2.4), z: GATE[1] - 1, narrow: true }));
-      arenaCast(S, sea.time(), 1, { x: GATE[0], z: GATE[1] + 2.6, gap: .8, lampX: m ? 1.7 : 2.75, lampY: 1.62, steady: still });
-      S.lampI *= dark() ? .9 : .4; S.lampWater = 0;  /* a mark on the mist, not a flare on the water */
-      return;
-    }
+    let now = cam;
+    if (flight) {
+      flight.t = Math.min(1, flight.t + ms / flight.ms);
+      const u = lerp(flight.u0, flight.u1, flight.t), e = ease(u);
+      now = mixCam(flight.a, flight.b, e, flight.lift);
+      look = mixLook(flight.la, lookOf(flight.to), e);
+      /* the wakes' patch moves with the eye, halfway */
+      const p = e < .5 ? flight.from : flight.to; if (p !== patchAt) { patchAt = p; sea.clear(); }
+      /* the handover is made in the mist: the leaving page's water fades to the page, the arriving page's comes up out of it */
+      canvas.style.opacity = flight.u0 > 0 ? smooth(0, .55, flight.t) : 1 - smooth(.7, 1, flight.t);
+      if (flight.t >= 1) { const f = flight; flight = null; if (f.u1 >= 1) { scene = f.to; frame(); now = cam; canvas.style.opacity = ""; } if (f.done) f.done(); }
+    } else if (lookT < 1) { lookT = Math.min(1, lookT + ms / 500); look = mixLook(lookFrom, lookOf(scene), lookT * lookT * (3 - 2 * lookT)); }
+    Object.assign(S, now, { eye: [...now.eye], at: [...now.at] }, { look, foam: 1 });
+    S.patch = patchAt === "gate" ? [...GATE] : [5.5, 0]; S.split = -2; S.fins = []; S.buoys = []; S.lamp = null;
+    /* the fin, and the pale one while it's off its line */
     if (still) { [fin.x, fin.z] = lane(); fin.pale = 1; } else swim(sea.time());
     S.fins.push({ s: 1, ph: [fin.z * .30, fin.z * .4 + fin.x * .4], x: fin.x, z: fin.z, yaw: fin.yaw, roll: fin.roll, vis: 1, wake: clamp((fin.speed / FLOW) ** 2 + .8 * Math.abs(fin.turn), .6, 1.5) });
     if (fin.pale > .01) S.fins.push({ s: 1, ph: [0, 0], x: 0, z: 0, yaw: 0, vis: fin.pale, wake: 0, ghost: true });
+    /* the closed Arena */
+    const m = narrow();
+    S.fins.push(...pod(sea.time(), 1, { x: GATE[0] + (m ? .2 : 2.4), z: GATE[1] - 1, narrow: true }));
+    arenaCast(S, sea.time(), 1, { x: GATE[0], z: GATE[1] + 2.6, gap: .8, lampX: m ? 1.7 : 2.75, lampY: 1.62, steady: still });
+    S.lampI *= dark() ? .9 : .4; S.lampWater = 0;  /* a mark on the mist, not a flare on the water */
+    /* the light's halo keeps its size on the mist at the gate and shrinks with distance from anywhere else */
+    const g = place("gate", .5).eye; S.glowZ = clamp(Math.hypot(S.lamp[0] - S.eye[0], S.lamp[2] - S.eye[2]) / Math.hypot(S.lamp[0] - g[0], S.lamp[2] - g[2]), 1, 9);
   }
 
   /* a hand in the water: it pushes the water ahead of it, and the fin feels it when the push arrives */
@@ -577,7 +611,7 @@ export function mountSea(canvas, { scene = "home", dark = () => false, horizon =
   const at = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2]; };
   function touch(e) {
     const r0 = canvas.getBoundingClientRect();
-    if (e.clientY < r0.top || e.clientY > r0.bottom) { last = null; return; }
+    if (flight || e.clientY < r0.top || e.clientY > r0.bottom) { last = null; return; }
     const s = at(e), p = sea.hit(...s), down = e.type === "pointerdown"; let q = p;
     if (scene === "home") {
       const r = sea.ray(...s); if (r && r[1][2] < 0) { const k = (fin.z - r[0][2]) / r[1][2], X = r[0][0] + r[1][0] * k - fin.x, Y = r[0][1] + r[1][1] * k; if (Y > -.1 && Y < 1.15 && X > -.75 + Y * .85 && X < .62) q = [fin.x + X, fin.z + .3]; }
@@ -591,25 +625,43 @@ export function mountSea(canvas, { scene = "home", dark = () => false, horizon =
     last = p; lastT = sea.time();
   }
 
+  /* the flight between the two: u0..u1 of the one curve from the other scene to `to`, over ms */
+  function fly(to, u0, u1, ms, done) {
+    const from = to === "gate" ? "home" : "gate";
+    flight = { to, from, u0, u1, t: 0, ms, done, a: place(from, hzOf(from)), b: place(to, hzOf(to)), la: lookOf(from), lift: narrow() ? .9 : .7 };
+    patchAt = ease(u0) < .5 ? from : to;
+  }
+  if (arrive && !still) { fly(scene, .8, 1, 1100); canvas.style.opacity = 0; }
+
   /* the water settles before the first frame, then runs only while it's on screen */
   apply(); if (!still) for (let k = 0; k < 33; k++) { apply(); sea.step(10); }
   sea.render();
-  let on = true, t0 = performance.now(), raf = 0;
+  let on = true, t0 = performance.now(), raf = 0, dirty = false;
   const tune = adapt(sea);
   const loop = now => {
     const ms = Math.min(100, now - t0); t0 = now;
-    if (still) { if (owed > 0) { owed -= 2; sea.step(2); } apply(ms); sea.render(); }
-    else { tune(ms); apply(ms); sea.frame(Math.min(.05, ms / 1000)); }
+    /* held still, the water is drawn again only when something changed it */
+    if (still) { if (owed > 0 || lookT < 1 || dirty) { if (owed > 0) { owed -= 2; sea.step(2); } dirty = false; apply(ms); sea.render(); } }
+    else { if (!flight) tune(ms); apply(ms); sea.frame(Math.min(.05, ms / 1000)); }
     raf = on ? requestAnimationFrame(loop) : 0;
   };
   new IntersectionObserver(es => { on = es.some(e => e.isIntersecting); if (on && !raf) { t0 = performance.now(); raf = requestAnimationFrame(loop); } }).observe(canvas);
   addEventListener("pointermove", touch, { passive: true });
   canvas.addEventListener("pointerdown", touch, { passive: true });
-  addEventListener("resize", () => { frame(); apply(); sea.render(); });
-  document.fonts?.ready.then(() => { frame(); apply(); sea.render(); });
+  const redo = () => { frame(); dirty = true; if (!raf) { apply(); sea.render(); } };
+  addEventListener("resize", redo);
+  document.fonts?.ready.then(redo);
   return {
-    theme() { lookFrom = look; lookT = still ? 1 : 0; if (still) { look = target(); apply(); sea.render(); } },
+    theme() { lookFrom = look; lookT = still ? 1 : 0; if (still) { look = lookOf(scene); dirty = true; } },
+    /* leave for the other scene: fly most of the way, hand over to the page that lands, then go there */
+    leave(to, href) {
+      if (still) { location.href = href; return; }
+      fly(to, 0, .8, narrow() ? 2000 : 2300, () => { handOver(to); location.href = href; });
+    },
+    /* a page brought back from the browser's history comes back to its own scene */
+    reset() { flight = null; patchAt = scene; look = lookOf(scene); lookT = 1; canvas.style.opacity = ""; frame(); sea.clear(); dirty = true; },
     run(s) { for (let k = 0; k < s * 60; k++) { apply(1000 / 60); sea.step(1); } apply(); sea.render(); },
+    flying: () => !!flight,
     sea,
   };
 }
