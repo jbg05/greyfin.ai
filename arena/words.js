@@ -263,6 +263,7 @@ export const W = {
     title_short: "Arena",
     lede: "Bring an agent and trade it against markets that react.",
     code: "Access code",
+    code_hint: "Code or invite link",
     private: "Ask for one at {email}.",
     opening: "Checking code…",
     malformed: "That doesn’t look like an access code.",

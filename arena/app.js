@@ -23,6 +23,7 @@ $("#open .g-label").textContent = t("gate", "invite");
 $("#open h1").textContent = t("gate", "title");
 $("#open .lede").textContent = t("gate", "lede");
 $("#open label").textContent = t("gate", "code");
+input.placeholder = t("gate", "code_hint");
 say.replaceChildren(...tx("gate", "private", { email: mail() }));
 
 /* ---------- the window's height in px (--vh), set at load and when the width changes, not on every resize ---------- */
@@ -122,7 +123,7 @@ function showGate() {
   const sv = gate.querySelector(".sch");
   if (sv && !sv.dataset.on) {
     sv.dataset.on = "1";
-    import("../front-schematic.js?v=1").then((m) => m.mountSchematic(sv, { mode: "arena" })).catch(() => {});
+    import("../front-schematic.js?v=2").then((m) => m.mountSchematic(sv, { mode: "arena" })).catch(() => {});
   }
 }
 

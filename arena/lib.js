@@ -54,7 +54,10 @@ async function sha256(text) {
 }
 
 export async function open(secret) {
-  const s = secret.trim();
+  /* the code alone, or a whole invite link pasted in (…/arena/#code=…) */
+  let s = secret.trim().replace(/^["'<]+|["'>]+$/g, "");
+  const inLink = s.match(/[#&?]code=([^&\s]+)/);
+  if (inLink) try { s = decodeURIComponent(inLink[1]).trim(); } catch (e) { s = inLink[1]; }
   if (MODE === "preview") {
     const p = await (await fetch("data/preview.json")).json();
     if (![p.code_sha256, ...(p.code_sha256s || [])].includes(await sha256(s)))

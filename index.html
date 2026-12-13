@@ -67,7 +67,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hero { display: flex; height: 100svh; min-height: 640px; max-height: 1080px; padding: var(--bar) var(--edge) var(--edge); }
 .hero .slab { flex: 1; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 40px; padding: var(--pad); overflow: hidden; }
 .copy { display: flex; flex-direction: column; align-items: flex-start; }
-.hero h1 { margin-top: clamp(22px, 3.6vh, 44px); max-width: 15em; font: 430 clamp(28px, 2.75vw, 50px)/1.12 var(--sans); letter-spacing: -.022em; text-wrap: pretty; }
+.hero h1 { max-width: 15em; font: 430 clamp(30px, 2.9vw, 54px)/1.1 var(--sans); letter-spacing: -.022em; text-wrap: pretty; }
 .hero h1 a { color: var(--fg-2); transition: color .15s; } .hero h1 a:hover { color: var(--foam); }
 .nw { white-space: nowrap; }
 .hero .go { margin-top: clamp(26px, 4vh, 40px); }
@@ -106,6 +106,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .axis span { position: absolute; top: 8px; padding-left: 6px; border-left: 1px solid var(--line-2); font: 12px/1 var(--mono); color: var(--fg-3); white-space: nowrap; }
 .axis span.buy { color: var(--agent); border-left-color: var(--agent); }
 .read { min-height: 3em; margin-top: 8px; font: 12.5px/1.5 var(--mono); color: var(--fg-2); white-space: pre-wrap; }
+.read b { font-weight: inherit; } .read .t { color: var(--foam); } .read .g { color: var(--agent); }
 
 /* the way in: the Arena, drawn as agents over one market */
 .arena { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 40px; min-height: min(86svh, 860px); }
@@ -156,7 +157,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   <section class="hero" id="home">
     <div class="slab">
       <div class="copy">
-        <p class="lab">Greyfin</p>
         <h1>The market trades back. <a href="arena/">Reactive simulators and RL environments for trading <span class="nw">agents&nbsp;&#8599;</span></a></h1>
         <p class="go"><a class="btn" href="arena/">Enter the Arena</a><a class="line" href="mailto:hello@greyfin.ai">Talk to us</a></p>
         <p class="yc">Backed by <i class="y">Y</i>Combinator</p>
@@ -216,8 +216,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 </footer>
 
 <script type="module">
-import { mountSchematic } from "./front-schematic.js?v=1";
-import { mountChart } from "./front-chart.js?v=5";
+import { mountSchematic } from "./front-schematic.js?v=2";
+import { mountChart } from "./front-chart.js?v=6";
 mountSchematic(document.querySelector("#home svg"), { mode: "stack" });
 mountSchematic(document.querySelector("#arena svg"), { mode: "arena" });
 mountChart(document.querySelector("#figure"));

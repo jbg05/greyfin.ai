@@ -13,6 +13,7 @@ const qmax = Math.max(...fig.fills.map((f) => f[2]));
 const clock = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
 const lots = (v) => v.toLocaleString("en-US");
 const signed = (v) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0");
+const ticks = (v) => `${signed(v)} tick${Math.abs(v) === 1 ? "" : "s"}`;
 const MONO = 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace';
 const rgba = (c, a) => {
   c = c.trim();
@@ -24,6 +25,8 @@ export function mountChart(box, { strip = true } = {}) {
   const cv = box.querySelector("canvas"), axis = box.querySelector(".axis"), read = box.querySelector(".read");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let shown = reduced ? Infinity : 0, hover = null, L = null;
+  /* the second in focus when the pointer is away: the print's leading edge as it prints, then the run's last */
+  let focus = n - 1;
 
   /* the window shown at this width (a little before the buy, then to the end of the run) and the plot's width, less
      the gutter the price labels sit in on the right */
@@ -169,21 +172,52 @@ export function mountChart(box, { strip = true } = {}) {
         x -= small ? 12 : 22;
       }
     }
-    if (hover != null) {
-      const x = Math.round(X(fig.t[hover] + dt / 2)) + 0.5;
-      g.strokeStyle = rgba(ink, 0.5); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
+    /* the second in focus: both runs marked there, the gap between them in green and its size beside it. Under the
+       pointer, what comes after it dims, so the pointer reads as a playhead */
+    const f = hover != null ? hover : Math.min(focus, last);
+    if (f >= i0) {
+      const x = Math.round(X(fig.t[f] + dt / 2)) + 0.5, d = gap(f), after = f >= iBuy && d != null;
+      if (hover != null) {
+        g.fillStyle = rgba(bg, 0.6); g.fillRect(x + 1, 0, pw - x - 1, ph);
+        if (strip) g.fillRect(x + 1, s0, pw - x - 1, sh);
+      }
+      g.strokeStyle = rgba(ink, 0.38); g.lineWidth = 1; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
+      if (fig.mid[f] != null) {
+        const ya = Y(fig.mid[f]), yb = after ? Y(fig.without[f]) : ya;
+        if (after) {
+          g.strokeStyle = acc; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, ya); g.lineTo(x, yb); g.stroke();
+          g.fillStyle = bg; g.strokeStyle = ink2; g.lineWidth = 1.5; g.beginPath(); g.arc(x, yb, 3.5, 0, 7); g.fill(); g.stroke();
+        }
+        g.fillStyle = ink; g.beginPath(); g.arc(x, ya, 4, 0, 7); g.fill();
+        if (after) {
+          const txt = ticks(Math.round(d * 2) / 2);
+          g.font = mono(fs + 1); g.textAlign = "left"; g.textBaseline = "middle";
+          const tw = g.measureText(txt).width + 16, ty = Math.max(14, Math.min(ya, yb) - 24);
+          const tx = x + 12 + tw > pw ? x - 12 - tw : x + 12;
+          g.fillStyle = rgba(bg, 0.92); g.fillRect(tx, ty - 11, tw, 22);
+          g.strokeStyle = rgba(acc, 0.55); g.lineWidth = 1; g.strokeRect(Math.round(tx) + 0.5, Math.round(ty - 11) + 0.5, Math.round(tw) - 1, 21);
+          g.fillStyle = acc; g.fillText(txt, tx + 8, ty + 0.5);
+        }
+      }
+      if (strip && after) { g.fillStyle = acc; g.beginPath(); g.arc(x, Z(d), 3.5, 0, 7); g.fill(); }
     }
   }
 
+  /* the readout under the chart: the second in focus, its gap in green, then the buy so far and the other seeds */
+  const part = (cls, text) => Object.assign(document.createElement("b"), { className: cls, textContent: text });
+  let said = null;
   function say(i) {
     if (!read) return;
-    if (i == null) i = Math.min(L.i1, iBuy + 60);
+    if (i == null) i = focus;
+    if (i === said) return;
+    said = i;
     const ms = fig.t[i];
-    if (ms < 0) { read.textContent = `−${clock(-ms)}   before the buy, both runs the same`; return; }
+    if (ms < 0) { read.replaceChildren(part("t", `−${clock(-ms)}`), "   before the buy, both runs the same"); return; }
     const d = Math.round(gap(i) * 2) / 2, k = fig.fills.findLastIndex((f) => f[0] <= ms), b = i - iBuy;
     const r1 = (x) => Math.round(x * 2) / 2;
-    read.textContent = `${clock(ms)}   ${signed(d)} ticks vs without   ${lots(k < 0 ? 0 : bought[k])} / ${lots(fig.qty)} lots bought   ` +
-      `${band.n} other seeds: median ${signed(r1(band.p50[b]))}, 80% from ${signed(r1(band.p10[b]))} to ${signed(r1(band.p90[b]))}`;
+    read.replaceChildren(part("t", clock(ms)), "   ", part("g", `${ticks(d)} vs without`),
+      `   ${lots(k < 0 ? 0 : bought[k])} / ${lots(fig.qty)} lots bought   ` +
+      `${band.n} other seeds: median ${signed(r1(band.p50[b]))}, 80% from ${signed(r1(band.p10[b]))} to ${signed(r1(band.p90[b]))}`);
   }
 
   const pick = (e) => {
@@ -194,24 +228,28 @@ export function mountChart(box, { strip = true } = {}) {
   };
   cv.addEventListener("pointermove", pick);
   cv.addEventListener("pointerdown", pick);
-  cv.addEventListener("pointerleave", () => { hover = null; draw(); say(null); });
+  cv.addEventListener("pointerleave", () => { hover = null; draw(); say(shown === Infinity ? null : Math.min(focus, n - 1)); });
   new ResizeObserver(() => draw()).observe(cv);
   document.fonts?.ready.then(() => draw());
 
-  /* it prints in once, left to right, the first time it's on screen */
-  const finish = () => { shown = Infinity; draw(); say(null); };
+  /* it prints in once, left to right, the first time it's on screen, its leading edge in focus (the readout follows
+     it, quietly for a screen reader), and rests on the run's last second */
+  const finish = () => { shown = Infinity; focus = n - 1; read?.setAttribute("aria-live", "polite"); draw(); say(null); };
   if (shown === Infinity) finish();
   else new IntersectionObserver((es, io) => {
     if (!es.some((e) => e.isIntersecting)) return;
     io.disconnect();
+    read?.setAttribute("aria-live", "off");
     const start = performance.now();
     const step = (now) => {
-      const p = Math.min(1, (now - start) / 1600), m = L ? L.i1 - L.i0 + 1 : n;
-      shown = Math.max(1, Math.round(m * (1 - (1 - p) ** 2.2)));
+      const p = Math.min(1, (now - start) / 4200), m = L ? L.i1 - L.i0 + 1 : n;
+      shown = Math.max(1, Math.round(m * (1 - (1 - p) ** 1.5)));
+      focus = (L ? L.i0 : 0) + shown - 1;
       draw();
+      if (hover == null) say(Math.min(focus, n - 1));
       if (p < 1) requestAnimationFrame(step); else finish();
     };
     requestAnimationFrame(step);
-  }, { threshold: 0.2 }).observe(cv);
+  }, { threshold: 0.35 }).observe(cv);
   return { draw };
 }

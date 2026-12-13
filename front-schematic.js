@@ -1,52 +1,65 @@
 // The simulator as a line schematic: isometric plates stacked over each other, each named on a leader line.
 //   "stack": your agent over the reactive crowd, the matching engine and the grader (the front page's opening).
-//   "arena": your agent and the other agents over one market (the Arena section and its code page).
-// The crowd's dots drift and clear a space under every agent; under yours they turn green. Lines are drawn in SVG so
-// they stay sharp at any size; the layout switches to a narrow one under 560px and pauses off screen.
-const NS = "http://www.w3.org/2000/svg", FG = "#eef2f3", GREEN = "#6af2b0";
+//   "arena": your agent over the Arena's four tasks and the markets they run on (the Arena section, its code page).
+// One plate is lit at a time, with two short lines on what it is: the plates take turns on their own, and the pointer
+// (or a tap) picks one. Over the crowd, the pointer is where your agent's orders land: the dots clear a space there
+// and turn green. Lines are SVG so they stay sharp; under 560px the layout narrows and the captions move below.
+const NS = "http://www.w3.org/2000/svg", FG = "#eef2f3", GREEN = "#6af2b0", GREY = "#9ba6aa";
 
 const PLANS = {
-  stack: {
-    labels: ["Your agent", "Reactive crowd", "Matching engine", "Grader"],
-    kinds: ["agent", "crowd", "book", "grade"],
-  },
-  arena: {
-    labels: ["Your agent", "Other agents", "Markets that react"],
-    kinds: ["agent", "others", "crowd"],
-  },
+  stack: [
+    { kind: "agent", label: "Your agent", say: ["An LLM, an RL policy or plain code.", "It learns to execute and make markets."] },
+    { kind: "crowd", label: "Reactive crowd", say: ["A crowd that sees your orders.", "Push the price and it pushes back."] },
+    { kind: "book", label: "Matching engine", say: ["Price-time queues, latency, fees.", "Every fill is earned."] },
+    { kind: "grade", label: "Grader", say: ["Marks every fill to the later price.", "Checked against known reward hacks."] },
+  ],
+  arena: [
+    { kind: "agent", label: "Your agent", say: ["Connect over the API or submit code.", "Scored on sessions it hasn’t seen."] },
+    { kind: "tasks", label: "Four tasks", say: ["Profit, market making, execution", "and hedging. Each scored its own way."] },
+    { kind: "crowd", label: "Markets that react", say: ["Simulated books full of traders.", "They react to whatever you do."] },
+  ],
 };
+const TASKS = [["Profit", -0.6, 0.08], ["Hedge", -0.42, -0.34], ["MM", 0.2, -0.42], ["Exec", 0.18, 0.36]];
 
 export function mountSchematic(svg, { mode = "stack", plate = "#1f2427" } = {}) {
-  const plan = PLANS[mode], n = plan.kinds.length;
+  const plan = PLANS[mode], n = plan.length;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const el = (t, a, p = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
-  let narrow = null, geo, dots = [], rings = [], feet = [], s = 0, raf = 0, seen = true;
+  const ci = plan.findIndex((p) => p.kind === "crowd");
+  let narrow = null, geo, dots = [], ring, beam, parts = [], s = 0, raf = 0, seen = true;
+  let lit = 0, pointer = null, held = performance.now(), last = held;
+  const foot = { u: 0, v: 0 }, aim = { u: 0, v: 0, on: false };
 
   function build() {
-    const w = svg.parentElement.clientWidth;
-    const nw = w < 560;
+    const nw = svg.parentElement.clientWidth < 560;
     if (nw === narrow) return;
     narrow = nw;
-    const VW = nw ? 440 : 780, gap = nw ? (n === 4 ? 118 : 150) : (n === 4 ? 118 : 160);
-    const A = nw ? 158 : 240, B = A * 0.4, CX = nw ? VW - A - 6 : VW - A - 10, top = nw ? 52 : 70;
-    const Y = plan.kinds.map((_, i) => top + i * gap), VH = Y[n - 1] + B + 14;
-    geo = { A, B, CX, Y, fs: nw ? 15.5 : 19 };
+    const VW = nw ? 440 : 780, gap = nw ? (n === 4 ? 112 : 140) : (n === 4 ? 118 : 160);
+    const A = nw ? 138 : 240, B = A * 0.4, CX = nw ? VW - A - 6 : VW - A - 10, top = nw ? 52 : 70;
+    const Y = plan.map((_, i) => top + i * gap), fs = nw ? 15.5 : 19, cs = nw ? 17 : 15.5;
+    const VH = Y[n - 1] + B + 14 + (nw ? 76 : 0);
+    geo = { A, B, CX, Y };
     svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
     svg.setAttribute("preserveAspectRatio", "xMaxYMid meet");
     svg.setAttribute("fill", "none"); svg.setAttribute("stroke", FG); svg.setAttribute("stroke-width", "1.2");
     svg.replaceChildren();
-    dots = []; rings = []; feet = [];
+    const st = el("style", {});
+    st.textContent = `.gf-flow{animation:gf-flow 1.2s linear infinite}@keyframes gf-flow{to{stroke-dashoffset:-20}}
+      .gf-p,.gf-l{transition:opacity .45s ease}.gf-c{transition:opacity .35s ease}.gf-hit{cursor:pointer}
+      @media (prefers-reduced-motion:reduce){.gf-flow{animation:none}}`;
+    dots = []; parts = [];
     const rh = (cy, a, b) => `M${CX - a} ${cy} L${CX} ${cy - b} L${CX + a} ${cy} L${CX} ${cy + b} Z`;
-    const size = (k) => (k === "agent" ? 0.5 : k === "others" ? 0.78 : 1);
+    const size = (k) => (k === "agent" ? 0.5 : k === "tasks" ? 0.78 : 1);
     // bottom plate first, so each plate above covers the one below
     for (let i = n - 1; i >= 0; i--) {
-      const k = plan.kinds[i], cy = Y[i], a = A * size(k), b = B * size(k);
-      if (i < n - 1 && size(plan.kinds[i + 1]) === 1 && size(k) === 1)
+      const { kind: k, label, say } = plan[i], cy = Y[i], a = A * size(k), b = B * size(k);
+      const p = el("g", { class: "gf-p" });
+      if (i < n - 1 && size(plan[i + 1].kind) === 1 && size(k) === 1)
         for (const [x, dy] of [[CX - A, 0], [CX + A, 0], [CX, B]])
-          el("line", { x1: x, y1: cy + dy, x2: x, y2: Y[i + 1] + dy, "stroke-dasharray": "3 5", opacity: 0.32 });
-      el("path", { d: rh(cy, a, b), fill: plate });
+          el("line", { x1: x, y1: cy + dy, x2: x, y2: Y[i + 1] + dy, "stroke-dasharray": "3 5", opacity: 0.32 }, p);
+      el("path", { d: rh(cy, a, b), fill: plate }, p);
       const cp = el("clipPath", { id: `${mode}-c${i}` }); el("path", { d: rh(cy, a, b) }, cp);
-      const grp = el("g", { "clip-path": `url(#${mode}-c${i})` });
+      const grp = el("g", { "clip-path": `url(#${mode}-c${i})` }, p);
       if (k === "book") for (let j = 1; j < 15; j++) {
         const t = j / 15, x0 = CX - A + t * A, y0 = cy + t * B;
         el("line", { x1: x0, y1: y0, x2: x0 + A, y2: y0 - B, opacity: j === 7 || j === 8 ? 0.95 : 0.28 }, grp);
@@ -60,55 +73,90 @@ export function mountSchematic(svg, { mode = "stack", plate = "#1f2427" } = {}) 
         const m = nw ? 150 : 230;
         for (let j = 0; j < m; j++) {
           let u, v; do { u = Math.random() * 2 - 1; v = Math.random() * 2 - 1; } while (Math.abs(u) + Math.abs(v) > 0.9);
-          dots.push({ u, v, ph: Math.random() * 6.28, cy, e: el("circle", { r: nw ? 1.5 : 1.7, fill: FG, stroke: "none", opacity: 0.85 }) });
+          dots.push({ u, v, ph: Math.random() * 6.28, cy, e: el("circle", { r: nw ? 1.5 : 1.7, fill: FG, stroke: "none", opacity: 0.85 }, p) });
         }
       }
-      if (k === "others") for (const [u, v] of [[-0.5, 0.05], [0.42, -0.22], [0.2, 0.42], [-0.12, -0.45]]) {
+      if (k === "tasks") for (const [name, u, v] of TASKS) {
         const x = CX + u * a, y = cy + v * b;
-        el("circle", { cx: x, cy: y, r: 3.4, fill: FG, stroke: "none" }); el("circle", { cx: x, cy: y, r: 10, opacity: 0.45 });
-        feet.push({ u: u * size(k), v: v * size(k), mine: false });
+        el("rect", { x: x - 3.5, y: y - 3.5, width: 7, height: 7, fill: FG, stroke: "none" }, p);
+        const tt = el("text", { x: x + 9, y: y + 4, fill: GREY, stroke: "none", "font-family": "Geist Mono, ui-monospace, monospace", "font-size": nw ? 9 : 11, "letter-spacing": ".08em" }, p);
+        tt.textContent = name.toUpperCase();
       }
       if (k === "agent") {
-        el("circle", { cx: CX, cy, r: 4.5, fill: GREEN, stroke: "none" });
-        rings.push(el("circle", { cx: CX, cy, r: 14, stroke: GREEN, opacity: 0.6 }));
-        feet.push({ u: 0, v: 0, mine: true });
+        el("circle", { cx: CX, cy, r: 4.5, fill: GREEN, stroke: "none" }, p);
+        ring = el("circle", { cx: CX, cy, r: 14, stroke: GREEN, opacity: 0.6 }, p);
       }
-      el("line", { x1: 0, y1: cy, x2: CX - a - 12, y2: cy, opacity: 0.5 });
-      const t = el("text", { x: 0, y: cy - 12, fill: k === "agent" ? GREEN : FG, stroke: "none", "font-family": "Mona Sans, Helvetica Neue, Arial, sans-serif", "font-size": geo.fs, "font-weight": 450 });
-      t.textContent = plan.labels[i];
+      const l = el("g", { class: "gf-l" });
+      el("line", { x1: 0, y1: cy, x2: CX - a - 12, y2: cy, opacity: 0.5 }, l);
+      el("text", { x: 0, y: cy - 12, fill: k === "agent" ? GREEN : FG, stroke: "none", "font-family": "Mona Sans, Helvetica Neue, Arial, sans-serif", "font-size": fs, "font-weight": 450 }, l).textContent = label;
+      // the caption: under the leader line, or below the drawing when narrow
+      const c = el("g", { class: "gf-c" });
+      say.forEach((line, j) => {
+        const y = nw ? VH - 34 + j * 23 : cy + 26 + j * 21;
+        el("text", { x: 0, y, fill: GREY, stroke: "none", "font-family": "Mona Sans, Helvetica Neue, Arial, sans-serif", "font-size": cs, "font-weight": 420 }, c).textContent = line;
+      });
+      // what the pointer picks a plate by: the plate itself and its label
+      const hit = el("g", { class: "gf-hit", "data-i": i });
+      el("path", { d: rh(cy, a, b), fill: "transparent", stroke: "none" }, hit);
+      el("rect", { x: 0, y: cy - 12 - fs, width: CX - a - 12, height: fs + 18, fill: "transparent", stroke: "none" }, hit);
+      parts[i] = { p, l, c };
     }
-    // orders going down from each agent to the market, as moving dashes
-    const crowd = plan.kinds.indexOf("crowd");
-    for (const f of feet) {
-      const from = Y[f.mine ? 0 : plan.kinds.indexOf("others")];
-      el("line", { x1: CX + f.u * A, y1: from + f.v * B, x2: CX + f.u * A, y2: Y[crowd] + f.v * B, stroke: f.mine ? GREEN : FG, "stroke-dasharray": "4 6", opacity: f.mine ? 1 : 0.45, class: "flow" });
-    }
-    if (!svg.querySelector("style")) { const st = el("style", {}); st.textContent = ".flow{animation:gf-flow 1.2s linear infinite}@keyframes gf-flow{to{stroke-dashoffset:-20}}@media (prefers-reduced-motion:reduce){.flow{animation:none}}"; }
+    // your orders, from your agent down to where they land on the crowd, as moving dashes
+    beam = el("line", { x1: CX, y1: Y[0], x2: CX, y2: Y[ci], stroke: GREEN, "stroke-dasharray": "4 6", class: "gf-flow", "pointer-events": "none" });
+    // the hit areas sit above everything, top plate last so it wins
+    for (const h of [...svg.querySelectorAll(".gf-hit")].reverse()) svg.appendChild(h);
+    paint();
     frame(true);
   }
 
+  function paint() {
+    parts.forEach(({ p, l, c }, i) => {
+      const on = i === lit;
+      p.style.opacity = on ? 1 : 0.66; l.style.opacity = on ? 1 : 0.5; c.style.opacity = on ? 1 : 0;
+      c.style.transitionDelay = on && narrow ? ".35s" : "0s";  // narrow: one caption spot, so out, then in
+    });
+  }
+  function pick(i) { if (i !== lit) { lit = i; paint(); } }
+
   function frame(once) {
-    s += 1 / 60;
-    const { A, B, CX } = geo;
-    // where each agent's orders land on the crowd, wandering a little
-    const at = feet.map((f, i) => ({ u: f.u + 0.16 * Math.sin(s * 0.45 + i * 1.7), v: f.v + 0.12 * Math.sin(s * 0.33 + i), mine: f.mine }));
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; s += dt;
+    const { A, B, CX, Y } = geo;
+    // the plates take turns while nobody is pointing
+    if (!once && !pointer && !still && now - held > 4200) { held = now; pick((lit + 1) % n); }
+    // where your orders land: the pointer's spot on the crowd, or a slow wander
+    const tu = aim.on ? aim.u : 0.16 * Math.sin(s * 0.45), tv = aim.on ? aim.v : 0.12 * Math.sin(s * 0.33);
+    const k = once ? 1 : 1 - Math.exp(-dt * (aim.on ? 9 : 2));
+    foot.u += (tu - foot.u) * k; foot.v += (tv - foot.v) * k;
+    const fx = CX + foot.u * A, fy = Y[ci] + foot.v * B;
+    beam.setAttribute("x2", fx.toFixed(1)); beam.setAttribute("y2", fy.toFixed(1));
     for (const d of dots) {
-      let u = d.u + 0.03 * Math.sin(s * 0.6 + d.ph), v = d.v + 0.03 * Math.cos(s * 0.5 + d.ph), hot = false;
-      for (const f of at) {
-        const du = u - f.u, dv = v - f.v, r = Math.hypot(du, dv) + 1e-6, R = f.mine ? 0.27 : 0.16;
-        if (r < R) { u += du / r * (R - r); v += dv / r * (R - r); }
-        if (f.mine && r < R + 0.09) hot = true;
-      }
+      let u = d.u + 0.03 * Math.sin(s * 0.6 + d.ph), v = d.v + 0.03 * Math.cos(s * 0.5 + d.ph);
+      const du = u - foot.u, dv = v - foot.v, r = Math.hypot(du, dv) + 1e-6, R = 0.27;
+      if (r < R) { u += du / r * (R - r); v += dv / r * (R - r); }
       d.e.setAttribute("cx", (CX + u * A).toFixed(1)); d.e.setAttribute("cy", (d.cy + v * B).toFixed(1));
-      d.e.setAttribute("fill", hot ? GREEN : FG);
+      d.e.setAttribute("fill", r < R + 0.09 ? GREEN : FG);
     }
-    for (const r of rings) r.setAttribute("r", (14 + 6 * (0.5 + 0.5 * Math.sin(s * 2))).toFixed(2));
+    ring.setAttribute("r", (14 + 6 * (0.5 + 0.5 * Math.sin(s * 2))).toFixed(2));
     if (!once && !still && seen) raf = requestAnimationFrame(() => frame(false));
   }
 
+  // the pointer: which plate it's on, and where on the crowd it is
+  const local = (e) => { const m = svg.getScreenCTM(); return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()) : null; };
+  function move(e) {
+    pointer = e; held = performance.now();
+    const hit = e.target.closest?.(".gf-hit");
+    if (hit) pick(+hit.dataset.i);
+    const q = local(e); if (!q) return;
+    const { A, B, CX, Y } = geo, u = (q.x - CX) / A, v = (q.y - Y[ci]) / B;
+    aim.on = Math.abs(u) + Math.abs(v) < 1.15;
+    if (aim.on) { const m = Math.abs(u) + Math.abs(v), c = m > 0.72 ? 0.72 / m : 1; aim.u = u * c; aim.v = v * c; }
+    if (still) frame(true);
+  }
+  svg.addEventListener("pointermove", move);
+  svg.addEventListener("pointerdown", move);
+  svg.addEventListener("pointerleave", () => { pointer = null; aim.on = false; held = performance.now(); if (still) frame(true); });
+
   build();
   new ResizeObserver(build).observe(svg.parentElement);
-  if (!still) {
-    new IntersectionObserver(([e]) => { seen = e.isIntersecting; cancelAnimationFrame(raf); if (seen) frame(false); }).observe(svg);
-  }
+  if (!still) new IntersectionObserver(([e]) => { seen = e.isIntersecting; cancelAnimationFrame(raf); if (seen) { last = performance.now(); frame(false); } }).observe(svg);
 }
