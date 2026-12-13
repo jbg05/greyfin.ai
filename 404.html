@@ -5,52 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Not found · Greyfin</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f5f6f7">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath%7Bfill:%23111316%7D%40media %28prefers-color-scheme:dark%29%7Bpath%7Bfill:%23e7e9eb%7D%7D%3C/style%3E%3Cpath d='M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z'/%3E%3C/svg%3E">
-<script>try { var s = localStorage.getItem("gf-theme"); if (s) document.documentElement.dataset.theme = s; } catch (e) {}</script>
+<meta name="theme-color" content="#05080a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z' fill='%2327343a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..800&family=Geist+Mono:wght@400;500&display=swap">
 <style>
-/* The front page's paper, ink and bar (index.html), for an address with nothing at it. */
-:root { --bg: #f5f6f7; --ink: #0f1113; --ink-2: #464c53; --ink-3: #6f767e; --rule: #dfe2e6; --rule-2: #c3c8ce; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0c0d0f; --ink: #eceef0; --ink-2: #aab0b6; --ink-3: #81878e; --rule: #222528; --rule-2: #3a3f44; color-scheme: dark; } }
-:root[data-theme="dark"] { --bg: #0c0d0f; --ink: #eceef0; --ink-2: #aab0b6; --ink-3: #81878e; --rule: #222528; --rule-2: #3a3f44; color-scheme: dark; }
+/* An address with nothing at it: the Arena's night water (index.html, sea.js), and no fins in it. Served for any
+   missing path, so every address here is absolute. */
+:root { --foam: #e2e8e9; --fg-2: #b9c3c6; --fg-3: #8d999e; --gutter: clamp(22px, 4.2vw, 76px); --sans: "Mona Sans", "Helvetica Neue", Arial, sans-serif; color-scheme: dark; }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--ink); }
-body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; font: 400 16px/1.55 "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+html, body { margin: 0; background: radial-gradient(120% 70% at 50% 100%, #0e161a, #05080a 70%) fixed #05080a; color: var(--foam); }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
-.wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 40px; }
-@media (max-width: 760px) { .wrap { padding: 0 20px; } }
-.top { display: flex; align-items: center; gap: 28px; height: 72px; }
-.top nav { display: flex; align-items: center; gap: 28px; margin-left: auto; }
-.top nav a { font-size: 15px; color: var(--ink-2); white-space: nowrap; } .top nav a:hover { color: var(--ink); }
-.btn { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: 3px; background: var(--ink); color: var(--bg); font-weight: 500; font-size: 15px; white-space: nowrap; }
-.top nav .btn { height: 38px; padding: 0 15px; font-size: 14.5px; color: var(--bg); }
-@media (max-width: 560px) { .top nav .mail { display: none; } .top nav { gap: 18px; } }
-.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 18px; letter-spacing: -.015em; }
-.brand svg { width: 19px; height: 19px; }
-main { flex: 1; }
-h1 { margin: clamp(56px, 12vh, 136px) 0 0; font-size: clamp(48px, 7.3vw, 104px); line-height: .96; letter-spacing: -.045em; font-weight: 500; }
-p { margin: 28px 0 0; max-width: 30em; font-size: 18.5px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
-p a { text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: .2em; text-decoration-thickness: 1px; }
-p a:hover { text-decoration-color: currentColor; }
-.go { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 36px; }
-.more { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; font-size: 15px; }
-.more::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
-footer { margin-top: 96px; border-top: 1px solid var(--rule); }
-footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; padding-top: 28px; padding-bottom: 48px; font-size: 13.5px; color: var(--ink-3); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; border-radius: 2px; }
+#sea { position: fixed; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s; }
+.ready #sea { opacity: 1; }
+.top, main, footer { position: relative; }
+.top { display: flex; align-items: center; justify-content: space-between; height: 76px; padding: 0 var(--gutter); font-stretch: 112%; font-weight: 520; font-size: clamp(15px, 1.1vw, 18px); }
+.brand { display: inline-flex; align-items: center; gap: .5em; font-weight: 640; } .brand svg { width: 1.15em; height: 1.15em; }
+.top nav { display: flex; gap: clamp(20px, 2.4vw, 42px); } .top nav a:hover { text-decoration: underline; text-underline-offset: .25em; }
+main { flex: 1; display: grid; place-items: center; align-content: center; text-align: center; padding: 24px var(--gutter) 20vh; }
+.label { font: 500 12px/1.3 "Geist Mono", ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3); }
+h1 { margin: 18px 0 0; font-size: clamp(56px, 10vw, 190px); font-stretch: 125%; font-weight: 620; letter-spacing: -.05em; line-height: .88; }
+p.say { margin: 1.3em 0 0; max-width: 30em; font-size: clamp(17px, 1.4vw, 22px); color: var(--fg-2); text-wrap: balance; }
+p.say a { text-decoration: underline; text-decoration-color: rgb(226 232 233 / .4); text-underline-offset: .2em; } p.say a:hover { text-decoration-color: currentColor; }
+.go { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+.btn, .line { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; font: 560 15px/1 var(--sans); font-stretch: 108%; white-space: nowrap; }
+.btn { background: var(--foam); color: #05080a; } .btn:hover { background: #fff; }
+.line { border: 1px solid rgb(226 232 233 / .45); } .line:hover { border-color: var(--foam); }
+footer { padding: 0 var(--gutter) max(28px, env(safe-area-inset-bottom)); font-size: 14px; color: var(--fg-3); }
+@media (max-width: 700px) { .top { height: 64px; } .top .mail { display: none; } }
 </style>
 </head>
 <body>
-<header class="wrap top">
+<canvas id="sea" aria-hidden="true"></canvas>
+<header class="top">
   <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a>
-  <nav aria-label="Greyfin"><a href="/arena/">Arena</a><a class="mail" href="mailto:hello@greyfin.ai">Contact</a><a class="btn" href="mailto:hello@greyfin.ai?subject=Greyfin%20access">Request access</a></nav>
+  <nav aria-label="Greyfin"><a href="/arena/">Arena</a><a class="mail" href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav>
 </header>
-<main class="wrap">
-  <h1>Nothing here.</h1>
-  <p>If a link brought you here, tell us at <a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a> and we’ll fix it.</p>
-  <div class="go"><a class="btn" href="/">Back to the front page</a><a class="more" href="/arena/">Open the Arena</a></div>
+<main>
+  <p class="label">Not found</p>
+  <h1>Nothing here</h1>
+  <p class="say">If a link brought you here, tell us at <a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a> and we’ll fix it.</p>
+  <p class="go"><a class="btn" href="/">Back to the front page</a><a class="line" href="/arena/">Open the Arena</a></p>
 </main>
-<footer><div class="wrap"><span>© 2026 Greyfin, Inc.</span><span>Backed by Y Combinator</span></div></footer>
+<footer>© 2026 Greyfin, Inc.</footer>
+<script type="module">
+import { mountSea } from "/sea.js?v=1";
+if (mountSea(document.querySelector("#sea"), { scene: "gate", fins: false })) document.documentElement.classList.add("ready");
+</script>
 </body>
 </html>

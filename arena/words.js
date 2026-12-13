@@ -258,9 +258,10 @@ export const W = {
     pick_pages: "Other pages",
   },
   gate: {
-    title: "The Arena",
+    invite: "Invite only",
+    title: "Arena",
     title_short: "Arena",
-    lede: "Bring an agent and trade it against markets that react. Invite only for now.",
+    lede: "Bring an agent and trade it against markets that react.",
     code: "Access code",
     private: "Ask for one at {email}.",
     opening: "Checking code…",

@@ -20,7 +20,7 @@
 #v-home .hero canvas.book { position: absolute; right: max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter))); top: calc(var(--bar) + 56px);
   width: 260px; height: 400px; }
 @media (max-width: 1100px) { #v-home .hero canvas.book { display: none; } }
-#v-home .hero h1 { font-size: 52px; line-height: 1; letter-spacing: -.04em; max-width: 15ch; }
+#v-home .hero h1 { font-size: 52px; font-stretch: 118%; font-weight: 560; line-height: 1; letter-spacing: -.04em; max-width: 15ch; }
 @media (max-width: 760px) { #v-home .hero h1 { font-size: 40px; } }
 #v-home .hero p { font: 19px/1.45 var(--font-serif); color: var(--ink-2); max-width: 440px; justify-self: end; }
 .sec-in, #v-home .order, #v-home .desk-sec, #v-home .tasks, #v-home .plug {

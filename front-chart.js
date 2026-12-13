@@ -62,7 +62,7 @@ export function mountChart(box, { strip = true } = {}) {
     const X = (ms) => ((ms - t0) / span) * pw, Y = (p) => ph - ((p - lo) / (hi - lo)) * ph;
     const s0 = ph + sgap, Z = (d) => s0 + ((dhi - d) / (dhi - dlo)) * sh;
     const last = Math.min(i1, i0 + shown - 1), sec = X(dt) - X(0), th = Math.abs(Y(tick) - Y(0));
-    const mono = (px) => `${px}px ${MONO}`;
+    const mono = (px) => `${px}px ${v("--mono") || MONO}`;
     const fs = small ? 10.5 : 11.5;
 
     /* price levels, every five ticks from the price at the buy, labelled in the gutter */
