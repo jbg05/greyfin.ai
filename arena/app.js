@@ -123,7 +123,7 @@ function showGate() {
   const sv = gate.querySelector(".sch");
   if (sv && !sv.dataset.on) {
     sv.dataset.on = "1";
-    import("../front-schematic.js?v=3").then((m) => m.mountSchematic(sv, { mode: "arena" })).catch(() => {});
+    import("../front-schematic.js?v=4").then((m) => m.mountSchematic(sv, { mode: "arena" })).catch(() => {});
   }
 }
 

@@ -9,16 +9,16 @@ const NS = "http://www.w3.org/2000/svg", FG = "#eef2f3", GREEN = "#6af2b0", GREY
 
 const PLANS = {
   stack: [
-    { kind: "agent", label: "Your agent", say: ["An LLM, an RL policy or plain code.", "It learns to execute and make markets."] },
-    { kind: "crowd", label: "Reactive crowd", say: ["A crowd that sees your orders.", "Push the price and it pushes back."] },
-    { kind: "book", label: "Matching engine", say: ["Price-time queues, latency, fees.", "Every fill is earned."] },
-    { kind: "grade", label: "Grader", say: ["Marks every fill to the later price.", "Checked against known reward hacks."] },
+    { kind: "agent", label: "Your agent", say: ["LLMs, RL policies, ML models or plain code"] },
+    { kind: "crowd", label: "Reactive crowd", say: ["Traders that react to your orders"] },
+    { kind: "book", label: "Matching engine", say: ["Price-time queues, latency and fees"] },
+    { kind: "grade", label: "Grader", say: ["Markouts on every fill", "Tested against known reward hacks"] },
   ],
   arena: [
-    { kind: "agent", label: "Your agent", say: ["Connect over the API or submit code.", "Scored on sessions it hasn’t seen."],
+    { kind: "agent", label: "Your agent", say: ["API or code upload, scored on held-out sessions"],
       goals: [["Profit", "Profit"], ["Market making", "MM"], ["Execution", "Exec"], ["Hedging", "Hedge"]] },
-    { kind: "others", label: "Other agents", say: ["Market makers, informed traders,", "mean reverters and noise takers."] },
-    { kind: "crowd", label: "Markets that react", say: ["Liquid, thin and volatile books.", "Each one moves when you trade."] },
+    { kind: "others", label: "Other agents", say: ["Market makers, informed traders,", "mean reverters, noise takers"] },
+    { kind: "crowd", label: "Markets that react", say: ["Liquid, thin and volatile books"] },
   ],
 };
 const OTHERS = [[-0.52, -0.06], [0.06, -0.5], [0.5, 0.08], [0.08, 0.46]];
