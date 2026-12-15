@@ -106,19 +106,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .key .k-without { width: 20px; border-top: 1.5px dashed var(--fg-2); }
 .key .k-fill { width: 8px; height: 8px; border-radius: 50%; background: var(--agent); margin-inline: 6px; }
 .key .k-book { width: 20px; height: 10px; background: linear-gradient(rgb(238 242 243 / .2) 50%, rgb(238 242 243 / .34) 50%); }
-.chart canvas { display: block; width: 100%; height: clamp(420px, 58vh, 620px); margin-top: 26px; touch-action: pan-y; cursor: crosshair; }
+.chart canvas { display: block; width: 100%; height: clamp(320px, 46vh, 500px); margin-top: 26px; touch-action: pan-y; cursor: crosshair; }
 .axis { position: relative; height: 30px; border-top: 1px solid var(--line); }
 .axis span { position: absolute; top: 8px; padding-left: 6px; border-left: 1px solid var(--line-2); font: 12px/1 var(--mono); color: var(--fg-3); white-space: nowrap; }
 .axis span.buy { color: var(--agent); border-left-color: var(--agent); }
 .read { min-height: 3em; margin-top: 8px; font: 12.5px/1.5 var(--mono); color: var(--fg-2); white-space: pre-wrap; }
 .read b { font-weight: inherit; } .read .t { color: var(--foam); } .read .g { color: var(--agent); }
 
-/* the way in: the Arena, drawn as agents over one market */
-.arena { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 40px; min-height: min(86svh, 860px); }
-.arena .copy { padding-bottom: 8px; }
-.arena h2 { margin-top: clamp(22px, 3.6vh, 44px); font: 470 clamp(72px, 9.4vw, 176px)/.9 var(--sans); letter-spacing: -.045em; view-transition-name: arena-word; }
-.arena p.say { margin-top: .9em; max-width: 19em; font-size: clamp(18px, 1.5vw, 25px); line-height: 1.3; color: var(--fg-2); text-wrap: pretty; }
-.arena .go { margin-top: auto; padding-top: 36px; }
 
 .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 40px; padding: 26px calc(var(--edge) + var(--pad)) max(40px, env(safe-area-inset-bottom)); font-size: 14px; color: var(--fg-3); }
 .foot .brand { font-size: 16px; color: var(--foam); }
@@ -129,14 +123,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   :root { --bar: 64px; }
   .cta { height: 36px; } .sq { width: 36px; height: 36px; }
   .hero { height: auto; min-height: 0; max-height: none; }
-  .hero .slab, .arena { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .hero .pic, .arena .pic { height: min(112vw, 620px); }
+  .hero .slab { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .hero .pic { height: min(112vw, 620px); }
   .hero .yc { order: 3; margin-top: 0; padding-top: 4px; }
   .hero .slab > .pic { order: 2; } .hero .copy { display: contents; }
   .who { grid-template-columns: minmax(0, 1fr); }
   .who .col { padding: 0; } .who .lead { min-height: 0; } .who .col + .col { padding: 0; margin-top: 64px; border-left: 0; }
-  .arena { min-height: 0; } .arena .go { margin-top: 0; }
-  .chart canvas { height: 400px; } .key { grid-template-columns: minmax(0, 1fr); }
+  .chart canvas { height: 300px; } .key { grid-template-columns: minmax(0, 1fr); }
   .foot nav { margin-left: 0; }
 }
 @media (max-width: 420px) { .top .mail { display: none; } .cta { padding: 0 14px; } }
@@ -197,20 +190,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
         <span><i class="k-book"></i>Bids and offers, brighter for more size</span>
       </div>
     </header>
-    <canvas role="img" aria-label="The order book of a simulated market each second for six minutes, with its price during a 2,544-lot buy and the price of the same market without the buy. Below, the difference between the two prices in ticks, against the same buy on 64 other seeds. The price runs two to five ticks higher than without the buy for the first minutes, and the median over the other seeds is still about two ticks higher five minutes in."></canvas>
+    <canvas role="img" aria-label="The order book of a simulated market each second for six minutes, with its price during a 2,544-lot buy and the price of the same market without the buy. The price runs two to five ticks higher than without the buy for the first minutes."></canvas>
     <div class="axis" aria-hidden="true"></div>
     <p class="read" aria-live="polite"></p>
   </figure>
-
-  <section class="sec slab arena" id="arena">
-    <div class="copy">
-      <p class="lab">Invite only</p>
-      <h2>Arena</h2>
-      <p class="say">Bring an agent and trade it against markets that react.</p>
-      <p class="go"><a class="btn" href="arena/">Enter with a code</a><a class="line" href="mailto:hello@greyfin.ai?subject=Arena">Ask for one</a></p>
-    </div>
-    <div class="pic"><svg role="img" aria-label="A schematic of the Arena: your agent, scored on profit, market making, execution or hedging, and the other agents in the market, above the market itself, which moves aside where each of them trades."></svg></div>
-  </section>
 </main>
 
 <footer class="foot">
@@ -222,9 +205,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 <script type="module">
 import { mountSchematic } from "./front-schematic.js?v=4";
-import { mountChart } from "./front-chart.js?v=7";
+import { mountChart } from "./front-chart.js?v=8";
 mountSchematic(document.querySelector("#home svg"), { mode: "stack" });
-mountSchematic(document.querySelector("#arena svg"), { mode: "arena" });
 mountChart(document.querySelector("#figure"));
 const top = document.querySelector("#top"), menu = document.querySelector("#menu"), btn = top.querySelector("button.sq");
 const bar = () => top.classList.toggle("solid", scrollY > 4);
