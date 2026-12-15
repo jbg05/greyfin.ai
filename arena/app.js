@@ -123,7 +123,7 @@ function showGate() {
   const sv = gate.querySelector(".pit");
   if (sv && !sv.dataset.on) {
     sv.dataset.on = "1";
-    import("./pit.js?v=3").then((m) => m.mountPit(sv)).catch(() => {});
+    import("./pit.js?v=4").then((m) => m.mountPit(sv)).catch(() => {});
   }
 }
 

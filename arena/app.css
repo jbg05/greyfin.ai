@@ -124,7 +124,7 @@ figcaption .what, .cap-i { font: 14px/1.45 var(--font-serif); color: var(--ink-2
 #gate h1:focus { outline: none; }
 #gate h1 span { margin-right: -.013em; visibility: hidden; } #gate.faced h1 span { visibility: visible; }  /* the word ends on the margin, and waits for its face */
 /* the Arena's mark: the pit from above, open at the gate, the agent in the middle. On this page its centre is sand:
-   the one green point is the figure in the wall's gate */
+   nothing here is green */
 .pitmark { flex: none; overflow: visible; }
 .pitmark .you { fill: var(--you, currentColor); }
 #gate h1 .pitmark { width: .69em; height: .69em; stroke-linejoin: miter; --you: currentColor; }
