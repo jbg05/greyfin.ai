@@ -26,8 +26,9 @@ export const drawn = { root: 1, first: 20, replies: N2, thirds: LEAVES };
 
 export function mountTree(cv, opts = {}) {
   /* turn: the angle the game's first move points along (0 is east). ring: the weight of a hairline circle round the
-     disc, 0 for none. core: how much of a tuft's middle is left open, so 25 hairs do not pile into a blot */
-  const o = { turn: 0, align: "centre", ring: 0, core: 0.22, seconds: 2.8, point: true, onpoint: null,
+     disc, 0 for none. core: how much of a tuft's middle is left open, so 25 hairs do not pile into a blot. game: false
+     leaves the played game out, for the tree alone */
+  const o = { turn: 0, align: "centre", ring: 0, core: 0.22, seconds: 2.8, point: true, onpoint: null, game: true,
     a1: 0.8, a2: 0.3, a3: 0.6, trunk: 1.5, ...opts };
   let geo = null, gkey = "", lit = -1;
 
@@ -90,6 +91,7 @@ export function mountTree(cv, opts = {}) {
     };
     pass(-1);
     if (lit >= 0 && p >= 1) pass(lit);
+    if (!o.game) return;
     /* the game: root, 1.e4, c6, 2.d4 */
     const hx = hub[2 * G1], hy = hub[2 * G1 + 1], nx = node[2 * GQ], ny = node[2 * GQ + 1], t3 = g3(GQ);
     g.globalAlpha = 1; g.lineWidth = o.trunk; g.beginPath(); g.moveTo(cx, cy);

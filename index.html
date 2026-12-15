@@ -51,9 +51,7 @@ a { color: inherit; text-decoration: none; }
 .ways a { font: 500 12px/1 var(--mono); letter-spacing: .04em; white-space: nowrap; }
 .ways .mail svg { display: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; }
 .ways .mail:hover span { text-decoration: underline; text-underline-offset: 4px; }
-.ways .enter { display: inline-grid; grid-auto-flow: column; place-items: center; gap: 9px; height: 36px; padding: 0 16px 0 13px; border: 1px solid var(--rule-2); letter-spacing: .1em; text-transform: uppercase; transition: background-color .15s, color .15s, border-color .15s; }
-/* the Arena's mark, in the one control that leads there: the pit from above, open at the gate, your agent in the middle */
-.pitmark { width: 15px; height: 15px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.6; } .pitmark .you { fill: var(--agent); stroke: none; }
+.ways .enter { display: inline-grid; place-items: center; height: 36px; padding: 0 16px; border: 1px solid var(--rule-2); letter-spacing: .1em; text-transform: uppercase; transition: background-color .15s, color .15s, border-color .15s; }
 .ways .enter:hover { background: var(--bone); border-color: var(--bone); color: var(--black); }
 
 /* squared buttons */
@@ -103,6 +101,8 @@ a { color: inherit; text-decoration: none; }
 .why .txt { grid-row: 2; margin-top: clamp(12px, 1.2vw, 20px); max-width: 30em; }
 .why .room { grid-row: 3; position: relative; min-height: clamp(200px, 22vw, 380px); margin-top: clamp(18px, 2vw, 34px); }
 .why .room canvas { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: 100%; max-height: var(--page); touch-action: pan-y; }
+/* behind the market's one line, the same tree gone dark: every line of play it does not get */
+.why .room canvas.ghost { opacity: .17; pointer-events: none; }
 /* under the tree: what it is, then the first move pointed at and the lines of play under it, then the bright path */
 .why .cap { grid-row: 4; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; column-gap: 2.2em; margin-top: 12px; }
 .why .cap span { text-wrap: pretty; } .why .cap span + span { grid-area: 2 / 1 / auto / -1; }
@@ -132,8 +132,7 @@ a { color: inherit; text-decoration: none; }
 .axis { position: relative; height: 30px; border-top: 1px solid var(--rule); }
 .axis span { position: absolute; top: 9px; padding-left: 6px; border-left: 1px solid var(--rule-2); font: 400 12px/1 var(--mono); color: var(--grey); white-space: nowrap; }
 .axis span.buy { color: var(--agent); border-left-color: var(--agent); }
-.under { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 28px; margin-top: 10px; }
-.read { display: flex; flex-wrap: wrap; gap: 0 22px; min-height: 1.5em; font: 400 12.5px/1.5 var(--mono); color: var(--grey); }
+.read { display: flex; flex-wrap: wrap; gap: 0 22px; min-height: 1.5em; margin-top: 10px; font: 400 12.5px/1.5 var(--mono); color: var(--grey); }
 .read b { font-weight: inherit; } .read .t { color: var(--bone); } .read .g { color: var(--agent); }
 @media (min-width: 1081px) { .read { min-width: 36em; } }   /* the longest readout, so the row never rewraps under the pointer */
 
@@ -151,7 +150,6 @@ a { color: inherit; text-decoration: none; }
 .parts b { display: block; font: 580 clamp(19px, 1.7vw, 28px)/1.15 var(--sans); letter-spacing: -.014em; }
 .parts li > span { display: block; color: var(--grey); font: 450 clamp(15px, 1.2vw, 20px)/1.35 var(--sans); text-wrap: pretty; }
 .parts .you b { color: var(--agent); }
-.parts .nb { white-space: nowrap; }
 .stack.wide .parts li { position: absolute; text-align: right; }
 .stack.wide .parts b { font-size: clamp(18px, min(1.55vw, 3vh), 26px); }
 .stack.wide .parts li > span { margin-top: 5px; font-size: clamp(14.5px, min(1.14vw, 2.25vh), 19px); text-wrap: balance; }
@@ -187,15 +185,12 @@ a { color: inherit; text-decoration: none; }
   :root { --say: clamp(34px, min(4.3vw, 7.6vh), 60px); --top: clamp(30px, 5.4vh, 48px); --end: 28px; }
   .why .room { min-height: 200px; } .key { margin-top: 18px; } .plot { flex-basis: 240px; } .stack { margin-top: 20px; }
 }
-@media (max-width: 1080px) {
-  .under { display: block; } .under .cap { margin-top: 6px; }
-}
 @media (max-width: 760px) {
   :root { --strip: 56px; --say: clamp(28px, 8.8vw, 46px); --txt: 16px; --top: 52px; --end: 60px; }
   .strip:not(.on) .ways { opacity: 0; visibility: hidden; }
   .ways { gap: 10px; } .ways .mail { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--rule-2); }
   .ways .mail span { display: none; } .ways .mail svg { display: block; }
-  .ways .enter { gap: 8px; padding: 0 13px 0 11px; font-size: 11.5px; }
+  .ways .enter { padding: 0 13px; font-size: 11.5px; }
   .hero { min-height: 100vh; min-height: 100svh; grid-template-rows: auto minmax(170px, 1fr) auto; padding: max(26px, env(safe-area-inset-top) + 14px) 0 26px; }
   .trace { margin: 20px 0; }
   .base { display: block; }
@@ -225,7 +220,7 @@ a { color: inherit; text-decoration: none; }
   <a class="mark" href="./"><svg class="fin" viewBox="4 3 24 23" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z"/></svg>Greyfin</a>
   <nav class="ways" aria-label="Greyfin">
     <a class="mail" href="mailto:hello@greyfin.ai" aria-label="Email hello@greyfin.ai"><span>hello@greyfin.ai</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13"/><path d="M3.5 6l8.5 7 8.5-7"/></svg></a>
-    <a class="enter" href="arena/"><svg class="pitmark" viewBox="0 0 32 32" aria-hidden="true"><path d="M19.2 29.3L21.51 29.3L29.3 21.51L29.3 10.49L21.51 2.7L10.49 2.7L2.7 10.49L2.7 21.51L10.49 29.3L12.8 29.3"/><path d="M23.76 19.21L19.21 23.76L12.79 23.76L8.24 19.21L8.24 12.79L12.79 8.24L19.21 8.24L23.76 12.79Z"/><circle class="you" cx="16" cy="16" r="2.6"/></svg>Enter the Arena</a>
+    <a class="enter" href="arena/">Enter the Arena</a>
   </nav>
 </header>
 
@@ -253,7 +248,7 @@ a { color: inherit; text-decoration: none; }
     <h2 class="line b">A market happens once.</h2>
     <p class="txt b">Its history is a recording that ignores your orders. The live market charges for every mistake.</p>
     <figure class="pic b">
-      <div class="room"><canvas id="path" role="img" aria-label="A market: one path"></canvas></div>
+      <div class="room"><canvas class="ghost" aria-hidden="true"></canvas><canvas id="path" role="img" aria-label="A market: one path"></canvas></div>
     </figure>
   </section>
 
@@ -268,10 +263,7 @@ a { color: inherit; text-decoration: none; }
     </div>
     <div class="plot"><canvas role="img" aria-labelledby="proof"></canvas></div>
     <div class="axis" aria-hidden="true"></div>
-    <div class="under">
-      <p class="read" aria-live="polite"></p>
-      <p class="cap">An asset near $100 in <span style="white-space:nowrap">one-cent</span> ticks and <span style="white-space:nowrap">one-unit</span> lots. Same seed, same market, <span style="white-space:nowrap">bit for bit.</span></p>
-    </div>
+    <p class="read" aria-live="polite"></p>
   </figure>
 
   <section class="band how" id="simulator">
@@ -279,10 +271,10 @@ a { color: inherit; text-decoration: none; }
     <div class="stack">
       <svg aria-hidden="true"></svg>
       <ul class="parts">
-        <li class="you"><b>Your agent</b><span>An LLM, an RL policy or plain code.</span></li>
-        <li><b>The crowd</b><span>Queue-reactive liquidity, Hawkes noise takers, <span class="nb">Avellaneda-Stoikov</span> market makers, informed traders, trend followers, contrarians.</span></li>
-        <li><b>Matching engine</b><span>Price-time queues, latency and fees.</span></li>
-        <li><b>Grader</b><span>Markouts on every fill. Tested against known reward hacks.</span></li>
+        <li class="you"><b>Your agent</b><span>An LLM, an RL policy or plain code</span></li>
+        <li><b>The crowd</b><span>Market makers, informed traders, trend followers and noise</span></li>
+        <li><b>Matching engine</b><span>Price-time priority on a nanosecond clock, with latency and fees</span></li>
+        <li><b>Grader</b><span>Markouts on every fill, 100 ms to 60 s</span></li>
       </ul>
     </div>
   </section>
@@ -325,6 +317,8 @@ window.why = {
   tree: mountTree(document.querySelector("#tree"), { align: "left", ring: 0.42,
     onpoint: (m) => { lit.textContent = m ? `1. ${m.move}   ${m.lines.toLocaleString("en-US")} of 8,902` : ""; } }),
   path: mountOne(document.querySelector("#path"), { align: "left", ring: 0.42 }),
+  /* the ring is the path's own: this tree only keeps the room for it, so it is the size of the one on the left */
+  ghost: mountTree(document.querySelector(".why .ghost"), { align: "left", ring: 0.001, point: false, game: false }),
 };
 window.line = mountLine(document.querySelector(".trace canvas"), { minutes: true, rings: 4 });
 mountChart(document.querySelector("#figure"));
