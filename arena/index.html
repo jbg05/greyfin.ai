@@ -13,13 +13,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..800&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="app.css?v=8">
+<link rel="stylesheet" href="app.css?v=9">
 <link rel="stylesheet" href="views.css?v=5">
 <script>try { const t = localStorage.getItem("gf-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
 <div id="gate">
-  <!-- the Arena's code page: the end of greyfin.ai, under the site's own bar, the code on a panel beside the Arena drawn -->
+  <!-- the Arena's code page: its mark and word and the code box on a panel, beside the Arena drawn as a pit -->
   <header class="bar site">
     <div class="in">
       <a class="brand" href="https://greyfin.ai/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a>
@@ -29,7 +29,7 @@
   <div class="g-in">
     <form id="open" autocomplete="off" novalidate>
       <p class="g-label"></p>
-      <h1 tabindex="-1"></h1>
+      <h1 tabindex="-1"><svg class="pitmark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M19.2 29.3L21.51 29.3L29.3 21.51L29.3 10.49L21.51 2.7L10.49 2.7L2.7 10.49L2.7 21.51L10.49 29.3L12.8 29.3"/><path d="M23.76 19.21L19.21 23.76L12.79 23.76L8.24 19.21L8.24 12.79L12.79 8.24L19.21 8.24L23.76 12.79Z"/><circle class="you" cx="16" cy="16" r="2.6" fill="currentColor" stroke="none"/></svg><span></span></h1>
       <p class="lede"></p>
       <label for="code"></label>
       <div class="key">
@@ -38,7 +38,7 @@
       </div>
       <p class="say" id="say" role="status" aria-live="polite"></p>
     </form>
-    <div class="g-pic"><svg class="sch" aria-hidden="true"></svg></div>
+    <div class="g-pic"><svg class="pit" aria-hidden="true"></svg></div>
   </div>
   <footer class="site-foot">
     <div class="in">
@@ -51,7 +51,7 @@
 <div id="app" hidden>
   <header class="bar">
     <div class="in">
-      <span class="brand"><a class="home" href="https://greyfin.ai/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a><span class="slash" aria-hidden="true">/</span><a class="sub" href="#home">Arena</a></span>
+      <span class="brand"><a class="home" href="https://greyfin.ai/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a><span class="slash" aria-hidden="true">/</span><a class="sub" href="#home"><svg class="pitmark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M19.2 29.3L21.51 29.3L29.3 21.51L29.3 10.49L21.51 2.7L10.49 2.7L2.7 10.49L2.7 21.51L10.49 29.3L12.8 29.3"/><path d="M23.76 19.21L19.21 23.76L12.79 23.76L8.24 19.21L8.24 12.79L12.79 8.24L19.21 8.24L23.76 12.79Z"/><circle class="you" cx="16" cy="16" r="2.6" fill="currentColor" stroke="none"/></svg>Arena</a></span>
       <nav aria-label="Arena">
         <a href="#markets">Markets</a>
         <a href="#labs">Environments</a>
@@ -92,6 +92,6 @@
     </div>
   </footer>
 </div>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>

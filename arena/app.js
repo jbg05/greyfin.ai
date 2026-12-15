@@ -20,7 +20,7 @@ const loaded = new Map();
 const root = document.documentElement;
 const gate = $("#gate"), app = $("#app"), form = $("#open"), input = $("#code"), say = $("#say");
 $("#open .g-label").textContent = t("gate", "invite");
-$("#open h1").textContent = t("gate", "title");
+$("#open h1 span").textContent = t("gate", "title");
 $("#open .lede").textContent = t("gate", "lede");
 $("#open label").textContent = t("gate", "code");
 input.placeholder = t("gate", "code_hint");
@@ -115,15 +115,15 @@ async function ops() {
 }
 
 /* ---------- the gate ---------- */
-/* shown once no kept code opened the Arena (until then the page is the bar alone): the end of greyfin.ai, the word
-   and the code box on a panel, with the front page's drawing of the Arena beside them */
+/* shown once no kept code opened the Arena (until then the page is the bar alone): the mark, the word and the code
+   box on a panel, with the Arena drawn as a pit beside them */
 function showGate() {
   document.title = `${t("gate", "title_short")} · Greyfin`;
   gate.classList.add("ready");
-  const sv = gate.querySelector(".sch");
+  const sv = gate.querySelector(".pit");
   if (sv && !sv.dataset.on) {
     sv.dataset.on = "1";
-    import("../front-schematic.js?v=4").then((m) => m.mountSchematic(sv, { mode: "arena" })).catch(() => {});
+    import("./pit.js?v=1").then((m) => m.mountPit(sv)).catch(() => {});
   }
 }
 

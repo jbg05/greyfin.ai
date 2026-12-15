@@ -79,12 +79,15 @@ figcaption .what, .cap-i { font: 14px/1.45 var(--font-serif); color: var(--ink-2
 @media (max-width: 760px) { h1 { font-size: 32px; } h2 { font-size: 23px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-/* ---------- the gate: where greyfin.ai ends (its Arena section), under the site's own bar: the code on a slate panel,
-   the Arena drawn beside it (../front-schematic.js; without it the panel is the words alone) ---------- */
+/* ---------- the gate: the Arena's own page, reached from greyfin.ai: its mark and word and the code box on a panel,
+   the Arena drawn beside them as a pit (pit.js; without it the panel is the words alone). The Arena has its own
+   colours, sand ink on a warm dark page where the site is white on slate: the variables below, which the page, the
+   panel and the drawing all read ---------- */
 @view-transition { navigation: auto; }
-#gate { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; overflow: hidden; color: #eef2f3;
-  background: #07090b; color-scheme: dark; --edge: clamp(12px, 2.2vw, 32px); --pad: clamp(24px, 3.4vw, 52px);
-  --ink: #eef2f3; --ink-2: #9ba6aa; --ink-3: #7d888d; --rule: rgb(238 242 243 / .14); --rule-2: rgb(238 242 243 / .32); --ask: #ff9b82; }
+#gate { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; overflow: hidden; color: var(--ink);
+  background: var(--page); color-scheme: dark; --edge: clamp(12px, 2.2vw, 32px); --pad: clamp(24px, 3.4vw, 52px);
+  --page: #0b0a08; --panel: #1f1c17; --field: #171511; --on-ink: #0b0a08; --you: #6af2b0;
+  --ink: #ead9b0; --ink-2: #a99d82; --ink-3: #8a806b; --rule: rgb(234 217 176 / .16); --rule-2: rgb(234 217 176 / .36); --ask: #ff9b82; }
 /* the grain the front page has, so the black has a surface */
 #gate::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .06;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -95,31 +98,35 @@ figcaption .what, .cap-i { font: 14px/1.45 var(--font-serif); color: var(--ink-2
 #gate header.bar .brand { font-stretch: 112%; font-weight: 640; font-size: clamp(16px, 1.2vw, 19px); gap: .5em; }
 #gate header.bar .brand svg { width: 1.15em; height: 1.15em; }
 #gate header.bar nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 30px); }
-#gate header.bar nav a { display: inline-grid; place-items: center; height: 40px; border: 1px solid rgb(238 242 243 / .72); color: var(--ink); font: 450 15px/1 var(--font-ui); transition: background-color .15s, color .15s; }
-#gate header.bar nav a.cta { padding: 0 clamp(18px, 3.6vw, 56px); background: transparent; border-radius: 0; } #gate header.bar nav a.cta:hover { background: var(--ink); color: #07090b; }
-#gate header.bar nav a.sq { width: 40px; } #gate header.bar nav a.sq:hover { background: rgb(238 242 243 / .1); } #gate header.bar nav a.sq svg { width: 17px; height: 17px; }
+#gate header.bar nav a { display: inline-grid; place-items: center; height: 40px; border: 1px solid color-mix(in srgb, var(--ink) 72%, transparent); color: var(--ink); font: 450 15px/1 var(--font-ui); transition: background-color .15s, color .15s; }
+#gate header.bar nav a.cta { padding: 0 clamp(18px, 3.6vw, 56px); background: transparent; border-radius: 0; } #gate header.bar nav a.cta:hover { background: var(--ink); color: var(--page); }
+#gate header.bar nav a.sq { width: 40px; } #gate header.bar nav a.sq:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); } #gate header.bar nav a.sq svg { width: 17px; height: 17px; }
 #gate .g-in { position: relative; z-index: 1; flex: 1; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 40px;
-  margin: 0 var(--edge); padding: var(--pad); background: #1b1f22; border-radius: 6px; }
+  margin: 0 var(--edge); padding: var(--pad); background: var(--panel); color: var(--ink); border-radius: 6px; }
 #gate form { display: flex; flex-direction: column; align-items: flex-start; width: 100%; }
 #gate .g-label { font: 450 clamp(16px, 1.35vw, 20px)/1 var(--font-ui); letter-spacing: .02em; text-transform: uppercase; color: var(--ink); }
-#gate h1 { margin-top: clamp(22px, 3.6vh, 44px); font: 470 clamp(72px, 9.4vw, 176px)/.9 var(--font-ui); letter-spacing: -.045em; view-transition-name: arena-word; }
+#gate h1 { margin-top: clamp(22px, 3.6vh, 44px); font: 470 clamp(72px, 9.4vw, 176px)/.9 var(--font-ui); letter-spacing: -.045em; display: flex; align-items: center; gap: .15em; }
+/* the Arena's mark: the pit from above, open at the gate, the agent in the middle */
+.pitmark { flex: none; overflow: visible; }
+.pitmark .you { fill: var(--you, currentColor); }
+#gate h1 .pitmark { width: .74em; height: .74em; margin-top: .06em; }
 #gate h1:focus { outline: none; }
 #gate .lede { margin-top: .9em; max-width: 19em; font: clamp(18px, 1.5vw, 25px)/1.3 var(--font-ui); color: var(--ink-2); text-wrap: pretty; }
 #gate label { margin-top: auto; padding-top: 36px; font: 500 11.5px/1 var(--font-code); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
 #gate .key { display: flex; gap: 0; width: min(100%, 440px); margin-top: 10px; }
-#gate input { flex: 1; min-width: 0; height: 46px; padding: 0 16px; border: 1px solid var(--rule-2); border-right: 0; border-radius: 0; background: #15181b;
+#gate input { flex: 1; min-width: 0; height: 46px; padding: 0 16px; border: 1px solid var(--rule-2); border-right: 0; border-radius: 0; background: var(--field);
   color: var(--ink); font: 15px var(--font-code); letter-spacing: .04em; transition: border-color .15s; }
 #gate input::placeholder { color: var(--ink-3); }
 #gate input:focus { outline: none; border-color: var(--ink); }
-#gate .key button { height: 46px; padding: 0 24px; border-radius: 0; background: var(--ink); color: #07090b; font: 450 15px/1 var(--font-ui); transition: background .15s; }
-#gate .key button:hover { background: #fff; }
+#gate .key button { height: 46px; padding: 0 24px; border-radius: 0; background: var(--ink); color: var(--on-ink); font: 450 15px/1 var(--font-ui); transition: background .15s; }
+#gate .key button:hover { background: color-mix(in srgb, var(--ink) 84%, var(--panel)); }
 #gate .key.no input { border-color: var(--ask); }
 #gate form.busy input, #gate form.busy button { opacity: .55; }
 #gate .say { max-width: 440px; margin-top: 14px; min-height: 3em; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
 #gate .say.no { color: var(--ask); }
 #gate .say a { color: var(--ink-2); text-decoration-color: var(--rule-2); }
 #gate .g-pic { position: relative; min-height: 0; }
-#gate .g-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+#gate .g-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; color: var(--ink); }
 #gate .site-foot { position: relative; z-index: 1; border-top: 0; }
 #gate .site-foot .in { max-width: none; padding: 22px calc(var(--edge) + var(--pad)) max(28px, env(safe-area-inset-bottom)); align-items: center; }
 #gate .site-foot .backed { color: var(--ink-3); }
@@ -146,7 +153,8 @@ figcaption .what, .cap-i { font: 14px/1.45 var(--font-serif); color: var(--ink-2
 .brand a { color: inherit; text-decoration: none; }
 .brand .home { display: inline-flex; align-items: center; gap: 8px; }
 .brand .slash { margin: 0 -2px; font-weight: 400; color: var(--rule-2); }
-.brand .sub { font-weight: 400; color: var(--ink-2); }
+.brand .sub { display: inline-flex; align-items: center; gap: 7px; font-weight: 400; color: var(--ink-2); }
+.brand .sub .pitmark { width: 16px; height: 16px; --you: var(--accent); }
 .brand .sub:hover { color: var(--ink); }
 header.bar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--rule); }
 body[data-view="home"] header.bar { position: absolute; left: 0; right: 0; background: transparent; border-bottom-color: transparent;
