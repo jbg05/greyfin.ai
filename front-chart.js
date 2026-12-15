@@ -1,10 +1,13 @@
 /* The front page's chart: one simulated market played twice from the same start, once with a 2,544-lot buy and once
    without it (front-figure.js, from greyfin scripts/site_figure.py). Above, the run with the buy: its resting orders a
-   second at a time (bids darker than offers, both darker for more size), its price through them, the price without the
-   buy dashed beside it, and the buy's fills. The second in focus marks both runs and tags the gap between them. */
+   second at a time, a one-pixel rule on each price level (bids brighter than offers, both brighter for more size), its
+   price through them, the price without the buy dashed beside it, and the buy's fills. The second in focus marks both
+   runs and tags the gap between them. */
 import fig from "./front-figure.js";
 
 const n = fig.t.length, dt = fig.t[1] - fig.t[0], iBuy = fig.t.indexOf(0), tick = fig.tick_bp;
+/* the market opens a minute before the buy: the data's seconds before that repeat its first price and are never drawn */
+const iOpen = Math.max(0, fig.t.indexOf(-60000));
 const gap = (i) => (fig.mid[i] == null || fig.without[i] == null ? null : (fig.mid[i] - fig.without[i]) / tick);
 const bought = fig.fills.reduce((a, f) => (a.push((a.at(-1) || 0) + f[2]), a), []);
 const qmax = Math.max(...fig.fills.map((f) => f[2]));
@@ -29,7 +32,7 @@ export function mountChart(box) {
   /* the window shown at this width (a little before the buy, then to the end of the run) and the plot's width, less
      the gutter the price labels sit in on the right */
   function layout(w) {
-    const i0 = Math.max(0, iBuy - Math.round((w < 640 ? 15 : 40) * 1000 / dt)), i1 = n - 1, G = w < 640 ? 30 : 40;
+    const i0 = Math.max(iOpen, iBuy - Math.round((w < 640 ? 15 : 40) * 1000 / dt)), i1 = n - 1, G = w < 640 ? 30 : 40;
     const t0 = fig.t[i0], span = fig.t[i1] + dt - t0, pw = w - G;
     let lo = Infinity, hi = -Infinity;
     for (let i = i0; i <= i1; i++)
@@ -58,7 +61,7 @@ export function mountChart(box) {
     const small = w < 640, ph = h;
     const { pw, i0, i1, t0, span, lo, hi } = L;
     const X = (ms) => ((ms - t0) / span) * pw, Y = (p) => ph - ((p - lo) / (hi - lo)) * ph;
-    const last = Math.min(i1, i0 + shown - 1), sec = X(dt) - X(0), th = Math.abs(Y(tick) - Y(0));
+    const last = Math.min(i1, i0 + shown - 1), sec = X(dt) - X(0);
     const mono = (px) => `${px}px ${v("--mono") || MONO}`;
     const fs = small ? 10.5 : 11.5;
 
@@ -72,22 +75,23 @@ export function mountChart(box) {
     if (!small) { g.textBaseline = "top"; g.fillText("ticks", w, 0); }
     g.textAlign = "left";
 
-    /* resting orders, a cell a second a price level: bids darker than offers, both darker for more size and fading out
-       over the last levels of the recorded depth */
+    /* resting orders, a rule a second a price level: one pixel on the level's tick, cut on whole pixels so nothing is
+       smoothed between seconds or levels. Bids brighter than offers, both brighter for more size and fading out over
+       the last levels of the recorded depth */
     g.save(); g.beginPath(); g.rect(0, 0, pw, ph); g.clip();
-    const B = 20, paths = Array.from({ length: B }, () => new Path2D()), amax = 0.34;
-    const gy = th >= 6 ? 1.5 : th >= 3 ? 1 : 0;
+    const B = 20, paths = Array.from({ length: B }, () => new Path2D()), amax = 0.7;
+    const snap = (x) => Math.round(x * dpr) / dpr;
     for (let i = i0; i <= last; i++) {
-      const x0 = X(fig.t[i]);
+      const x0 = snap(X(fig.t[i])), x1 = snap(X(fig.t[i] + dt));
       for (const [side, [px, q]] of [[1, fig.bids[i]], [0.62, fig.asks[i]]]) for (let j = 0; j < px.length; j++) {
-        const y = Y(px[j]); if (y < -th || y > ph + th) continue;
+        const y = Math.round(Y(px[j])); if (y < 0 || y >= ph) continue;
         const edge = Math.min(1, (px.length - j) / 3.5);
         const a = side * edge * Math.pow(Math.min(1, q[j] / 110), 0.8) * (1 - 0.35 * j / px.length);
         if (a <= 0.02) continue;
-        paths[Math.min(B - 1, Math.floor(a * B))].rect(x0, y - th / 2 + gy / 2, sec + 0.35, Math.max(0.6, th - gy));
+        paths[Math.min(B - 1, Math.floor(a * B))].rect(x0, y, x1 - x0, 1);
       }
     }
-    paths.forEach((p, b) => { g.fillStyle = rgba(ink, 0.02 + amax * (b / (B - 1))); g.fill(p); });
+    paths.forEach((p, b) => { g.fillStyle = rgba(ink, 0.05 + amax * (b / (B - 1))); g.fill(p); });
 
     const steps = (get, from, to, Yf) => {
       const p = new Path2D(); let on = false;
@@ -102,10 +106,10 @@ export function mountChart(box) {
     g.lineJoin = "miter";
     const without = steps((i) => (i >= iBuy ? fig.without[i] : null), iBuy, last, Y);
     g.setLineDash([4, 3]); g.strokeStyle = rgba(bg, 0.85); g.lineWidth = 3.5; g.stroke(without);
-    g.strokeStyle = ink2; g.lineWidth = 1.4; g.stroke(without); g.setLineDash([]);
+    g.strokeStyle = ink2; g.lineWidth = small ? 1 : 1.4; g.stroke(without); g.setLineDash([]);
     const withBuy = steps((i) => fig.mid[i], i0, last, Y);
-    g.strokeStyle = rgba(bg, 0.75); g.lineWidth = 4; g.stroke(withBuy);
-    g.strokeStyle = ink; g.lineWidth = 1.75; g.stroke(withBuy);
+    g.strokeStyle = rgba(bg, 0.75); g.lineWidth = small ? 3 : 4; g.stroke(withBuy);
+    g.strokeStyle = ink; g.lineWidth = small ? 1.2 : 1.75; g.stroke(withBuy);
     g.fillStyle = acc;
     for (const [ms, px, q] of fig.fills) {
       if (ms > fig.t[last] + dt) break;
@@ -137,8 +141,8 @@ export function mountChart(box) {
           g.font = mono(fs + 1); g.textAlign = "left"; g.textBaseline = "middle";
           const tw = g.measureText(txt).width + 16, ty = Math.max(14, Math.min(ya, yb) - 24);
           const tx = x + 12 + tw > pw ? x - 12 - tw : x + 12;
-          g.fillStyle = rgba(bg, 0.92); g.fillRect(tx, ty - 11, tw, 22);
-          g.strokeStyle = rgba(acc, 0.55); g.lineWidth = 1; g.strokeRect(Math.round(tx) + 0.5, Math.round(ty - 11) + 0.5, Math.round(tw) - 1, 21);
+          const b0 = Math.min(tx + 3, x + 2), b1 = Math.max(tx + tw - 3, x - 2);   // cleared as far as the second's rule
+          g.fillStyle = rgba(bg, 0.92); g.fillRect(b0, ty - 9, b1 - b0, 18);
           g.fillStyle = acc; g.fillText(txt, tx + 8, ty + 0.5);
         }
       }
@@ -154,10 +158,10 @@ export function mountChart(box) {
     if (i === said) return;
     said = i;
     const ms = fig.t[i];
-    if (ms < 0) { read.replaceChildren(part("t", `−${clock(-ms)}`), "   before the buy, both runs the same"); return; }
+    if (ms < 0) { read.replaceChildren(part("t", `−${clock(-ms)}`), part("", "before the buy, both runs the same")); return; }
     const d = Math.round(gap(i) * 2) / 2, k = fig.fills.findLastIndex((f) => f[0] <= ms);
-    read.replaceChildren(part("t", clock(ms)), "   ", part("g", `${ticks(d)} vs without`),
-      `   ${lots(k < 0 ? 0 : bought[k])} / ${lots(fig.qty)} lots bought`);
+    read.replaceChildren(part("t", clock(ms)), part("g", `${ticks(d)} vs without`),
+      part("", `${lots(k < 0 ? 0 : bought[k])} / ${lots(fig.qty)} lots bought`));
   }
 
   const pick = (e) => {

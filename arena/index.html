@@ -19,33 +19,37 @@
 </head>
 <body>
 <div id="gate">
-  <!-- the Arena's code page: its mark and word and the code box on a panel, beside the Arena drawn as a pit -->
+  <!-- the Arena's code page, in the site's hand and the Arena's colours: its name margin to margin, its outer wall drawn
+       under the name, and bottom right, from the centre line, what it is and the box for a code -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <script>{ const g = document.getElementById("gate"), on = () => g.classList.add("faced"); (document.fonts ? document.fonts.load('800 100px "Archivo"') : Promise.resolve()).finally(on); setTimeout(on, 2500); }</script>
   <header class="bar site">
     <div class="in">
-      <a class="brand" href="https://greyfin.ai/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a>
-      <nav aria-label="Greyfin"><a class="cta" href="https://greyfin.ai/">greyfin.ai</a><a class="sq mail" href="mailto:hello@greyfin.ai?subject=Arena" aria-label="Email hello@greyfin.ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13"/><path d="M3.5 6l8.5 7 8.5-7"/></svg></a></nav>
+      <a class="brand" href="https://greyfin.ai/"><svg viewBox="4 3 24 23" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a>
+      <nav aria-label="Greyfin"><a class="sq mail" href="mailto:hello@greyfin.ai?subject=Arena" aria-label="Email hello@greyfin.ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13"/><path d="M3.5 6l8.5 7 8.5-7"/></svg></a><a class="cta" href="https://greyfin.ai/">greyfin.ai</a></nav>
     </div>
   </header>
-  <div class="g-in">
-    <form id="open" autocomplete="off" novalidate>
-      <p class="g-label"></p>
-      <h1 tabindex="-1"><svg class="pitmark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M19.2 29.3L21.51 29.3L29.3 21.51L29.3 10.49L21.51 2.7L10.49 2.7L2.7 10.49L2.7 21.51L10.49 29.3L12.8 29.3"/><path d="M23.76 19.21L19.21 23.76L12.79 23.76L8.24 19.21L8.24 12.79L12.79 8.24L19.21 8.24L23.76 12.79Z"/><circle class="you" cx="16" cy="16" r="2.6" fill="currentColor" stroke="none"/></svg><span></span></h1>
-      <p class="lede"></p>
-      <label for="code"></label>
-      <div class="key">
-        <input id="code" name="code" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" enterkeyhint="go">
-        <button type="submit">Open</button>
-      </div>
-      <p class="say" id="say" role="status" aria-live="polite"></p>
-    </form>
+  <form id="open" autocomplete="off" novalidate>
+    <!-- the mark here is its display cut: the same wall, inner octagon and centre point, drawn heavy to stand beside the word -->
+    <h1 tabindex="-1"><svg class="pitmark" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-width="4.8" d="M19.3 29.6L21.63 29.6L29.6 21.63L29.6 10.37L21.63 2.4L10.37 2.4L2.4 10.37L2.4 21.63L10.37 29.6L12.7 29.6"/><path stroke-width="3.4" d="M12.98 8.7L19.02 8.7L23.3 12.98L23.3 19.02L19.02 23.3L12.98 23.3L8.7 19.02L8.7 12.98Z"/><circle class="you" cx="16" cy="16" r="3" fill="currentColor" stroke="none"/></svg><span></span></h1>
     <div class="g-pic"><svg class="pit" aria-hidden="true"></svg></div>
-  </div>
-  <footer class="site-foot">
-    <div class="in">
-      <span class="yc">Backed by <i class="y">Y</i>Combinator</span><span class="backed">© 2026 Greyfin, Inc.</span>
-      <nav aria-label="More"><a href="https://greyfin.ai/">greyfin.ai</a><a href="https://greyfin.ai/arena/terms.txt">Terms</a></nav>
+    <div class="g-base">
+      <div class="g-say">
+        <p class="g-label"></p>
+        <p class="lede"></p>
+        <label for="code"></label>
+        <div class="key">
+          <input id="code" name="code" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" enterkeyhint="go">
+          <button type="submit">Open</button>
+        </div>
+        <p class="say" id="say" role="status" aria-live="polite"></p>
+      </div>
+      <footer class="g-foot">
+        <span class="yc">Backed by <i class="y">Y</i>Combinator</span>
+        <p class="fine"><span>© 2026 Greyfin, Inc.</span><a href="https://greyfin.ai/">greyfin.ai</a><a href="https://greyfin.ai/arena/terms.txt">Terms</a></p>
+      </footer>
     </div>
-  </footer>
+  </form>
 </div>
 
 <div id="app" hidden>

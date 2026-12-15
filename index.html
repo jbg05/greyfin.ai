@@ -4,220 +4,340 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Greyfin · Reactive simulators for trading agents</title>
-<meta name="description" content="Greyfin builds reactive market simulators, where every other trader reacts to your agent, and RL environments on top of them. Backed by Y Combinator.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://greyfin.ai/"><meta property="og:title" content="Greyfin"><meta property="og:description" content="Reactive market simulators and RL environments for trading agents. Backed by Y Combinator."><meta property="og:image" content="https://greyfin.ai/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Greyfin. The market trades back."><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#07090b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath%7Bfill:%2310191d%7D%40media %28prefers-color-scheme:dark%29%7Bpath%7Bfill:%23e7ecee%7D%7D%3C/style%3E%3Cpath d='M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z'/%3E%3C/svg%3E">
+<meta name="description" content="Reactive simulators and RL environments for trading agents. Backed by Y Combinator.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://greyfin.ai/"><meta property="og:title" content="Greyfin"><meta property="og:description" content="Reactive simulators and RL environments for trading agents. Backed by Y Combinator."><meta property="og:image" content="https://greyfin.ai/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Greyfin"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070707">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath%7Bfill:%23070707%7D%40media %28prefers-color-scheme:dark%29%7Bpath%7Bfill:%23efece4%7D%7D%3C/style%3E%3Cpath d='M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..800&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="prefetch" href="arena/">
 <style>
-/* Near-black with a film of grain; the content sits on slate panels, the way a drawing sits on a board. The pictures are
-   line schematics of the simulator and one simulated session's chart. Labels are plain uppercase, headlines mixed case,
-   the controls square. The one colour that isn't grey is the agent's green; YC's orange is YC's. */
+/* Black and bone. The name is the only giant thing and it is whole: the fin and GREYFIN set as wide as the margins
+   allow. Under the first screen come four more, each a screen tall and each opening the same way: a hairline, the
+   same air, one large line in the statement's size and weight, then one drawing. Sentences in Archivo at its normal
+   width, notes in Plex Mono, one twelve-column grid whose centre line the right-hand blocks start from. One green,
+   for your agent. YC's orange is YC's. */
 :root {
-  --ink: #07090b; --slab: #1b1f22; --plate: #1f2427; --foam: #eef2f3; --fg-2: #9ba6aa; --fg-3: #6e797e;
-  --line: rgb(238 242 243 / .14); --line-2: rgb(238 242 243 / .3); --edge-c: rgb(238 242 243 / .72); --agent: #6af2b0; --yc: #f26522;
-  --sans: "Mona Sans", "Helvetica Neue", Arial, sans-serif; --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --edge: clamp(12px, 2.2vw, 32px); --pad: clamp(24px, 3.4vw, 52px); --bar: 84px; color-scheme: dark;
+  --black: #070707; --bone: #efece4; --grey: #a5a197; --rule: rgb(239 236 228 / .17); --rule-2: rgb(239 236 228 / .42);
+  --agent: #6af2b0; --yc: #f26522; --twin: #99958b; --twin-dash: 1.5 3; --strand: rgb(239 236 228 / .16);
+  --sans: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif; --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --m: clamp(20px, 2.25vw, 44px); --g: clamp(12px, 1.7vw, 28px); --strip: 72px;
+  --say: clamp(40px, 4.3vw, 76px); --txt: clamp(16px, 1.42vw, 24px);
+  --top: clamp(44px, 5vw, 92px); --end: clamp(28px, 3.2vw, 56px);
+  /* a screen: what is left under the strip, and never the whole of a tall narrow window */
+  --scr: max(528px, min(100svh, max(900px, 64vw)) - var(--strip));
+  color-scheme: dark;
 }
-@view-transition { navigation: auto; }
 * { box-sizing: border-box; }
-html { background: var(--ink); -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--bar) + 8px); }
-body { margin: 0; background: var(--ink); color: var(--foam); font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
-body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .06;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+html { background: var(--black); -webkit-text-size-adjust: 100%; scroll-padding-top: var(--strip); }
+body { margin: 0; background: var(--black); color: var(--bone); font: 450 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ul, figure { margin: 0; } ul { padding: 0; list-style: none; }
 a { color: inherit; text-decoration: none; }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-::selection { background: var(--foam); color: var(--ink); }
-.slab { position: relative; background: var(--slab); border-radius: 6px; }
-.lab { font: 450 clamp(16px, 1.35vw, 20px)/1 var(--sans); letter-spacing: .02em; text-transform: uppercase; }
-.note { font: 500 12px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3); }
+:focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; }
+::selection { background: var(--bone); color: var(--black); }
+.fin { display: block; fill: currentColor; }
+.arw { flex: none; width: 15px; height: 9px; fill: none; stroke: currentColor; stroke-width: 1.3; }
 
-/* the bar: the name, then square controls */
-.top { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; height: var(--bar);
-  padding: env(safe-area-inset-top) var(--edge) 0; transition: background-color .25s; }
-.top.solid { background: rgb(7 9 11 / .86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-.brand { display: inline-flex; align-items: center; gap: .5em; font: 640 clamp(16px, 1.2vw, 19px)/1 var(--sans); font-stretch: 112%; letter-spacing: -.01em; }
-.brand svg { width: 1.15em; height: 1.15em; }
-.top .end { display: flex; align-items: center; gap: clamp(14px, 2vw, 30px); }
-.cta { display: inline-grid; place-items: center; height: 40px; padding: 0 clamp(18px, 3.6vw, 56px); border: 1px solid var(--edge-c); font: 450 15px/1 var(--sans); white-space: nowrap; transition: background-color .15s, color .15s; }
-.cta:hover { background: var(--foam); color: var(--ink); }
-/* the Arena's mark, the pit from above, on the way in */
-.cta { grid-auto-flow: column; gap: 10px; } .pitmark { width: 17px; height: 17px; flex: none; overflow: visible; } .pitmark .you { fill: var(--agent); }
-.sqs { display: flex; }
-.sq { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--edge-c); transition: background-color .15s; }
-.sq + .sq { border-left: 0; } .sq:hover, .sq[aria-expanded="true"] { background: rgb(238 242 243 / .1); }
-.sq svg { width: 17px; height: 17px; }
-.menu { position: fixed; z-index: 11; top: calc(var(--bar) / 2 + 24px); right: var(--edge); width: min(300px, calc(100vw - 2 * var(--edge))); background: var(--slab); border: 1px solid var(--line-2); }
-.menu[hidden] { display: none; }
-.menu a { display: flex; justify-content: space-between; align-items: center; padding: 15px 18px; border-top: 1px solid var(--line); font-size: 15px; }
-.menu a:first-child { border-top: 0; } .menu a:hover { background: rgb(238 242 243 / .06); } .menu a::after { content: ""; width: 11px; height: 11px; background: var(--fg-3); -webkit-mask: var(--arr) center / contain no-repeat; mask: var(--arr) center / contain no-repeat; }
-/* the arrow is drawn, not the ↗ character, which iOS turns into an emoji */
-:root { --arr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.3'%3E%3Cpath d='M2.5 9.5 9.5 2.5M4 2.5h5.5V8'/%3E%3C/svg%3E"); }
-.arr { display: inline-block; width: .5em; height: .5em; margin-left: .3em; vertical-align: .08em; background: currentColor; -webkit-mask: var(--arr) center / contain no-repeat; mask: var(--arr) center / contain no-repeat; }
+/* the strip: on the first screen only the two ways in, top right. On the first scroll it gets a ground, so the name
+   passes under it, and once the name is gone a small copy of it */
+.strip { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; height: var(--strip);
+  padding: env(safe-area-inset-top) var(--m) 0; border-bottom: 1px solid transparent; transition: background-color .2s, border-color .2s; }
+.strip.on { background: var(--black); border-bottom-color: var(--rule); }
+.mark { display: inline-flex; align-items: baseline; gap: .34em; font: 800 15px/1 var(--sans); font-stretch: 125%; letter-spacing: -.005em; text-transform: uppercase; }
+.mark .fin { width: .75em; height: .72em; }
+.strip .mark, .strip .ways { transition: opacity .2s, visibility 0s .2s; } .strip.named .mark, .strip.on .ways { transition: opacity .2s; }
+.strip:not(.named) .mark { opacity: 0; visibility: hidden; }
+.ways { display: flex; align-items: center; gap: clamp(14px, 1.8vw, 28px); margin-left: auto; }
+.ways a { font: 500 12px/1 var(--mono); letter-spacing: .04em; white-space: nowrap; }
+.ways .mail svg { display: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; }
+.ways .mail:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.ways .enter { display: inline-grid; grid-auto-flow: column; place-items: center; gap: 9px; height: 36px; padding: 0 16px 0 13px; border: 1px solid var(--rule-2); letter-spacing: .1em; text-transform: uppercase; transition: background-color .15s, color .15s, border-color .15s; }
+/* the Arena's mark, in the one control that leads there: the pit from above, open at the gate, your agent in the middle */
+.pitmark { width: 15px; height: 15px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.6; } .pitmark .you { fill: var(--agent); stroke: none; }
+.ways .enter:hover { background: var(--bone); border-color: var(--bone); color: var(--black); }
 
-/* buttons inside the panels */
+/* squared buttons */
 .go { display: flex; flex-wrap: wrap; gap: 12px; }
-.btn, .line { display: inline-flex; align-items: center; height: 46px; padding: 0 24px; font: 450 15px/1 var(--sans); white-space: nowrap; transition: background-color .15s, border-color .15s; }
-.btn { background: var(--foam); color: var(--ink); } .btn:hover { background: #fff; }
-.line { border: 1px solid var(--line-2); } .line:hover { border-color: var(--foam); }
+.btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 18px; height: 48px; padding: 0 20px; border: 1px solid var(--rule-2);
+  font: 500 12.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; transition: background-color .15s, color .15s, border-color .15s; }
+.btn.solid { background: var(--bone); border-color: var(--bone); color: var(--black); }
+.btn:hover { background: var(--bone); border-color: var(--bone); color: var(--black); } .btn.solid:hover { background: #fff; border-color: #fff; }
 
-.yc { display: inline-flex; align-items: center; gap: .6em; font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; color: var(--fg-2); }
-.yc .y { display: inline-grid; place-items: center; width: 19px; height: 19px; background: var(--yc); color: #fff; font: 620 13px/1 var(--sans); letter-spacing: 0; font-style: normal; }
+.yc { display: inline-flex; align-items: center; gap: .7em; font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; color: var(--bone); }
+.yc .y { display: inline-grid; place-items: center; width: 20px; height: 20px; background: var(--yc); color: #fff; font: 700 13px/1 var(--sans); letter-spacing: 0; font-style: normal; }
 
-/* the opening: one panel, the words on the left, the simulator drawn on the right */
-.hero { display: flex; height: 100svh; min-height: 640px; max-height: 1080px; padding: var(--bar) var(--edge) var(--edge); }
-.hero .slab { flex: 1; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 40px; padding: var(--pad); overflow: hidden; }
-.copy { display: flex; flex-direction: column; align-items: flex-start; }
-.hero h1 { max-width: 13em; font: 430 clamp(32px, 3.2vw, 60px)/1.08 var(--sans); letter-spacing: -.022em; text-wrap: pretty; }
-.hero h1 .arr { background: var(--fg-2); transition: background-color .15s, transform .15s; }
-.hero h1 a:hover .arr { background: var(--foam); transform: translate(.06em, -.06em); }
-.nw { white-space: nowrap; }
-.hero .go { margin-top: clamp(26px, 4vh, 40px); }
-.hero .yc { margin-top: auto; padding-top: 32px; }
-.pic { position: relative; min-height: 0; }
-.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
-.hero .copy > *, .hero .pic { animation: rise 1s cubic-bezier(.2, .7, .2, 1) both; }
-.hero .copy > :nth-child(2) { animation-delay: .08s; } .hero .copy > :nth-child(3) { animation-delay: .16s; } .hero .pic { animation-delay: .25s; }
-@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+/* the large lines, the sentences under them and the notes: one size each, on every screen */
+.line, .say h1 { font: 500 var(--say)/1.03 var(--sans); letter-spacing: -.026em; }
+.line { text-wrap: balance; }
+.txt { font: 450 var(--txt)/1.35 var(--sans); text-wrap: pretty; }
+.cap { font: 400 12.5px/1.45 var(--mono); color: var(--grey); }
 
-/* the panels below */
-.sec { margin: 0 var(--edge) var(--edge); padding: var(--pad); }
-.sec .head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin-bottom: clamp(36px, 6vh, 72px); }
-@media (max-width: 560px) { .sec .head { flex-direction: column; gap: 10px; } }
+/* the first screen: the name, an empty middle with one line across it, the statement bottom right */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(130px, 1fr) auto; min-height: 100vh; min-height: max(600px, min(100svh, max(900px, 64vw))); padding: calc(var(--strip) + 10px) 0 var(--m); }
+.name { margin: 0 var(--m); }
+.name svg { display: block; width: 100%; height: auto; overflow: visible; fill: var(--bone); }
+.name text { font: 800 100px var(--sans); font-stretch: 125%; }
+/* the name waits for its face (a moment, 2.5s at most) so it never shows in a fallback and then jumps */
+.name svg { visibility: hidden; animation: name 0s 2.5s forwards; } .faced .name svg { visibility: visible; animation: none; }
+@keyframes name { to { visibility: visible; } }
+.trace { position: relative; min-height: 0; margin: clamp(14px, 3vh, 40px) 0; }
+.trace canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.base { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); align-items: end; margin: 0 var(--m); }
+.say { grid-column: 7 / -1; grid-row: 1; }
+.base > .yc { grid-column: 1 / span 5; grid-row: 1; justify-self: start; margin-bottom: 14px; }
+.say .what { margin-top: clamp(14px, 2vh, 24px); text-wrap: balance; }
+.say .go { margin-top: clamp(22px, 3.2vh, 34px); }
 
-.who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.who .head { grid-column: 1 / -1; }
-.who .col { padding-right: clamp(28px, 4vw, 72px); }
-.who .col + .col { padding: 0 0 0 clamp(28px, 4vw, 72px); border-left: 1px solid var(--line); }
-.who h2 { font: 430 clamp(32px, 3.4vw, 60px)/1.04 var(--sans); letter-spacing: -.03em; }
-.who .lead { min-height: 2.7em; margin-top: .7em; font-size: clamp(17px, 1.35vw, 22px); line-height: 1.3; color: var(--fg-2); text-wrap: pretty; }
-.who ul { margin-top: 26px; border-top: 1px solid var(--line); }
-.who li { padding: 15px 0; border-bottom: 1px solid var(--line); text-wrap: pretty; }
+/* a screen */
+.band { display: flex; flex-direction: column; min-height: calc(100vh - var(--strip)); min-height: var(--scr); padding: var(--top) var(--m) var(--end); border-top: 1px solid var(--rule); }
 
-.chart { --bg: #1b1f22; --ink: #eef2f3; --ink-2: #a6b0b4; --ink-3: #6e797e; --rule: rgb(238 242 243 / .13); --rule-2: rgb(238 242 243 / .26); --accent: #6af2b0; --dark: 1; color: var(--foam); }
-.chart header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 64px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
-.chart h2 { font: 430 clamp(28px, 2.6vw, 46px)/1.08 var(--sans); letter-spacing: -.022em; text-wrap: balance; }
-.key { display: grid; gap: 9px; font: 12px/1.3 var(--mono); color: var(--fg-2); }
-.key span { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
-.key i { display: inline-block; }
-.key .k-with { width: 20px; border-top: 1.75px solid var(--foam); }
-.key .k-without { width: 20px; border-top: 1.5px dashed var(--fg-2); }
-.key .k-fill { width: 8px; height: 8px; border-radius: 50%; background: var(--agent); margin-inline: 6px; }
-.key .k-book { width: 20px; height: 10px; background: linear-gradient(rgb(238 242 243 / .2) 50%, rgb(238 242 243 / .34) 50%); }
-.chart canvas { display: block; width: 100%; height: clamp(320px, 46vh, 500px); margin-top: 26px; touch-action: pan-y; cursor: crosshair; }
-.axis { position: relative; height: 30px; border-top: 1px solid var(--line); }
-.axis span { position: absolute; top: 8px; padding-left: 6px; border-left: 1px solid var(--line-2); font: 12px/1 var(--mono); color: var(--fg-3); white-space: nowrap; }
-.axis span.buy { color: var(--agent); border-left-color: var(--agent); }
-.read { min-height: 3em; margin-top: 8px; font: 12.5px/1.5 var(--mono); color: var(--fg-2); white-space: pre-wrap; }
-.read b { font-weight: inherit; } .read .t { color: var(--foam); } .read .g { color: var(--agent); }
-
-
-.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 40px; padding: 26px calc(var(--edge) + var(--pad)) max(40px, env(safe-area-inset-bottom)); font-size: 14px; color: var(--fg-3); }
-.foot .brand { font-size: 16px; color: var(--foam); }
-.foot nav { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-left: auto; } .foot nav a { color: var(--fg-2); } .foot nav a:hover { color: var(--foam); }
-
-@media (max-width: 980px) { .chart header { grid-template-columns: minmax(0, 1fr); } .key { grid-template-columns: repeat(2, max-content); gap: 9px 24px; } }
-@media (max-width: 860px) {
-  :root { --bar: 64px; }
-  .cta { height: 36px; } .sq { width: 36px; height: 36px; }
-  .hero { height: auto; min-height: 0; max-height: none; }
-  .hero .slab { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .hero .pic { height: min(112vw, 620px); }
-  .hero .yc { order: 3; margin-top: 0; padding-top: 4px; }
-  .hero .slab > .pic { order: 2; } .hero .copy { display: contents; }
-  .who { grid-template-columns: minmax(0, 1fr); }
-  .who .col { padding: 0; } .who .lead { min-height: 0; } .who .col + .col { padding: 0; margin-top: 64px; border-left: 0; }
-  .chart canvas { height: 300px; } .key { grid-template-columns: minmax(0, 1fr); }
-  .foot nav { margin-left: 0; }
+/* why: a spread. The game and its tree hang from the left margin, the market and its one line from a page that ends
+   on the right margin. The same four rows in both (the line, the words, the disc, its caption), so the two discs
+   are one size: the height left over, and never wider than half the grid */
+.why { --page: calc((100vw - 2 * var(--m) - var(--g)) / 2);
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto 1fr auto; column-gap: var(--g); padding-bottom: clamp(20px, 2vw, 32px); }
+.why .pic { display: contents; }
+.why .a, .why .a > * { grid-column: 1 / span 6; } .why .b, .why .b > * { grid-column: 7 / -1; }
+/* both lines take two lines */
+.why .line { grid-row: 1; } .why .line.a { max-width: 11em; } .why .line.b { max-width: 9em; }
+.why .txt { grid-row: 2; margin-top: clamp(12px, 1.2vw, 20px); max-width: 30em; }
+.why .room { grid-row: 3; position: relative; min-height: clamp(200px, 22vw, 380px); margin-top: clamp(18px, 2vw, 34px); }
+.why .room canvas { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: 100%; max-height: var(--page); touch-action: pan-y; }
+/* under the tree: what it is, then the first move pointed at and the lines of play under it, then the bright path */
+.why .cap { grid-row: 4; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; column-gap: 2.2em; margin-top: 12px; }
+.why .cap span { text-wrap: pretty; } .why .cap span + span { grid-area: 2 / 1 / auto / -1; }
+.why .cap output { grid-area: 1 / 2; color: var(--bone); white-space: pre; }
+/* the market's line does not stop at its ring: its canvas reaches the window's edge */
+.why .b .room canvas { width: calc(100% + var(--m)); }
+@media (min-width: 1180px) {
+  /* the right page: as wide as its two lines of words (and as its disc on a very wide window), ending on the margin */
+  .why { --page: max(27.5 * var(--txt), 30vw); }
+  .why .b, .why .b > * { justify-self: end; width: min(100%, var(--page)); } .why .line.b { max-width: none; padding-right: max(0px, var(--page) - 9em); }
+  .why .txt.b { max-width: none; padding-right: max(0px, var(--page) - 30em); }
 }
-@media (max-width: 420px) { .top .mail { display: none; } .cta { padding: 0 14px; } }
-@media (prefers-reduced-motion: reduce) { .hero .copy > *, .hero .pic { animation: none; } }
+@media (max-width: 1179px) {
+  .why .cap { display: block; } .why .cap span, .why .cap output { display: block; } .why .cap output { min-height: 1.45em; }
+}
+
+/* the proof: the line, one small line saying what the chart shows, then the chart */
+.chart { --bg: #070707; --ink: #efece4; --ink-2: #a5a197; --ink-3: #9a968c; --accent: #6af2b0; }
+.chart .shows { margin-top: clamp(12px, 1.2vw, 20px); }
+.key { display: flex; flex-wrap: wrap; gap: 10px 36px; margin-top: clamp(20px, 2.3vw, 38px); font: 400 12.5px/1.3 var(--mono); }
+.key span { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.key i { display: inline-block; flex: none; }
+.key .k-with { width: 20px; border-top: 1.75px solid var(--bone); }
+.key .k-without { width: 20px; border-top: 1.5px dashed var(--grey); }
+.key .k-fill { width: 8px; height: 8px; border-radius: 50%; background: var(--agent); margin-inline: 6px; }
+.key .k-book { width: 20px; height: 9px; background: linear-gradient(rgb(239 236 228 / .3) 0 1px, transparent 1px 4px, rgb(239 236 228 / .75) 4px 5px, transparent 5px 8px, rgb(239 236 228 / .45) 8px 9px); }
+.plot { position: relative; flex: 1 0 clamp(300px, 30vw, 400px); max-height: 660px; margin-top: 20px; }
+.plot canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: crosshair; }
+.axis { position: relative; height: 30px; border-top: 1px solid var(--rule); }
+.axis span { position: absolute; top: 9px; padding-left: 6px; border-left: 1px solid var(--rule-2); font: 400 12px/1 var(--mono); color: var(--grey); white-space: nowrap; }
+.axis span.buy { color: var(--agent); border-left-color: var(--agent); }
+.under { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 28px; margin-top: 10px; }
+.read { display: flex; flex-wrap: wrap; gap: 0 22px; min-height: 1.5em; font: 400 12.5px/1.5 var(--mono); color: var(--grey); }
+.read b { font-weight: inherit; } .read .t { color: var(--bone); } .read .g { color: var(--agent); }
+@media (min-width: 1081px) { .read { min-width: 36em; } }   /* the longest readout, so the row never rewraps under the pointer */
+
+/* how: the simulator as four plates. On a wide screen (.beside, set with .wide by the drawing) the stack fills the
+   screen from its top, the large line stands over its empty top left, and the names are callouts at their plates */
+.how .line { max-width: 13em; }
+.how { padding-bottom: clamp(20px, 2vw, 32px); }
+.how.beside { display: grid; grid-template: 1fr / minmax(0, 1fr); }
+.how.beside > * { grid-area: 1 / 1; }
+.how.beside .line { position: relative; z-index: 1; align-self: start; justify-self: start; }
+.stack { position: relative; margin-top: clamp(22px, 2.6vw, 40px); }
+.how.beside .stack { margin-top: 0; }
+.stack svg { display: block; width: 100%; overflow: visible; }
+.stack.wide svg { position: absolute; inset: 0; height: 100%; }
+.parts b { display: block; font: 580 clamp(19px, 1.7vw, 28px)/1.15 var(--sans); letter-spacing: -.014em; }
+.parts li > span { display: block; color: var(--grey); font: 450 clamp(15px, 1.2vw, 20px)/1.35 var(--sans); text-wrap: pretty; }
+.parts .you b { color: var(--agent); }
+.parts .nb { white-space: nowrap; }
+.stack.wide .parts li { position: absolute; text-align: right; }
+.stack.wide .parts b { font-size: clamp(18px, min(1.55vw, 3vh), 26px); }
+.stack.wide .parts li > span { margin-top: 5px; font-size: clamp(14.5px, min(1.14vw, 2.25vh), 19px); text-wrap: balance; }
+.stack:not(.wide) .parts { margin-top: 30px; } .stack:not(.wide) .parts li + li { margin-top: 20px; } .stack:not(.wide) .parts li > span { margin-top: 3px; }
+@media (min-width: 621px) {
+  .stack:not(.wide) .parts { display: grid; grid-template-columns: 1fr 1fr; gap: 26px var(--g); } .stack:not(.wide) .parts li + li { margin-top: 0; }
+}
+
+/* who, two entries each under its own hairline, then the two doors, the Arena's a slab of bone: the page's last view */
+.who { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); align-content: start; min-height: 0; padding-top: 0; padding-bottom: var(--top); border-top: 0; }
+.who .col { grid-column: span 6; padding-top: calc(var(--top) * .62); border-top: 1px solid var(--rule-2); }
+.who .txt { margin-top: calc(var(--say) * .36); max-width: 16.5em; font: 450 calc(var(--say) * .48)/1.2 var(--sans); letter-spacing: -.014em; text-wrap: balance; }
+.doors { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); }
+.doors a { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; min-height: clamp(150px, var(--scr) * .36, 340px); padding: 24px var(--m) clamp(24px, 2.4vw, 40px); font: 500 clamp(26px, 2.9vw, 46px)/1 var(--sans); letter-spacing: -.022em; transition: background-color .15s; }
+.doors a:first-child { background: var(--bone); color: var(--black); } .doors a:first-child:hover { background: #fff; }
+.doors a + a { padding-left: calc(var(--g) / 2); border-left: 1px solid var(--rule); }
+.doors a + a:hover { background: rgb(239 236 228 / .08); }
+.doors a:focus-visible { outline-offset: -8px; } .doors a:first-child:focus-visible { outline-color: var(--black); }
+.doors .arw { width: 30px; height: 18px; margin-bottom: .22em; stroke-width: 1.6; }
+.doors .addr { font: 500 12.5px/1 var(--mono); letter-spacing: .04em; margin-bottom: .5em; }
+.legal { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px; padding: 26px var(--m) max(32px, env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); font: 400 12.5px/1 var(--mono); color: var(--grey); }
+.legal .mark { color: var(--bone); margin-right: auto; }
+.legal a:hover { color: var(--bone); }
+
+/* a short wide window: the first screen gives up air before it gives up the buttons */
+@media (min-width: 761px) and (max-height: 640px) {
+  .hero { grid-template-rows: auto minmax(64px, 1fr) auto; min-height: max(500px, 100svh); padding-bottom: 20px; }
+  .trace { margin: 8px 0; } .say .what { margin-top: 10px; } .say .go { margin-top: 18px; }
+}
+/* a short window: every screen gives up air and a little type before it outgrows the window, the five large lines
+   (the first screen's too) all by the same step */
+@media (min-width: 761px) and (max-height: 780px) {
+  :root { --say: clamp(34px, min(4.3vw, 7.6vh), 60px); --top: clamp(30px, 5.4vh, 48px); --end: 28px; }
+  .why .room { min-height: 200px; } .key { margin-top: 18px; } .plot { flex-basis: 240px; } .stack { margin-top: 20px; }
+}
+@media (max-width: 1080px) {
+  .under { display: block; } .under .cap { margin-top: 6px; }
+}
+@media (max-width: 760px) {
+  :root { --strip: 56px; --say: clamp(28px, 8.8vw, 46px); --txt: 16px; --top: 52px; --end: 60px; }
+  .strip:not(.on) .ways { opacity: 0; visibility: hidden; }
+  .ways { gap: 10px; } .ways .mail { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--rule-2); }
+  .ways .mail span { display: none; } .ways .mail svg { display: block; }
+  .ways .enter { gap: 8px; padding: 0 13px 0 11px; font-size: 11.5px; }
+  .hero { min-height: 100vh; min-height: 100svh; grid-template-rows: auto minmax(170px, 1fr) auto; padding: max(26px, env(safe-area-inset-top) + 14px) 0 26px; }
+  .trace { margin: 20px 0; }
+  .base { display: block; }
+  .say .what { margin-top: 14px; max-width: 19em; text-wrap: wrap; }
+  .say .go { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; } .btn { padding: 0 14px; gap: 10px; }
+  .base > .yc { margin: 28px 0 0; }
+  .band { min-height: 0; }
+  .why { display: block; padding-bottom: 44px; } .why .pic { display: block; } .why .line.a, .why .line.b { max-width: none; } .why .txt { margin-top: 14px; }
+  .why .room { min-height: 0; margin-top: 26px; aspect-ratio: 1; } .why .room canvas { max-height: none; } .why .cap output { margin-top: 5px; }
+  .why .line.b { margin-top: 56px; padding-top: 34px; border-top: 1px solid var(--rule); }
+  .key { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; } .key span { white-space: normal; }
+  .plot { flex: none; height: 300px; }
+  .read { min-height: 3em; }
+  .stack { flex: none; }
+  .who { display: block; min-height: 0; padding-bottom: 64px; } .who .col { padding-top: 30px; } .who .col + .col { margin-top: 44px; }
+  .who .txt { margin-top: 14px; max-width: none; font-size: 20px; }
+  .doors { grid-template-columns: 1fr; } .doors a { min-height: 104px; padding-bottom: 24px; } .doors a + a { padding-left: var(--m); border-left: 0; border-top: 1px solid var(--rule); }
+  .legal { gap: 16px 24px; } .legal .mark { flex-basis: 100%; }
+}
+@media (max-width: 350px) {
+  .ways .mail { display: none; } .say .go { grid-template-columns: minmax(0, 1fr); }
+}
 </style>
 </head>
 <body>
-<header class="top" id="top">
-  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a>
-  <div class="end">
-    <a class="cta" href="arena/"><svg class="pitmark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M19.2 29.3L21.51 29.3L29.3 21.51L29.3 10.49L21.51 2.7L10.49 2.7L2.7 10.49L2.7 21.51L10.49 29.3L12.8 29.3"/><path d="M23.76 19.21L19.21 23.76L12.79 23.76L8.24 19.21L8.24 12.79L12.79 8.24L19.21 8.24L23.76 12.79Z"/><circle class="you" cx="16" cy="16" r="2.6" fill="currentColor" stroke="none"/></svg>Enter the Arena</a>
-    <div class="sqs">
-      <a class="sq mail" href="mailto:hello@greyfin.ai" aria-label="Email hello@greyfin.ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13"/><path d="M3.5 6l8.5 7 8.5-7"/></svg></a>
-      <button class="sq" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 7.5h16M4 12h16M4 16.5h16"/></svg></button>
-    </div>
-  </div>
+<header class="strip" id="strip">
+  <a class="mark" href="./"><svg class="fin" viewBox="4 3 24 23" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z"/></svg>Greyfin</a>
+  <nav class="ways" aria-label="Greyfin">
+    <a class="mail" href="mailto:hello@greyfin.ai" aria-label="Email hello@greyfin.ai"><span>hello@greyfin.ai</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13"/><path d="M3.5 6l8.5 7 8.5-7"/></svg></a>
+    <a class="enter" href="arena/"><svg class="pitmark" viewBox="0 0 32 32" aria-hidden="true"><path d="M19.2 29.3L21.51 29.3L29.3 21.51L29.3 10.49L21.51 2.7L10.49 2.7L2.7 10.49L2.7 21.51L10.49 29.3L12.8 29.3"/><path d="M23.76 19.21L19.21 23.76L12.79 23.76L8.24 19.21L8.24 12.79L12.79 8.24L19.21 8.24L23.76 12.79Z"/><circle class="you" cx="16" cy="16" r="2.6"/></svg>Enter the Arena</a>
+  </nav>
 </header>
-<nav class="menu" id="menu" aria-label="Greyfin" hidden>
-  <a href="#for">Built for</a><a href="#figure">Example</a><a href="arena/">Arena</a><a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a><a href="arena/terms.txt">Terms</a>
-</nav>
 
 <main>
   <section class="hero" id="home">
-    <div class="slab">
-      <div class="copy">
-        <h1><a href="arena/">Reactive simulators and RL environments for trading <span class="nw">agents<i class="arr" aria-hidden="true"></i></span></a></h1>
-        <p class="go"><a class="btn" href="arena/">Enter the Arena</a><a class="line" href="mailto:hello@greyfin.ai">Talk to us</a></p>
-        <p class="yc">Backed by <i class="y">Y</i>Combinator</p>
+    <p class="name"><svg viewBox="0 0 668 69" role="img" aria-label="Greyfin"><path transform="translate(-12 -9) scale(3)" d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z"/><text x="95" y="69" textLength="581">GREYFIN</text></svg></p>
+    <div class="trace"><canvas aria-hidden="true"></canvas></div>
+    <div class="base">
+      <div class="say">
+        <h1>Teaching machines<br>the hardest game.</h1>
+        <p class="what txt">Reactive simulators and RL environments for trading agents.</p>
+        <p class="go"><a class="btn solid" href="arena/">Enter the Arena<svg class="arw" viewBox="0 0 15 9" aria-hidden="true"><path d="M0 4.5h14M10 .5l4 4-4 4"/></svg></a><a class="btn" href="mailto:hello@greyfin.ai">Talk to us</a></p>
       </div>
-      <div class="pic"><svg role="img" aria-label="A schematic of the simulator: your agent above a crowd of simulated traders, which moves aside where your orders land, above the matching engine and the grader."></svg></div>
+      <p class="yc">Backed by <i class="y">Y</i>Combinator</p>
     </div>
   </section>
 
-  <section class="sec slab who" id="for">
-    <p class="head"><span class="lab">Built for</span></p>
-    <div class="col">
-      <h2>AI labs</h2>
-      <p class="lead">Environments and evals for models that trade.</p>
-      <ul><li>Order books full of agents that react to every action</li><li>Long-horizon tasks with rewards grounded in P&amp;L</li><li>Private evals on held-out markets</li></ul>
-    </div>
-    <div class="col">
-      <h2>Trading desks</h2>
-      <p class="lead">Simulators for crypto, prediction markets or your own venue.</p>
-      <ul><li>Backtests that price in your own market impact</li><li>Execution that learns queue position and toxic flow</li><li>RL agents that find strategies in the microstructure</li></ul>
-    </div>
+  <section class="band why" id="why">
+    <h2 class="line a">Machines win the games they can rewind.</h2>
+    <p class="txt a">Chess in 1997, Go in 2016, heads-up poker in 2017. In each, a machine could try a move, take it back and try another.</p>
+    <figure class="pic a">
+      <div class="room"><canvas id="tree" role="img" aria-labelledby="tree-is"></canvas></div>
+      <figcaption class="cap" id="tree-is"><span>Chess, three plies deep. 8,902 lines of play.</span> <span>Bright: 1. e4 c6 2. d4. Deep Blue v. Kasparov, 1997, game six.</span> <output id="lit" for="tree"></output></figcaption>
+    </figure>
+    <h2 class="line b">A market happens once.</h2>
+    <p class="txt b">Its history is a recording that ignores your orders. The live market charges for every mistake.</p>
+    <figure class="pic b">
+      <div class="room"><canvas id="path" role="img" aria-label="A market: one path"></canvas></div>
+    </figure>
   </section>
 
-  <figure class="sec slab chart" id="figure">
-    <p class="head"><span class="lab">Example</span><span class="note">Simulated</span></p>
-    <header>
-      <div>
-        <h2>The same market, with and without a 2,544-lot buy</h2>
-      </div>
-      <div class="key" aria-hidden="true">
-        <span><i class="k-with"></i>Price with the buy</span>
-        <span><i class="k-without"></i>Without it</span>
-        <span><i class="k-fill"></i>The buy’s fills</span>
-        <span><i class="k-book"></i>Bids and offers, brighter for more size</span>
-      </div>
-    </header>
-    <canvas role="img" aria-label="The order book of a simulated market each second for six minutes, with its price during a 2,544-lot buy and the price of the same market without the buy. The price runs two to five ticks higher than without the buy for the first minutes."></canvas>
+  <figure class="band chart" id="figure">
+    <h2 class="line">This market trades back.</h2>
+    <p class="txt shows" id="proof">One simulated market, run twice from the same start. The only difference is one buy order.</p>
+    <div class="key" aria-hidden="true">
+      <span><i class="k-with"></i>Price with the buy</span>
+      <span><i class="k-without"></i>Without it</span>
+      <span><i class="k-fill"></i>The buy’s fills</span>
+      <span><i class="k-book"></i>Bids and offers, brighter for more size</span>
+    </div>
+    <div class="plot"><canvas role="img" aria-labelledby="proof"></canvas></div>
     <div class="axis" aria-hidden="true"></div>
-    <p class="read" aria-live="polite"></p>
+    <div class="under">
+      <p class="read" aria-live="polite"></p>
+      <p class="cap">An asset near $100 in <span style="white-space:nowrap">one-cent</span> ticks and <span style="white-space:nowrap">one-unit</span> lots. Same seed, same market, <span style="white-space:nowrap">bit for bit.</span></p>
+    </div>
   </figure>
+
+  <section class="band how" id="simulator">
+    <h2 class="line">The other traders see your order and requote.</h2>
+    <div class="stack">
+      <svg aria-hidden="true"></svg>
+      <ul class="parts">
+        <li class="you"><b>Your agent</b><span>An LLM, an RL policy or plain code.</span></li>
+        <li><b>The crowd</b><span>Queue-reactive liquidity, Hawkes noise takers, <span class="nb">Avellaneda-Stoikov</span> market makers, informed traders, trend followers, contrarians.</span></li>
+        <li><b>Matching engine</b><span>Price-time queues, latency and fees.</span></li>
+        <li><b>Grader</b><span>Markouts on every fill. Tested against known reward hacks.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band who" id="for">
+    <div class="col">
+      <h2 class="line">AI labs</h2>
+      <p class="txt">Environments and private evals for models that trade. Scored on sessions the model has not seen.</p>
+    </div>
+    <div class="col">
+      <h2 class="line">Trading desks</h2>
+      <p class="txt">Backtests that price in your impact. Crypto, prediction markets or the venue you trade on.</p>
+    </div>
+  </section>
 </main>
 
 <footer class="foot">
-  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z" fill="currentColor"/></svg>Greyfin</a>
-  <p class="yc">Backed by <i class="y">Y</i>Combinator</p>
-  <span>© 2026 Greyfin, Inc.</span>
-  <nav aria-label="More"><a href="arena/">Arena</a><a href="arena/terms.txt">Terms</a><a href="mailto:hello@greyfin.ai">hello@greyfin.ai</a></nav>
+  <nav class="doors" aria-label="Contact">
+    <a href="arena/">Enter the Arena<svg class="arw" viewBox="0 0 15 9" aria-hidden="true"><path d="M0 4.5h14M10 .5l4 4-4 4"/></svg></a>
+    <a href="mailto:hello@greyfin.ai">Talk to us<span class="addr">hello@greyfin.ai</span></a>
+  </nav>
+  <div class="legal">
+    <a class="mark" href="./"><svg class="fin" viewBox="4 3 24 23" aria-hidden="true"><path d="M4 26C10 23.5 15.5 14 24.5 3C22.6 11.5 22.8 19 28 26Z"/></svg>Greyfin</a>
+    <span>© 2026 Greyfin, Inc.</span>
+    <a href="arena/terms.txt">Terms</a>
+  </div>
 </footer>
 
+<script>
+(document.fonts ? document.fonts.load('800 100px "Archivo"') : Promise.resolve()).finally(() => document.documentElement.classList.add("faced"));
+</script>
 <script type="module">
-import { mountSchematic } from "./front-schematic.js?v=5";
-import { mountChart } from "./front-chart.js?v=8";
-mountSchematic(document.querySelector("#home svg"));
+import { mountLine } from "./front-line.js";
+import { mountChart } from "./front-chart.js";
+import { mountSchematic } from "./front-schematic.js";
+import { mountTree } from "./tree-radial.js";
+import { mountOne } from "./lines.js";
+const lit = document.querySelector("#lit");
+window.why = {
+  tree: mountTree(document.querySelector("#tree"), { align: "left", ring: 0.42,
+    onpoint: (m) => { lit.textContent = m ? `1. ${m.move}   ${m.lines.toLocaleString("en-US")} of 8,902` : ""; } }),
+  path: mountOne(document.querySelector("#path"), { align: "left", ring: 0.42, run: true }),
+};
+window.line = mountLine(document.querySelector(".trace canvas"), { minutes: true, rings: 4 });
 mountChart(document.querySelector("#figure"));
-const top = document.querySelector("#top"), menu = document.querySelector("#menu"), btn = top.querySelector("button.sq");
-const bar = () => top.classList.toggle("solid", scrollY > 4);
-addEventListener("scroll", bar, { passive: true }); bar();
-const open = (on) => { menu.hidden = !on; btn.setAttribute("aria-expanded", String(on)); };
-btn.addEventListener("click", (e) => { e.stopPropagation(); open(menu.hidden); });
-menu.addEventListener("click", (e) => { if (e.target.closest("a")) open(false); });
-addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target)) open(false); });
-addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { open(false); btn.focus(); } });
+mountSchematic(document.querySelector(".stack"));
+const strip = document.querySelector("#strip");
+const name = document.querySelector(".name");
+const bar = () => {
+  const on = scrollY > 4;   // at rest the strip has no ground and never the small name, however short the big one is
+  strip.classList.toggle("on", on); strip.classList.toggle("named", on && name.getBoundingClientRect().bottom < strip.offsetHeight);
+};
+addEventListener("scroll", bar, { passive: true }); addEventListener("resize", bar); bar();
 </script>
 </body>
 </html>

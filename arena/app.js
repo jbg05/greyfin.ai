@@ -115,15 +115,15 @@ async function ops() {
 }
 
 /* ---------- the gate ---------- */
-/* shown once no kept code opened the Arena (until then the page is the bar alone): the mark, the word and the code
-   box on a panel, with the Arena drawn as a pit beside them */
+/* shown once no kept code opened the Arena (until then the page is the bar alone): the mark and the word from margin
+   to margin, the Arena's outer wall drawn under them, the code box bottom right */
 function showGate() {
   document.title = `${t("gate", "title_short")} · Greyfin`;
   gate.classList.add("ready");
   const sv = gate.querySelector(".pit");
   if (sv && !sv.dataset.on) {
     sv.dataset.on = "1";
-    import("./pit.js?v=1").then((m) => m.mountPit(sv)).catch(() => {});
+    import("./pit.js?v=3").then((m) => m.mountPit(sv)).catch(() => {});
   }
 }
 

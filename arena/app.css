@@ -79,71 +79,120 @@ figcaption .what, .cap-i { font: 14px/1.45 var(--font-serif); color: var(--ink-2
 @media (max-width: 760px) { h1 { font-size: 32px; } h2 { font-size: 23px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-/* ---------- the gate: the Arena's own page, reached from greyfin.ai: its mark and word and the code box on a panel,
-   the Arena drawn beside them as a pit (pit.js; without it the panel is the words alone). The Arena has its own
-   colours, sand ink on a warm dark page where the site is white on slate: the variables below, which the page, the
-   panel and the drawing all read ---------- */
+/* ---------- the gate: the Arena's code page, one screen in the hand of greyfin.ai's front page (a name margin to
+   margin in Archivo at its widest, one drawing under it, the words bottom right from the centre line of a
+   twelve-column grid, labels in Plex Mono, squared controls, no panels) and in the Arena's own colours: sand ink on
+   a warm dark ground where the site is bone on black. The variables below are read by the page and by the drawing
+   under the name (pit.js; without it that band is empty) ---------- */
 @view-transition { navigation: auto; }
-#gate { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; overflow: hidden; color: var(--ink);
-  background: var(--page); color-scheme: dark; --edge: clamp(12px, 2.2vw, 32px); --pad: clamp(24px, 3.4vw, 52px);
-  --page: #0b0a08; --panel: #1f1c17; --field: #171511; --on-ink: #0b0a08; --you: #6af2b0;
-  --ink: #ead9b0; --ink-2: #a99d82; --ink-3: #8a806b; --rule: rgb(234 217 176 / .16); --rule-2: rgb(234 217 176 / .36); --ask: #ff9b82; }
-/* the grain the front page has, so the black has a surface */
-#gate::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .06;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
-#gate:not(.ready) .g-in, #gate:not(.ready) .site-foot { visibility: hidden; }  /* a kept code is checked first */
+#gate { --page: #0b0a08; --panel: #1f1c17; --field: #171511; --on-ink: #0b0a08; --you: #6af2b0;
+  --ink: #ead9b0; --ink-2: #a99d82; --ink-3: #8a806b; --rule: rgb(234 217 176 / .16); --rule-2: rgb(234 217 176 / .36); --ask: #ff9b82;
+  --g-sans: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif; --g-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --m: clamp(20px, 2.25vw, 44px); --g: clamp(12px, 1.7vw, 28px); --strip: 72px; --shade: #7b715b; --pier: .62;
+  display: flex; flex-direction: column; min-height: 100vh; min-height: max(560px, 100svh); background: var(--page); color: var(--ink); color-scheme: dark;
+  font: 450 17px/1.5 var(--g-sans); font-variant-numeric: normal; }
+#gate:not(.ready) form { visibility: hidden; }  /* a kept code is checked first */
 #gate.gone { display: none; }
-#gate header.bar { position: relative; z-index: 2; background: transparent; border-bottom-color: transparent; color: var(--ink); }
-#gate header.bar .in { max-width: none; height: 84px; padding: 0 var(--edge); }
-#gate header.bar .brand { font-stretch: 112%; font-weight: 640; font-size: clamp(16px, 1.2vw, 19px); gap: .5em; }
-#gate header.bar .brand svg { width: 1.15em; height: 1.15em; }
-#gate header.bar nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 30px); }
-#gate header.bar nav a { display: inline-grid; place-items: center; height: 40px; border: 1px solid color-mix(in srgb, var(--ink) 72%, transparent); color: var(--ink); font: 450 15px/1 var(--font-ui); transition: background-color .15s, color .15s; }
-#gate header.bar nav a.cta { padding: 0 clamp(18px, 3.6vw, 56px); background: transparent; border-radius: 0; } #gate header.bar nav a.cta:hover { background: var(--ink); color: var(--page); }
-#gate header.bar nav a.sq { width: 40px; } #gate header.bar nav a.sq:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); } #gate header.bar nav a.sq svg { width: 17px; height: 17px; }
-#gate .g-in { position: relative; z-index: 1; flex: 1; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 40px;
-  margin: 0 var(--edge); padding: var(--pad); background: var(--panel); color: var(--ink); border-radius: 6px; }
-#gate form { display: flex; flex-direction: column; align-items: flex-start; width: 100%; }
-#gate .g-label { font: 450 clamp(16px, 1.35vw, 20px)/1 var(--font-ui); letter-spacing: .02em; text-transform: uppercase; color: var(--ink); }
-#gate h1 { margin-top: clamp(22px, 3.6vh, 44px); font: 470 clamp(72px, 9.4vw, 176px)/.9 var(--font-ui); letter-spacing: -.045em; display: flex; align-items: center; gap: .15em; }
-/* the Arena's mark: the pit from above, open at the gate, the agent in the middle */
+#gate a { text-decoration: none; }
+#gate :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 0; }
+#gate ::selection { background: var(--ink); color: var(--page); }
+/* the strip: Greyfin's small name on the left, the way back and the mail on the right */
+#gate header.bar { position: static; background: transparent; border-bottom: 0; color: var(--ink); }
+#gate header.bar .in { flex-wrap: nowrap; justify-content: space-between; gap: 14px; max-width: none; height: var(--strip); margin: 0; padding: env(safe-area-inset-top) var(--m) 0; }
+#gate header.bar .brand { order: 0; align-items: baseline; gap: .34em; font: 800 15px/1 var(--g-sans); font-stretch: 125%; letter-spacing: -.005em; text-transform: uppercase; }
+#gate header.bar .brand svg { width: .75em; height: .72em; }
+#gate header.bar nav { order: 0; flex: none; display: flex; align-items: center; gap: 10px; margin-left: auto; }
+#gate header.bar nav a { display: inline-grid; place-items: center; height: 36px; padding: 0; border: 1px solid var(--rule-2); border-radius: 0; background: transparent; color: var(--ink);
+  font: 500 12px/1 var(--g-mono); letter-spacing: .04em; white-space: nowrap; transition: background-color .15s, color .15s, border-color .15s; }
+#gate header.bar nav a.cta { padding: 0 16px; }
+#gate header.bar nav a.sq { width: 36px; } #gate header.bar nav a.sq svg { width: 16px; height: 16px; }
+#gate header.bar nav a:hover { background: var(--ink); border-color: var(--ink); color: var(--page); }
+/* the screen is a column: the name, the wall, the words. The wall (pit.js) runs off both edges of the window a
+   quarter of a stem under the name. It is 8.6 piers high and a pier is --pier of a stem of the name, so the name
+   sets its scale. The words keep the bottom and take the spare height. A landscape window is exactly one screen
+   high, so when it is too low for all of it, these give in turn: the lede drops in size, the air between the wall
+   and the words closes, the wall comes down in scale until it is as wide as the window, then hides the top of its
+   attic (pit.js keeps its foot), and past that the page scrolls */
+#gate form { flex: 1; display: flex; flex-direction: column; width: auto; min-height: 0; padding: 10px var(--m) clamp(20px, 3vh, var(--m)); container-type: inline-size; }
+/* the name: the pit mark and ARENA from margin to margin. --k is the lockup's width in ems (the mark as tall as a
+   capital, the gap the fin has on the front page, the word), so the size is the width divided by it; the mark and
+   the word are pushed to the two margins, so a face a hair narrower or wider than measured is never cropped. In a
+   window more than about twice as wide as tall the size follows the height instead and the two stand further apart */
+#gate h1 { --k: 5.554; flex: none; display: flex; align-items: baseline; justify-content: space-between; margin: 0; white-space: nowrap; text-transform: uppercase; text-wrap: nowrap;
+  font: 800 min(calc((100vw - 2 * var(--m)) / var(--k)), 36vh)/.69 var(--g-sans); font-stretch: 125%; letter-spacing: 0; }
+@supports (width: 1cqw) { #gate h1 { font-size: min(calc(100cqw / var(--k)), 36svh); } }
+#gate h1:focus { outline: none; }
+#gate h1 span { margin-right: -.013em; visibility: hidden; } #gate.faced h1 span { visibility: visible; }  /* the word ends on the margin, and waits for its face */
+/* the Arena's mark: the pit from above, open at the gate, the agent in the middle. On this page its centre is sand:
+   the one green point is the figure in the wall's gate */
 .pitmark { flex: none; overflow: visible; }
 .pitmark .you { fill: var(--you, currentColor); }
-#gate h1 .pitmark { width: .74em; height: .74em; margin-top: .06em; }
-#gate h1:focus { outline: none; }
-#gate .lede { margin-top: .9em; max-width: 19em; font: clamp(18px, 1.5vw, 25px)/1.3 var(--font-ui); color: var(--ink-2); text-wrap: pretty; }
-#gate label { margin-top: auto; padding-top: 36px; font: 500 11.5px/1 var(--font-code); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
-#gate .key { display: flex; gap: 0; width: min(100%, 440px); margin-top: 10px; }
-#gate input { flex: 1; min-width: 0; height: 46px; padding: 0 16px; border: 1px solid var(--rule-2); border-right: 0; border-radius: 0; background: var(--field);
-  color: var(--ink); font: 15px var(--font-code); letter-spacing: .04em; transition: border-color .15s; }
-#gate input::placeholder { color: var(--ink-3); }
+#gate h1 .pitmark { width: .69em; height: .69em; stroke-linejoin: miter; --you: currentColor; }
+#gate .g-pic { position: relative; margin: .88vw calc(-1 * var(--m)) 0; margin-top: min(.918cqw, 1.84svh); }
+#gate .g-pic svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: hidden; color: var(--ink); touch-action: pan-y; }
+#gate .g-base { flex: 1 0 auto; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); align-items: end; padding-top: 28px; }
+#gate .g-say { grid-column: 7 / -1; grid-row: 1; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+#gate .g-label { font: 500 12px/1 var(--g-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
+#gate .lede { margin-top: clamp(10px, 1.4vh, 16px); max-width: none; font: 500 clamp(26px, 3.5vw, 62px)/1.04 var(--g-sans); letter-spacing: -.026em; color: var(--ink); text-wrap: balance; }
+#gate label { margin-top: clamp(16px, 2.4vh, 28px); padding: 0; font: 500 12px/1 var(--g-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+#gate .key { display: flex; gap: 0; width: min(100%, 30rem); margin-top: 10px; }
+#gate input { flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 1px solid var(--rule-2); border-right: 0; border-radius: 0; background: transparent;
+  color: var(--ink); font: 400 13px/1 var(--g-mono); letter-spacing: .04em; transition: border-color .15s; }
+#gate input::placeholder { color: var(--ink-3); opacity: 1; }
 #gate input:focus { outline: none; border-color: var(--ink); }
-#gate .key button { height: 46px; padding: 0 24px; border-radius: 0; background: var(--ink); color: var(--on-ink); font: 450 15px/1 var(--font-ui); transition: background .15s; }
-#gate .key button:hover { background: color-mix(in srgb, var(--ink) 84%, var(--panel)); }
+#gate .key button { height: 48px; padding: 0 22px; border-radius: 0; background: var(--ink); color: var(--on-ink); font: 500 12.5px/1 var(--g-mono); letter-spacing: .1em; text-transform: uppercase; transition: background-color .15s; }
+#gate .key button:hover { background: color-mix(in srgb, var(--ink) 78%, #fff); }
 #gate .key.no input { border-color: var(--ask); }
 #gate form.busy input, #gate form.busy button { opacity: .55; }
-#gate .say { max-width: 440px; margin-top: 14px; min-height: 3em; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+#gate .say { max-width: 30rem; min-height: 2.9em; margin-top: 12px; font: 450 14.5px/1.45 var(--g-sans); color: var(--ink-2); }
 #gate .say.no { color: var(--ask); }
-#gate .say a { color: var(--ink-2); text-decoration-color: var(--rule-2); }
-#gate .g-pic { position: relative; min-height: 0; }
-#gate .g-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; color: var(--ink); }
-#gate .site-foot { position: relative; z-index: 1; border-top: 0; }
-#gate .site-foot .in { max-width: none; padding: 22px calc(var(--edge) + var(--pad)) max(28px, env(safe-area-inset-bottom)); align-items: center; }
-#gate .site-foot .backed { color: var(--ink-3); }
-#gate .site-foot nav a { color: var(--ink-2); }
-.yc { display: inline-flex; align-items: center; gap: .6em; font: 500 12px/1 var(--font-code); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
-.yc .y { display: inline-grid; place-items: center; width: 19px; height: 19px; background: #f26522; color: #fff; font: 620 13px/1 var(--font-ui); letter-spacing: 0; font-style: normal; }
+#gate .say a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule-2); text-decoration-thickness: 1px; text-underline-offset: .22em; } #gate .say a:hover { text-decoration-color: currentColor; }
+#gate .g-foot { grid-column: 1 / span 5; grid-row: 1; display: grid; gap: 14px; justify-items: start; }
+#gate .yc { display: inline-flex; align-items: center; gap: .7em; font: 500 12px/1 var(--g-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+#gate .yc .y { display: inline-grid; place-items: center; width: 20px; height: 20px; background: #f26522; color: #fff; font: 700 13px/1 var(--g-sans); letter-spacing: 0; font-style: normal; }
+#gate .fine { display: flex; flex-wrap: wrap; gap: 8px 26px; font: 400 12.5px/1 var(--g-mono); color: var(--ink-3); }
+#gate .fine a { color: inherit; } #gate .fine a:hover { color: var(--ink); }
+/* a landscape window. --room is what is left for the lede and the air over the words: the screen's height less the
+   strip, the name and its gap (13.1vw, or 27.4vh where the name follows the height), the wall, and the fixed lines
+   round the lede. The lede is two lines with one line of air over the label, or where that would be smaller than
+   one line that fits the column (2vw), one line with one line of air */
+@media (min-width: 761px) and (min-aspect-ratio: 6/5) {
+  #gate { height: 100vh; height: max(560px, 100svh); overflow-y: auto; }
+  #gate form { --room: calc(93.2vh - min(13.1vw + var(--pier) * 30.2vw, 27.4vh + var(--pier) * 63.2vh) - 218px);
+    --lede: clamp(26px, max(min(3.5vw, var(--room) / 3.12), min(2vw, var(--room) / 2.08)), 62px); }
+  #gate form::before { content: ""; order: 1; flex: 0 100000 calc(1.04 * var(--lede)); min-height: 14px; }  /* the air under the wall */
+  #gate .g-pic { flex: 0 1 auto; height: calc(var(--pier) * 30.17vw); height: min(calc(var(--pier) * 31.588cqw), calc(var(--pier) * 63.16svh)); min-height: max(96px, 13.1vw); }
+  #gate .g-base { order: 2; padding-top: 0; }
+  #gate .lede { font-size: var(--lede); }
+}
+/* a low window: the line under the field keeps room for one line of a message, not two, and runs the column's width */
+@media (min-width: 761px) and (max-height: 780px) {
+  #gate form { --room: calc(93.2vh - min(13.1vw + var(--pier) * 30.2vw, 27.4vh + var(--pier) * 63.2vh) - 197px); }
+  #gate .say { max-width: none; min-height: 1.45em; }
+}
+/* an upright window (a tablet held tall): the wall takes the spare height, from a stem and a quarter to a pier up to
+   two and a half, and the screen crops its ends */
+@media (min-width: 761px) and (max-aspect-ratio: 6/5) {
+  #gate .g-pic { flex: 1000 0 37vw; flex-basis: 39.48cqw; max-height: 74vw; max-height: 78.96cqw; }
+}
+/* a phone: the same wall at two and a half stems to a pier, running off both edges of the screen under the name,
+   then the words, and the small print on the bottom edge */
+@media (max-width: 760px) {
+  #gate { --strip: 56px; }
+  #gate form { padding: 6px var(--m) max(24px, env(safe-area-inset-bottom)); }
+  #gate .g-pic { flex: none; height: min(72vw, 100vh - 478px); height: min(78.96cqw, 100svh - 478px); min-height: 150px; margin: 12px calc(-1 * var(--m)) 0; }
+  #gate .g-base { display: flex; flex-direction: column; align-items: stretch; padding-top: 24px; }
+  #gate .lede { margin-top: 12px; font-size: clamp(22px, 7.6vw, 40px); }
+  #gate label { margin-top: 22px; }
+  #gate .key { width: 100%; } #gate input { height: 52px; font-size: 16px; } #gate .key button { height: 52px; }
+  #gate .g-foot { margin-top: auto; padding-top: 28px; }
+}
+@media (max-width: 360px) {
+  #gate input { padding: 0 12px; letter-spacing: 0; } #gate .key button { padding: 0 14px; }
+}
 /* the Arena comes up under its own bar where the code page was */
 #app.arrive { animation: arrive .3s ease-out both; }
 @keyframes arrive { from { opacity: 0; } }
-@media (max-width: 860px) {
-  #gate header.bar .in { flex-wrap: nowrap; height: 64px; padding-top: 0; padding-bottom: 0; gap: 14px; }
-  #gate header.bar nav { order: 2; flex: none; margin-left: auto; }
-  #gate header.bar nav a { height: 36px; } #gate header.bar nav a.sq { width: 36px; }
-  #gate .g-in { grid-template-columns: minmax(0, 1fr); gap: 20px; flex: none; }
-  #gate label { margin-top: 0; padding-top: 28px; }
-  #gate .g-pic { height: min(100vw, 520px); }
-}
 
 /* ---------- the bar: over the hero on the overview, a quiet strip elsewhere ---------- */
 .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 18px; letter-spacing: -.015em;
