@@ -20,7 +20,10 @@ const loaded = new Map();
 const root = document.documentElement;
 const gate = $("#gate"), app = $("#app"), form = $("#open"), input = $("#code"), say = $("#say");
 $("#open .g-label").textContent = t("gate", "invite");
-$("#open h1 span").textContent = t("gate", "title");
+/* the name is the page's mark: its letters are set one by one so they run from margin to margin at any size */
+{ const s = $("#open h1 span"), word = t("gate", "title");
+  s.parentNode.setAttribute("aria-label", word);
+  s.replaceChildren(...[...word].map((c) => Object.assign(document.createElement("b"), { textContent: c, ariaHidden: "true" }))); }
 $("#open .lede").textContent = t("gate", "lede");
 $("#open label").textContent = t("gate", "code");
 input.placeholder = t("gate", "code_hint");
@@ -115,15 +118,18 @@ async function ops() {
 }
 
 /* ---------- the gate ---------- */
-/* shown once no kept code opened the Arena (until then the page is the bar alone): the mark and the word from margin
-   to margin, the Arena's outer wall drawn under them, the code box bottom right */
+/* shown once no kept code opened the Arena (until then the page is the bar alone): the name from margin to margin,
+   the photograph under it, the code box bottom right. The photograph is asked for only here, so a kept code never
+   fetches it, and it fades in once it has arrived */
 function showGate() {
   document.title = `${t("gate", "title_short")} · Greyfin`;
   gate.classList.add("ready");
-  const sv = gate.querySelector(".pit");
-  if (sv && !sv.dataset.on) {
-    sv.dataset.on = "1";
-    import("./pit.js?v=4").then((m) => m.mountPit(sv)).catch(() => {});
+  const pic = gate.querySelector(".g-pic img");
+  if (pic && !pic.getAttribute("src")) {
+    pic.addEventListener("load", () => pic.parentNode.classList.add("lit"), { once: true });
+    pic.sizes = "100vw";
+    pic.srcset = "arena-night-1400.jpg 1400w, arena-night.jpg 2400w";
+    pic.src = "arena-night.jpg";
   }
 }
 
