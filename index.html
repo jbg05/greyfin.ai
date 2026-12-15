@@ -107,8 +107,6 @@ a { color: inherit; text-decoration: none; }
 .why .cap { grid-row: 4; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; column-gap: 2.2em; margin-top: 12px; }
 .why .cap span { text-wrap: pretty; } .why .cap span + span { grid-area: 2 / 1 / auto / -1; }
 .why .cap output { grid-area: 1 / 2; color: var(--bone); white-space: pre; }
-/* the market's line does not stop at its ring: its canvas reaches the window's edge */
-.why .b .room canvas { width: calc(100% + var(--m)); }
 @media (min-width: 1180px) {
   /* the right page: as wide as its two lines of words (and as its disc on a very wide window), ending on the margin */
   .why { --page: max(27.5 * var(--txt), 30vw); }
@@ -326,7 +324,7 @@ const lit = document.querySelector("#lit");
 window.why = {
   tree: mountTree(document.querySelector("#tree"), { align: "left", ring: 0.42,
     onpoint: (m) => { lit.textContent = m ? `1. ${m.move}   ${m.lines.toLocaleString("en-US")} of 8,902` : ""; } }),
-  path: mountOne(document.querySelector("#path"), { align: "left", ring: 0.42, run: true }),
+  path: mountOne(document.querySelector("#path"), { align: "left", ring: 0.42 }),
 };
 window.line = mountLine(document.querySelector(".trace canvas"), { minutes: true, rings: 4 });
 mountChart(document.querySelector("#figure"));
