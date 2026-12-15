@@ -1,4 +1,4 @@
-/* The front page's chart: one simulated market played twice from the same seed, once with a 2,544-lot buy and once
+/* The front page's chart: one simulated market played twice from the same start, once with a 2,544-lot buy and once
    without it (front-figure.js, from greyfin scripts/site_figure.py). Above, the run with the buy: its resting orders a
    second at a time (bids darker than offers, both darker for more size), its price through them, the price without the
    buy dashed beside it, and the buy's fills. The second in focus marks both runs and tags the gap between them. */
